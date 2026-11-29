@@ -1,6 +1,5 @@
 <view class="tour-guide">
   <text class="tour-title">南浔古镇游览地图</text>
-  <text class="tour-hint">点击标注，查看实拍指引和导航位置</text>
 
   <view class="tour-map">
     <map id="tour-map" class="map-canvas" latitude="{{center.latitude}}" longitude="{{center.longitude}}" scale="15"
