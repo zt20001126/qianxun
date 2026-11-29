@@ -1,6 +1,5 @@
 /** T02 本人积分流水：按月分组展示积分变化、来源、时间和变更后余额。 */
 import { fadeNativeNavigation } from '../../utils/navigation-fade'
-import { getMyMember } from '../../services/member'
 import { listMyPointsLogs } from '../../services/points'
 import type { PointsLog } from '../../types/member'
 
@@ -23,14 +22,12 @@ interface MonthLogGroup {
 interface PointsLogsData {
   logs: DisplayLog[]
   monthGroups: MonthLogGroup[]
-  availablePointsDisplay: string
   loading: boolean
   loadingMore: boolean
   errorMessage: string
   page: number
   size: number
   total: number
-  ruleVisible: boolean
 }
 
 const typeLabels: Record<PointsLog['type'], string> = {
@@ -88,42 +85,27 @@ Page({
   data: {
     logs: [],
     monthGroups: [],
-    availablePointsDisplay: '0',
     loading: true,
     loadingMore: false,
     errorMessage: '',
     page: 1,
     size: 20,
     total: 0,
-    ruleVisible: false,
   } as PointsLogsData,
 
   onLoad() {
     wx.setNavigationBarTitle({ title: '积分明细' })
-    void this.loadInitial()
+    void this.loadLogs(false)
   },
 
   async onPullDownRefresh() {
-    await this.loadInitial()
+    await this.loadLogs(false)
     wx.stopPullDownRefresh()
   },
 
   onReachBottom() {
     if (!this.data.loading && !this.data.loadingMore && this.data.logs.length < this.data.total) {
       void this.loadLogs(true)
-    }
-  },
-
-  async loadInitial() {
-    await Promise.all([this.loadMemberPoints(), this.loadLogs(false)])
-  },
-
-  async loadMemberPoints() {
-    try {
-      const member = await getMyMember()
-      this.setData({ availablePointsDisplay: formatNumber(member.points) })
-    } catch {
-      // 积分流水仍可独立展示，不因会员余额读取失败阻断列表。
     }
   },
 
@@ -171,20 +153,6 @@ Page({
   },
 
   onRetryTap() {
-    void this.loadInitial()
+    void this.loadLogs(false)
   },
-
-  onPointsRuleOpen() {
-    this.setData({ ruleVisible: true })
-  },
-
-  onPointsRuleClose() {
-    this.setData({ ruleVisible: false })
-  },
-
-  onBackMemberTap() {
-    wx.switchTab({ url: '/pages/member-center/index' })
-  },
-
-  noop() {},
 })

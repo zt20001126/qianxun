@@ -1,28 +1,5 @@
 <view class="logs-page">
   <image class="logs-bottom-art" src="/assets/login-card-river.svg" mode="scaleToFill" />
-  <view class="summary-card">
-    <view class="summary-left">
-      <view class="summary-icon-circle">
-        <qx-icon name="coins" size="40" />
-      </view>
-      <view class="summary-copy">
-        <text class="summary-label">可用积分</text>
-        <text class="summary-value">{{availablePointsDisplay}}</text>
-      </view>
-    </view>
-
-    <view class="summary-right" bindtap="onPointsRuleOpen">
-      <view class="summary-right-main">
-        <qx-icon name="gift" size="32" />
-        <view class="summary-usage">
-          <text class="summary-usage-title">可抵扣房费</text>
-          <text class="summary-usage-desc">最高20%</text>
-        </view>
-      </view>
-      <qx-icon name="chevron-right-gray" size="32" />
-    </view>
-  </view>
-
   <view class="logs-heading">
     <view class="heading-left">
       <view class="heading-mark"></view>
@@ -60,50 +37,5 @@
     </view>
     <view wx:if="{{loadingMore}}" class="logs-footer">正在加载更多…</view>
     <view wx:elif="{{logs.length < total}}" class="logs-footer">上拉加载更多</view>
-  </view>
-
-  <button class="back-member-button" bindtap="onBackMemberTap">
-    <qx-icon name="crown-wood" size="28" />
-    <text>返回会员中心</text>
-  </button>
-
-  <view wx:if="{{ruleVisible}}" class="rule-mask" catchtap="onPointsRuleClose">
-    <view class="rule-dialog" catchtap="noop">
-      <text class="rule-title">会员等级与积分规则</text>
-      <view class="rule-table">
-        <view class="rule-table-header">
-          <text>会员等级</text>
-          <text>成长积分门槛</text>
-          <text>抵扣比例</text>
-        </view>
-        <view class="rule-table-row">
-          <text class="rule-tier-name">普通会员</text>
-          <text class="rule-tier-range">0 - 499</text>
-          <text class="rule-tier-rate">30积分 = ¥1</text>
-        </view>
-        <view class="rule-table-row">
-          <text class="rule-tier-name">银卡会员</text>
-          <text class="rule-tier-range">500 - 999</text>
-          <text class="rule-tier-rate">25积分 = ¥1</text>
-        </view>
-        <view class="rule-table-row">
-          <text class="rule-tier-name">金卡会员</text>
-          <text class="rule-tier-range">1000 - 1499</text>
-          <text class="rule-tier-rate">20积分 = ¥1</text>
-        </view>
-        <view class="rule-table-row">
-          <text class="rule-tier-name">钻石会员</text>
-          <text class="rule-tier-range">≥ 1500</text>
-          <text class="rule-tier-rate">15积分 = ¥1</text>
-        </view>
-      </view>
-      <view class="rule-list">
-        <view class="rule-item"><text class="rule-bullet">• </text><text><text class="rule-strong">消费获得积分：</text>订单完成后按实付金额满 ¥1 发 1 积分（向下取整）。</text></view>
-        <view class="rule-item"><text class="rule-bullet">• </text><text><text class="rule-strong">单笔抵扣上限：</text>可用积分最高抵扣单笔房费的 <text class="rule-accent">20%</text>。</text></view>
-        <view class="rule-item"><text class="rule-bullet">• </text><text><text class="rule-strong">取消订单返还：</text>自助取消退款成功后，已抵扣积分全额退回账户。</text></view>
-        <view class="rule-item"><text class="rule-bullet">• </text><text><text class="rule-strong">永久有效保级：</text>积分不设有效期，消耗可用积分不降低会员等级。</text></view>
-      </view>
-      <button class="rule-close" bindtap="onPointsRuleClose">我明白了</button>
-    </view>
   </view>
 </view>
