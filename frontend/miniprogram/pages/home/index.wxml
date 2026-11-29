@@ -77,6 +77,10 @@
       <view class="quick-icon"><qx-icon name="parking" size="40" /></view>
       <text>停车场</text>
     </navigator>
+    <navigator class="quick-entry" url="/packages/traffic-guide-2/inn" hover-class="quick-entry-pressed">
+      <view class="quick-icon"><qx-icon name="home" size="40" /></view>
+      <text>民宿位置</text>
+    </navigator>
   </view>
 
   <view class="nanxun-banner" data-type="nanxun" bindtap="onGuideTap">
