@@ -86,7 +86,7 @@
 - 预订路径：`home`、`rooms`、`room-detail`、`booking`、`payment`、`payment-success`、`orders`、`order-detail`。
 - 会员与个人中心：`member-center`、`my`、`points-logs`、`invitation`、`invitation-entry`、`login`、`agreement`。
 - 商城：`mall`、`mall-detail`、`mall-checkout`、`mall-orders`、`mall-order-detail`。
-- 南浔信息：`inn-intro`、`around-guide`、`traffic-guide`。
+- 南浔信息：`inn-intro`、`around-guide`，以及交通指引分包 `packages/traffic-guide-2/`。
 - 通用组件：`components/booking-calendar/` 日期日历、`components/icon/` 本地图标。
 
 ## 明确锁定的视觉内容

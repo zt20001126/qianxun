@@ -17,10 +17,13 @@ function loadTypeScript(file, globals = {}) {
   })
   vm.runInNewContext(outputText, {
     exports,
-    require: module => ({
-      '../../utils/arrival-locations': locations,
-      '../../utils/navigation-fade': navigationFade,
-    })[module] || {},
+    require: module => {
+      if (module === './tour-routes') return tourRoutes
+      return ({
+        '../../utils/arrival-locations': locations,
+        '../../utils/navigation-fade': navigationFade,
+      })[module] || {}
+    },
     ...globals,
   }, { filename: file })
   return exports
@@ -28,6 +31,7 @@ function loadTypeScript(file, globals = {}) {
 
 const locations = loadTypeScript('utils/arrival-locations.ts')
 const navigationFade = loadTypeScript('utils/navigation-fade.ts')
+const tourRoutes = loadTypeScript('packages/traffic-guide-2/tour-routes.ts')
 
 test('民宿介绍的位置入口打开门店地图，失败时仍可复制详细地址', () => {
   const markup = read('pages/inn-intro/index.wxml')
@@ -59,12 +63,20 @@ test('民宿介绍的位置入口打开门店地图，失败时仍可复制详�
   assert.equal(copiedAddress, destination.address)
 })
 
-test('交通指引2的三个详情共用原生地图，标记与导航指向同一地点', () => {
+test('首页仅保留新版交通指引，原生地图的三个标记打开对应详情', () => {
   const app = JSON.parse(read('app.json'))
   assert.ok(app.subpackages.some(item => item.root === 'packages/traffic-guide-2'
     && item.pages.includes('index') && item.pages.includes('inn')))
-  assert.match(read('pages/home/index.wxml'), /url="\/packages\/traffic-guide-2\/index"[\s\S]*?交通指引2/)
-  assert.match(read('packages/traffic-guide-2/index.wxml'), /class="map-image"[^>]*mode="widthFix"/)
+  assert.ok(!app.pages.includes('pages/traffic-guide/index'))
+  const home = read('pages/home/index.wxml')
+  assert.match(home, /url="\/packages\/traffic-guide-2\/index"[^>]*>[\s\S]*?<text>交通指引<\/text>\s*<\/navigator>/)
+  assert.equal(home.match(/<text>交通指引<\/text>/g)?.length, 1)
+  assert.doesNotMatch(home, /交通指引2|data-type="traffic"/)
+  assert.equal(JSON.parse(read('packages/traffic-guide-2/index.json')).navigationBarTitleText, '交通指引')
+  const overviewMarkup = read('packages/traffic-guide-2/index.wxml')
+  assert.match(overviewMarkup, /<map id="tour-map"[^>]*markers="{{markers}}"[^>]*polyline="{{tourRoutes}}"/)
+  assert.match(overviewMarkup, /bindmarkertap="onDestinationTap" bindcallouttap="onDestinationTap"/)
+  assert.doesNotMatch(overviewMarkup, /\bsubkey=/)
   assert.match(read('packages/traffic-guide-2/inn.wxml'), /<arrival-location place="inn" \/>[\s\S]*?class="photo-card"/)
   const cardMarkup = read('components/arrival-location/index.wxml')
   const map = cardMarkup.match(/<map\s[^>]*\/>/)?.[0]
@@ -76,27 +88,57 @@ test('交通指引2的三个详情共用原生地图，标记与导航指向同�
   let overview
   let locationCard
   let opened
-  loadTypeScript('packages/traffic-guide-2/index.ts', { Page: value => { overview = value } })
+  let visiblePoints
+  const openedDetails = []
+  loadTypeScript('packages/traffic-guide-2/index.ts', {
+    Page: value => { overview = value },
+    wx: {
+      navigateTo: ({ url }) => { openedDetails.push(url) },
+      createMapContext: id => {
+        assert.equal(id, 'tour-map')
+        return { includePoints: ({ points }) => { visiblePoints = points } }
+      },
+    },
+  })
+  overview.onReady()
   loadTypeScript('components/arrival-location/index.ts', {
     Component: value => { locationCard = value },
     wx: { openLocation: options => { opened = options } },
   })
   assert.equal(overview.data.markers.length, 3)
-  for (const { id, url } of overview.data.markers) {
+  assert.deepEqual(Array.from(overview.data.tourRoutes, route => route.name), ['步行游览', '乘船路线'])
+  for (const route of overview.data.tourRoutes) {
+    assert.ok(route.dottedLine && route.points.length > 2)
+    assert.ok(route.points.every(point => visiblePoints.includes(point)))
+  }
+
+  const details = [
+    ['inn', '/packages/traffic-guide-2/inn', '民宿位置'],
+    ['parking', '/packages/parking-guide/index?from=traffic-guide-2', '停车场'],
+    ['boarding', '/packages/boat-guide/index?from=traffic-guide-2', '乘船位置'],
+  ]
+  for (const [index, [place, url, label]] of details.entries()) {
+    const overviewMarker = overview.data.markers[index]
+    assert.equal(overviewMarker.callout.content, label)
+    assert.ok(visiblePoints.some(point => point.latitude === overviewMarker.latitude && point.longitude === overviewMarker.longitude))
+    overview.onDestinationTap({ detail: { markerId: overviewMarker.id } })
+    assert.equal(openedDetails.at(-1), url)
     const [route] = url.slice(1).split('?')
     const markup = read(route + '.wxml')
-    assert.match(markup, new RegExp('<arrival-location[^>]*place="' + id + '"'))
-    const instance = { data: { place: id }, setData(patch) { Object.assign(this.data, patch) } }
-    locationCard.observers.place.call(instance, id)
+    assert.match(markup, new RegExp('<arrival-location[^>]*place="' + place + '"'))
+    const instance = { data: { place }, setData(patch) { Object.assign(this.data, patch) } }
+    locationCard.observers.place.call(instance, place)
     locationCard.methods.onOpenMap.call(instance)
-    assert.equal(opened.name, locations.ARRIVAL_LOCATIONS[id].name)
-    assert.equal(opened.latitude, locations.ARRIVAL_LOCATIONS[id].latitude)
-    assert.equal(opened.longitude, locations.ARRIVAL_LOCATIONS[id].longitude)
+    assert.equal(opened.name, locations.ARRIVAL_LOCATIONS[place].name)
+    assert.equal(overviewMarker.latitude, opened.latitude)
+    assert.equal(overviewMarker.longitude, opened.longitude)
     const [marker] = instance.data.markers
     assert.equal(marker.latitude, opened.latitude)
     assert.equal(marker.longitude, opened.longitude)
     assert.ok(fs.existsSync(path.join(__dirname, '..', marker.iconPath.slice(1))))
   }
+  overview.onDestinationTap({ detail: { markerId: 404 } })
+  assert.equal(openedDetails.length, 3)
 })
 
 test('坐船和停车详情从首页进入时先展示位置卡及对应地址', () => {

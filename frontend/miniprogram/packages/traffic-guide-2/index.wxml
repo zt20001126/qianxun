@@ -3,22 +3,19 @@
   <text class="tour-hint">点击标注，查看实拍指引和导航位置</text>
 
   <view class="tour-map">
-    <image class="map-image" src="{{mapSrc}}" mode="widthFix" aria-label="南浔古镇游览地图" />
-    <navigator wx:for="{{markers}}" wx:key="id" class="map-marker marker-{{item.id}}"
-      style="left: {{item.x}}%; top: {{item.y}}%;" url="{{item.url}}"
-      hover-class="marker-pressed" aria-label="查看{{item.label}}">
-      <view class="marker-label">
-        <qx-icon name="{{item.icon}}" size="27" />
-        <text>{{item.label}}</text>
-      </view>
-    </navigator>
+    <map id="tour-map" class="map-canvas" latitude="{{center.latitude}}" longitude="{{center.longitude}}" scale="15"
+      markers="{{markers}}" polyline="{{tourRoutes}}"
+      bindmarkertap="onDestinationTap" bindcallouttap="onDestinationTap" enable-rotate="{{false}}"
+      aria-label="南浔古镇游览地图，含步行和乘船路线" />
   </view>
 
   <view class="map-meta">
     <view class="map-legend">
-      <view class="legend-item"><view class="legend-line legend-walking"></view><text>步行游览</text></view>
-      <view class="legend-item"><view class="legend-line legend-boat"></view><text>乘船路线</text></view>
+      <view wx:for="{{tourRoutes}}" wx:key="name" class="legend-item">
+        <view class="legend-line" style="color: {{item.color}};"></view>
+        <text>{{item.name}}</text>
+      </view>
     </view>
-    <text class="map-credit">© OpenStreetMap contributors</text>
+    <text class="map-credit">路线参考 © OpenStreetMap contributors</text>
   </view>
 </view>

@@ -169,10 +169,6 @@ Page({
       wx.navigateTo({ url: '/pages/around-guide/index' })
       return
     }
-    if (type === 'traffic') {
-      wx.navigateTo({ url: '/pages/traffic-guide/index' })
-      return
-    }
     if (type === 'intro') {
       wx.navigateTo({ url: '/pages/inn-intro/index' })
       return

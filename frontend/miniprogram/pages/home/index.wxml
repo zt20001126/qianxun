@@ -64,10 +64,10 @@
       <view class="quick-icon"><qx-icon name="sprout" size="40" /></view>
       <text>周边游玩</text>
     </button>
-    <button class="quick-entry" data-type="traffic" bindtap="onGuideTap">
+    <navigator class="quick-entry" url="/packages/traffic-guide-2/index" hover-class="quick-entry-pressed">
       <view class="quick-icon"><qx-icon name="map-pin" size="40" /></view>
       <text>交通指引</text>
-    </button>
+    </navigator>
     <!-- 与现有导览入口共用圆形图标样式。 -->
     <navigator class="quick-entry" url="/packages/boat-guide/index" hover-class="quick-entry-pressed">
       <view class="quick-icon"><qx-icon name="boat" size="40" /></view>
@@ -76,10 +76,6 @@
     <navigator class="quick-entry" url="/packages/parking-guide/index" hover-class="quick-entry-pressed">
       <view class="quick-icon"><qx-icon name="parking" size="40" /></view>
       <text>停车场</text>
-    </navigator>
-    <navigator class="quick-entry" url="/packages/traffic-guide-2/index" hover-class="quick-entry-pressed">
-      <view class="quick-icon"><qx-icon name="map-pin" size="40" /></view>
-      <text>交通指引2</text>
     </navigator>
   </view>
 
