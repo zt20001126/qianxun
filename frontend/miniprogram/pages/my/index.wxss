@@ -1,3 +1,5 @@
+@import "../../styles/member-card-shine.wxss";
+
 .my-page { position:relative; min-height:100vh; overflow:hidden; box-sizing:border-box; color:#231f1d; background:#faf7f2; }
 .page-scene,.page-scene-fade { position:absolute; top:0; left:0; width:100%; height:520rpx; pointer-events:none; }
 .page-scene-fade { background:linear-gradient(to bottom,rgba(250,247,242,.05) 48%,#faf7f2 100%); }
@@ -8,7 +10,7 @@
 .my-modules { position:relative; z-index:1; padding:170rpx 32rpx 110rpx; }
 
 /* 会员卡：深茶棕卡面叠加水乡建筑暗纹，标题、资料与等级分三层排列。 */
-.profile-card { position:relative; display:flex; flex-direction:column; min-height:348rpx; overflow:hidden; box-sizing:border-box; padding:34rpx 42rpx 36rpx; border:2rpx solid #a7805d; border-radius:32rpx; background:#4a2d1d; box-shadow:0 20rpx 50rpx rgba(52,36,24,.26); }
+.profile-card { position:relative; display:flex; flex-direction:column; min-height:348rpx; overflow:hidden; box-sizing:border-box; padding:34rpx 42rpx 36rpx; border:2rpx solid transparent; border-radius:32rpx; box-shadow:0 20rpx 50rpx rgba(52,36,24,.26); }
 .card-bg { position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; }
 .card-heading { position:relative; z-index:1; display:flex; justify-content:space-between; align-items:center; line-height:1.1; color:#efcf9a; }
 .card-brand { font-family:"Songti SC",serif; font-size:38rpx; font-weight:700; letter-spacing:4rpx; }

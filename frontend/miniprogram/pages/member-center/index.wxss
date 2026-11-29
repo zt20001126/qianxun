@@ -1,3 +1,5 @@
+@import "../../styles/member-card-shine.wxss";
+
 .member-page {
   min-height: 100vh;
   box-sizing: border-box;
@@ -49,10 +51,9 @@
   box-sizing: border-box;
   flex-direction: column;
   padding: 34rpx 42rpx 36rpx;
-  border: 2rpx solid #a7805d;
+  border: 2rpx solid transparent;
   border-radius: 32rpx;
   color: #ffffff;
-  background: #4a2d1d;
   box-shadow: 0 20rpx 50rpx rgba(52, 36, 24, 0.26);
 }
 

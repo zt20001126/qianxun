@@ -8,7 +8,7 @@
     <text class="qx-scroll-navigation-title">我的</text>
   </view>
   <view class="my-modules">
-    <view class="profile-card" bindtap="onProfileTap" hover-class="card-pressed">
+    <view class="profile-card member-card-shine" bindtap="onProfileTap" hover-class="card-pressed">
       <image class="card-bg" src="/assets/profile/member-card-bg.jpg" mode="scaleToFill" />
       <view class="card-heading"><text class="card-brand">芊浔民宿</text><text class="card-label">会员卡</text></view>
       <view class="profile-main">

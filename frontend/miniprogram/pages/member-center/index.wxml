@@ -15,7 +15,7 @@
 
   <block wx:if="{{member && rules}}">
     <view class="member-content">
-      <view class="member-card">
+      <view class="member-card member-card-shine">
         <image class="card-bg" src="/assets/profile/member-card-bg.jpg" mode="scaleToFill" />
         <view class="card-heading"><text class="card-brand">芊浔民宿</text><text class="card-label">会员卡</text></view>
 

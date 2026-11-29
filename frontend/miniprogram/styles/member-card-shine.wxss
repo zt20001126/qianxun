@@ -1,0 +1,49 @@
+/* 卡面盖住底层反光，保留原有的铜棕底边和卡面尺寸。 */
+.member-card-shine {
+  --member-card-edge-light: radial-gradient(
+    ellipse closest-side, #fff9dc 0%, #ffe68c 40%, #ffbd36 62%, rgba(255, 180, 38, 0) 100%
+  );
+  background:
+    linear-gradient(#4a2d1d, #4a2d1d) padding-box,
+    var(--member-card-edge-light) 145% -78% / 50% 72% no-repeat border-box,
+    #a7805d border-box;
+  animation: member-card-edge-sweep 7s linear infinite;
+}
+
+/* 内缘独立加亮，镂空的中间保留原卡面，也不会拦截卡片点击。 */
+@supports (-webkit-mask-composite: xor) {
+  .member-card-shine::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    box-sizing: border-box;
+    padding: 7rpx;
+    border-radius: 30rpx;
+    pointer-events: none;
+    background: var(--member-card-edge-light) 145% -78% / 50% 72% no-repeat;
+    -webkit-mask: linear-gradient(#fff, #fff) content-box, linear-gradient(#fff, #fff);
+    -webkit-mask-composite: xor;
+    animation: member-card-inner-edge-sweep 7s linear infinite;
+  }
+}
+
+/* 外框与内缘同步顺时针转过四个圆角。 */
+@keyframes member-card-edge-sweep {
+  0%, 100% { background-position: 0 0, 145% -78%, 0 0; }
+  17% { background-position: 0 0, 145% 178%, 0 0; }
+  50% { background-position: 0 0, -45% 178%, 0 0; }
+  67% { background-position: 0 0, -45% -78%, 0 0; }
+}
+
+@keyframes member-card-inner-edge-sweep {
+  0%, 100% { background-position: 145% -78%; }
+  17% { background-position: 145% 178%; }
+  50% { background-position: -45% 178%; }
+  67% { background-position: -45% -78%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .member-card-shine,
+  .member-card-shine::after { animation: none; }
+}
