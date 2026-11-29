@@ -6,6 +6,8 @@ const ICON_NAMES: Record<string, string> = {
   'bed-double': 'bed-double',
   sprout: 'sprout',
   'map-pin': 'map-pin',
+  boat: 'boat',
+  parking: 'parking',
   'chevron-right': 'chevron-right',
   calendar: 'calendar',
   user: 'user',

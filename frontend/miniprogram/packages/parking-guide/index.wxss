@@ -1,0 +1,36 @@
+.parking-guide { padding: 28rpx 32rpx calc(48rpx + env(safe-area-inset-bottom)); }
+.parking-summary { display: flex; flex-direction: column; gap: 8rpx; margin-bottom: 36rpx; padding: 24rpx 28rpx; border: 1rpx solid #e8e0d4; border-radius: 28rpx; background: #f7efe8; }
+.summary-title { color: #512a18; font-size: 34rpx; font-weight: 700; }
+.summary-detail { color: #6f3b1a; font-size: 27rpx; }
+.section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12rpx; margin-bottom: 16rpx; }
+.section-title { color: #512a18; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 36rpx; font-weight: 700; }
+.section-hint, .step-description { color: #6f645a; font-size: 24rpx; line-height: 1.5; }
+.walk-card { padding: 18rpx; border: 1rpx solid #e8e0d4; border-radius: 26rpx; background: #fffcf9; }
+.walk-card + .walk-card { margin-top: 20rpx; }
+.step-copy { display: flex; align-items: flex-start; gap: 16rpx; margin-bottom: 14rpx; }
+.step-number { display: grid; width: 44rpx; height: 44rpx; flex: 0 0 44rpx; place-items: center; border-radius: 50%; color: #8b4d25; background: #f7efe8; font-size: 24rpx; font-weight: 700; }
+.step-title { display: block; color: #512a18; font-size: 28rpx; font-weight: 700; line-height: 1.4; }
+.step-description { display: block; margin-top: 2rpx; }
+.image-frame { position: relative; width: 100%; overflow: hidden; border-radius: 16rpx; background: #f5e5d6; }
+.image-hit-area { position: absolute; top: 0; left: 0; width: 100%; min-width: 100%; max-width: none; height: 100%; margin: 0; padding: 0; border-radius: 0; background: transparent; }
+
+/* 照片与箭头共用原图坐标，裁切或放大时保持对齐。 */
+.photo-frame { position: relative; overflow: hidden; aspect-ratio: 1086 / 720; }
+.photo-layer { position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 1086 / 1448; transform: translateY(-41%); }
+.walk-photo, .walk-arrow { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 100%; }
+.walk-marker, .image-action { position: absolute; color: #fff; font-size: 21rpx; font-weight: 600; line-height: 1.3; }
+.walk-marker { padding: 3rpx 10rpx; border: 1rpx solid #fff3df; border-radius: 10rpx; background: #512a18; }
+.marker-0 .walk-marker { top: 66%; left: 22%; }
+.marker-1 .walk-marker { top: 52%; left: 65%; }
+.marker-2 .walk-marker { top: 49%; left: 37%; }
+.image-action { right: 12rpx; bottom: 12rpx; padding: 7rpx 12rpx; border-radius: 12rpx; background: rgba(35, 31, 29, .91); }
+
+.preview { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; color: #fff; background: #231f1d; }
+.preview-bar { display: flex; min-height: 88rpx; align-items: center; justify-content: space-between; gap: 12rpx; padding-left: 32rpx; font-size: 28rpx; }
+.preview-close { display: grid; width: 88rpx; min-width: 44px; height: 88rpx; min-height: 44px; flex: 0 0 auto; place-items: center; margin: 0; padding: 0; color: #fff; background: transparent; font-size: 46rpx; line-height: 1; }
+.preview-area { width: 100%; height: auto; min-height: 0; flex: 1; overflow: hidden; }
+.preview-movable { width: 100%; height: 100%; }
+.preview-image { position: absolute; top: 50%; width: 100%; transform: translateY(-50%); }
+.photo-frame-full { aspect-ratio: 1086 / 1448; }
+.photo-frame-full .photo-layer { transform: none; }
+.preview-hint { padding: 16rpx 16rpx calc(20rpx + env(safe-area-inset-bottom)); color: #f5e5d6; font-size: 24rpx; text-align: center; }

@@ -68,6 +68,15 @@
       <view class="quick-icon"><qx-icon name="map-pin" size="40" /></view>
       <text>交通指引</text>
     </button>
+    <!-- 与现有导览入口共用圆形图标样式。 -->
+    <navigator class="quick-entry" url="/packages/boat-guide/index" hover-class="quick-entry-pressed">
+      <view class="quick-icon"><qx-icon name="boat" size="40" /></view>
+      <text>坐船路线</text>
+    </navigator>
+    <navigator class="quick-entry" url="/packages/parking-guide/index" hover-class="quick-entry-pressed">
+      <view class="quick-icon"><qx-icon name="parking" size="40" /></view>
+      <text>停车场</text>
+    </navigator>
   </view>
 
   <view class="nanxun-banner" data-type="nanxun" bindtap="onGuideTap">

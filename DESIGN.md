@@ -44,7 +44,8 @@
 | `frontend/miniprogram/assets/inn-intro/entrance.jpg` | 民宿介绍页头图 | 门头实拍，`aspectFill`，使用渐变保证品牌文字可读 |
 | `frontend/miniprogram/assets/inn-intro/courtyard.jpg` | 民宿介绍页庭院卡片 | 公共庭院实拍，按 16:9 展示 |
 | `frontend/miniprogram/assets/decoration-baijianlou-houses.jpg` | 可订房间页顶部 | `aspectFill`，与房间卡片列表构成页面顶部区域 |
-| `COS /miniprogram/guides/nanxun-one-day-guide-70985dd84719a4ce.webp` | 周边游玩页面，由页面 TypeScript 常量引用 | 作为南浔一日游攻略图片 |
+| `COS /miniprogram/guides/nanxun-one-day-guide-c4488be1bca5d538.png` | 周边游玩、坐船路线 | 周边游玩展示完整攻略，坐船路线聚焦蓝色航线 |
+| `COS /miniprogram/guides/boat-walk-*.jpg`、`parking-walk-*.jpg` | 坐船路线、停车场 | 进入对应详情时按需加载步行实拍，箭头使用本地 SVG |
 
 除「我的」页面本次经用户确认的专用调整外，不得更换上述图片或改变其他页面中的展示位置、尺寸、裁剪、遮罩及叠放关系。
 
@@ -102,7 +103,7 @@
 ### 首页
 
 - 入住和退房使用等宽日期列，两列之间显示方向和住宿晚数。整个日期区打开预订日历。
-- 查房按钮保持茶棕色，可订数量以按钮内的小标签显示。四个快捷入口沿用圆形图标底和列间分隔线。
+- 查房按钮保持茶棕色，可订数量以按钮内的小标签显示。快捷入口每行四个，沿用圆形图标底和列间分隔线。「坐船路线」「停车场」位于第二行。
 
 ### 民宿介绍
 

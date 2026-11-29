@@ -24,6 +24,16 @@
     "pages/invitation-entry/index",
     "pages/points-logs/index"
   ],
+  "subpackages": [
+    {
+      "root": "packages/boat-guide",
+      "pages": ["index"]
+    },
+    {
+      "root": "packages/parking-guide",
+      "pages": ["index"]
+    }
+  ],
   "window": {
     "navigationBarTitleText": "芊浔民宿",
     "navigationBarBackgroundColor": "#FAF7F2",

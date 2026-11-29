@@ -1,0 +1,52 @@
+<page-meta page-style="{{previewIndex >= 0 ? 'overflow: hidden;' : ''}}" />
+
+<template name="parking-photo">
+  <view class="photo-frame {{full ? 'photo-frame-full' : ''}}">
+    <view class="photo-layer marker-{{index}}">
+      <image class="walk-photo" src="{{step.photo}}" mode="widthFix" lazy-load="{{!full}}" />
+      <image class="walk-arrow" src="{{step.arrow}}" mode="scaleToFill" />
+      <text class="walk-marker">{{step.marker}}</text>
+    </view>
+  </view>
+</template>
+
+<view class="parking-guide">
+  <view class="parking-summary">
+    <text class="summary-title">过桥就是免费停车场</text>
+    <text class="summary-detail">这里也是离民宿最近的打车点</text>
+  </view>
+
+  <view class="section-heading">
+    <text class="section-title">从民宿走到停车场</text>
+    <text class="section-hint">点图可放大</text>
+  </view>
+  <view wx:for="{{walkSteps}}" wx:key="photo" class="walk-card">
+    <view class="step-copy">
+      <text class="step-number">{{index + 1}}</text>
+      <view>
+        <text class="step-title">{{item.title}}</text>
+        <text class="step-description">{{item.description}}</text>
+      </view>
+    </view>
+    <view class="image-frame">
+      <template is="parking-photo" data="{{step: item, index: index}}" />
+      <text class="image-action">放大</text>
+      <button class="image-hit-area" bindtap="onPreviewWalk" data-index="{{index}}" aria-label="放大查看：{{item.title}}"></button>
+    </view>
+  </view>
+</view>
+
+<view wx:if="{{previewIndex >= 0}}" class="preview" role="dialog" aria-label="图片预览">
+  <view class="preview-bar">
+    <text>{{walkSteps[previewIndex].title}}</text>
+    <button class="preview-close" bindtap="onClosePreview" aria-label="关闭图片预览">×</button>
+  </view>
+  <movable-area class="preview-area" scale-area="{{true}}">
+    <movable-view class="preview-movable" direction="all" scale="{{true}}" scale-min="1" scale-max="3">
+      <view class="preview-image">
+        <template is="parking-photo" data="{{step: walkSteps[previewIndex], index: previewIndex, full: true}}" />
+      </view>
+    </movable-view>
+  </movable-area>
+  <text class="preview-hint">双指缩放查看细节</text>
+</view>

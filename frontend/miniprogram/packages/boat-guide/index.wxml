@@ -1,0 +1,79 @@
+<page-meta page-style="{{preview || mapPreviewVisible ? 'overflow: hidden;' : ''}}" />
+
+<template name="walk-photo">
+  <view class="photo-frame {{full ? 'photo-frame-full' : ''}}">
+    <image class="walk-photo" src="{{step.photo}}" mode="widthFix" lazy-load="{{!full}}" />
+    <view class="arrow-layer marker-{{step.number}}">
+      <image class="walk-arrow" src="{{step.arrow}}" mode="scaleToFill" />
+      <text class="walk-marker">{{step.marker}}</text>
+    </view>
+  </view>
+</template>
+
+<view class="boat-guide">
+  <view class="boat-facts">
+    <view class="boat-fact">
+      <text class="fact-label">乘船时间</text>
+      <text class="fact-value">09:00–16:00</text>
+    </view>
+    <view class="boat-fact">
+      <text class="fact-label">预约提醒</text>
+      <text class="fact-value">提前半小时预约</text>
+    </view>
+  </view>
+
+  <view class="section-heading">
+    <text class="section-title">从民宿走到上船点</text>
+    <text class="section-hint">点图看完整照片</text>
+  </view>
+  <view wx:for="{{walkSteps}}" wx:key="number" class="walk-card">
+    <view class="step-copy">
+      <text class="step-number">{{item.number}}</text>
+      <view>
+        <text class="step-title">{{item.title}}</text>
+        <text class="step-description">{{item.description}}</text>
+      </view>
+    </view>
+    <view class="image-frame">
+      <template is="walk-photo" data="{{step: item}}" />
+      <text class="image-action">放大</text>
+      <button class="image-hit-area" bindtap="onPreviewWalk" data-index="{{index}}" aria-label="放大查看：{{item.title}}"></button>
+    </view>
+  </view>
+
+  <view class="water-section">
+    <view class="section-heading">
+      <text class="section-title">水上游览路线</text>
+    </view>
+    <view class="map-card">
+      <!-- 页内聚焦蓝色航线，点击后查看完整地图。 -->
+      <view class="image-frame map-frame">
+        <image class="route-map" src="{{routeMap}}" mode="widthFix" lazy-load="{{true}}" />
+        <text class="image-action">查看完整地图</text>
+        <button class="image-hit-area" bindtap="onPreviewMap" aria-label="放大查看完整水上路线图"></button>
+      </view>
+      <view class="map-legend">
+        <view class="legend-line"></view>
+        <text>蓝色虚线为乘船路线</text>
+      </view>
+      <text class="route-stops">沿途经过 百间楼、张静江故居、宜园</text>
+      <text class="route-end">在丝绸码头下船</text>
+    </view>
+  </view>
+</view>
+
+<view wx:if="{{preview || mapPreviewVisible}}" class="preview" role="dialog" aria-label="图片预览">
+  <view class="preview-bar">
+    <text>{{preview ? preview.title : '水上游览路线'}}</text>
+    <button class="preview-close" bindtap="onClosePreview" aria-label="关闭图片预览">×</button>
+  </view>
+  <movable-area class="preview-area" scale-area="{{true}}">
+    <movable-view class="preview-movable" direction="all" scale="{{true}}" scale-min="1" scale-max="3">
+      <view class="preview-image">
+        <template wx:if="{{preview}}" is="walk-photo" data="{{step: preview, full: true}}" />
+        <image wx:else class="full-map" src="{{routeMap}}" mode="widthFix" />
+      </view>
+    </movable-view>
+  </movable-area>
+  <text class="preview-hint">双指缩放查看细节</text>
+</view>
