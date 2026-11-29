@@ -1,8 +1,7 @@
-/** 「我的」页面：展示会员名片、商家电话和退出登录操作。 */
+/** 「我的」页面：展示会员名片、拨号入口和退出登录操作。 */
 import { fadeCustomNavigation } from '../../utils/navigation-fade'
 import { getMyMember } from '../../services/member'
 import type { AppMember } from '../../types/member'
-import { STORE_CONTACT_PHONE_LABEL } from '../../config'
 import { callBusinessPhone } from '../../utils/business-contact'
 import { clearSession, getSavedMember, getValidToken } from '../../utils/session'
 import { clearPendingInvitation } from '../../utils/invitation'
@@ -11,7 +10,6 @@ interface MyPageData {
   nickname: string
   maskedPhone: string
   levelLabel: string
-  contactPhone: string
   statusBarHeight: number
   navigationHeight: number
   navigationBackgroundOpacity: number
@@ -47,12 +45,11 @@ function formatCachedLevel(growthPoints: number): string {
   return '普通会员'
 }
 
-function toPageData(member: Pick<AppMember, 'phone' | 'level'>): Pick<MyPageData, 'nickname' | 'maskedPhone' | 'levelLabel' | 'contactPhone'> {
+function toPageData(member: Pick<AppMember, 'phone' | 'level'>): Pick<MyPageData, 'nickname' | 'maskedPhone' | 'levelLabel'> {
   return {
     nickname: `尾号 ${getPhoneSuffix(member.phone)}`,
     maskedPhone: maskPhone(member.phone),
     levelLabel: formatLevelLabel(member.level),
-    contactPhone: STORE_CONTACT_PHONE_LABEL,
   }
 }
 
@@ -63,11 +60,12 @@ Page({
     nickname: '',
     maskedPhone: '',
     levelLabel: '',
-    contactPhone: STORE_CONTACT_PHONE_LABEL,
     statusBarHeight: 0,
     navigationHeight: 44,
     navigationBackgroundOpacity: 0,
   } as MyPageData,
+
+  openingPage: false,
 
   onLoad() {
     // 以系统状态栏和胶囊位置计算导航高度，避免遮挡原生控件。
@@ -79,6 +77,7 @@ Page({
   },
 
   onShow() {
+    this.openingPage = false
     if (!getValidToken()) {
       wx.reLaunch({ url: '/pages/login/index' })
       return
@@ -106,7 +105,7 @@ Page({
   },
 
   onProfileTap() {
-    wx.switchTab({ url: '/pages/member-center/index' })
+    this.openEntry('/pages/member-center/index', true)
   },
 
   onContactTap() {
@@ -114,15 +113,30 @@ Page({
   },
 
   onInvitationTap() {
-    wx.navigateTo({ url: '/pages/invitation/index' })
+    this.openEntry('/pages/invitation/index')
   },
 
   onRoomOrdersTap() {
-    wx.navigateTo({ url: '/pages/orders/index' })
+    this.openEntry('/pages/orders/index')
   },
 
   onMallOrdersTap() {
-    wx.navigateTo({ url: '/pages/mall-orders/index' })
+    this.openEntry('/pages/mall-orders/index')
+  },
+
+  /** 一次只打开一个入口，返回或打开失败后可再次点击。 */
+  openEntry(url: string, tab = false) {
+    if (this.openingPage) return
+    this.openingPage = true
+    const options = {
+      url,
+      fail: () => {
+        this.openingPage = false
+        wx.showToast({ title: '页面未打开，请再试一次', icon: 'none' })
+      },
+    }
+    if (tab) wx.switchTab(options)
+    else wx.navigateTo(options)
   },
 
   onLogoutTap() {
