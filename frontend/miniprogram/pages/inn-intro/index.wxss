@@ -27,12 +27,16 @@
 .walk-body { display: block; color: #62574f; font-size: 25rpx; line-height: 1.7; }
 .walk-sites { display: flex; flex-wrap: wrap; gap: 10rpx; margin-top: 16rpx; }
 .site-chip { padding: 7rpx 14rpx; border: 1rpx solid #eee1d5; border-radius: 999rpx; color: #8b4d25; background: #faf3ec; font-size: 22rpx; }
-.location-topline { display: flex; align-items: center; gap: 12rpx; }
-.location-pin { display: flex; width: 58rpx; height: 58rpx; align-items: center; justify-content: center; border-radius: 50%; color: #8b4d25; background: #f7ede3; }
-.location-label { color: #897c70; font-size: 21rpx; }
-.location-address { display: block; margin-top: 16rpx; color: #512a18; font-size: 28rpx; font-weight: 600; }
-.location-transit { display: block; margin-top: 12rpx; color: #6e6257; font-size: 24rpx; line-height: 1.65; }
-.location-actions { display: flex; gap: 14rpx; margin-top: 22rpx; }
+/* 地图入口铺满卡片内宽，文字区占用图标与入口文案之间的剩余空间。 */
+.location-map { display: flex; min-height: 44px; align-items: center; gap: 14rpx; padding: 18rpx 16rpx; border-radius: 20rpx; background: #fbf5ef; }
+.location-map-hover { background: #f7ede3; }
+.location-pin { display: flex; width: 56rpx; height: 56rpx; flex: none; align-items: center; justify-content: center; border-radius: 50%; background: #f7ede3; }
+.location-details { min-width: 0; flex: 1 1 0; }
+.location-name { display: block; color: #512a18; font-size: 28rpx; line-height: 1.4; font-weight: 600; }
+.location-address { display: block; margin-top: 4rpx; color: #6e6257; font-size: 24rpx; line-height: 1.5; }
+.location-map-link { display: flex; flex: none; align-items: center; gap: 4rpx; color: #8b4d25; font-size: 24rpx; line-height: 1.4; font-weight: 600; white-space: nowrap; }
+.location-transit { display: block; margin-top: 18rpx; color: #6e6257; font-size: 24rpx; line-height: 1.65; }
+.location-actions { display: flex; gap: 16rpx; margin-top: 22rpx; }
 .location-action { display: flex; flex: 1; height: 78rpx; min-height: 44px; align-items: center; justify-content: center; margin: 0; padding: 0; border-radius: 999rpx; font-size: 24rpx; line-height: 1; }
 .location-action::after { border: 0; }
 .location-copy { border: 1rpx solid #e6d3c0; color: #80502f; background: #fbf5ef; }

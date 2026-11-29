@@ -59,12 +59,19 @@
     <view class="section-block">
       <text class="section-title">到店指引</text>
       <view class="location-card">
-        <view class="location-topline">
+        <view class="location-map" hover-class="location-map-hover" bindtap="onOpenLocationTap" aria-role="button"
+          aria-label="在地图中查看{{location.name}}，{{location.address}}">
           <view class="location-pin"><qx-icon name="map-pin" size="34" /></view>
-          <text class="location-label">民宿地址</text>
+          <view class="location-details">
+            <text class="location-name">{{location.name}}</text>
+            <text class="location-address">{{location.address}}</text>
+          </view>
+          <view class="location-map-link">
+            <text>查看地图</text>
+            <qx-icon name="chevron-right" size="20" />
+          </view>
         </view>
-        <text class="location-address">{{address}}</text>
-        <text class="location-transit">可复制地址到地图查询路线。自驾到店可先联系民宿确认停车位置。</text>
+        <text class="location-transit">自驾到店可先联系民宿确认停车位置。</text>
         <view class="location-actions">
           <button class="location-action location-copy" bindtap="onAddressTap">复制地址</button>
           <button class="location-action location-call" bindtap="onCallTap">联系民宿</button>
