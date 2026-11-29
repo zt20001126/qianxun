@@ -19,6 +19,7 @@ function loadTypeScript(file, globals = {}) {
     exports,
     require: module => {
       if (module === './tour-routes') return tourRoutes
+      if (module === './tour-landmarks') return tourLandmarks
       return ({
         '../../utils/arrival-locations': locations,
         '../../utils/navigation-fade': navigationFade,
@@ -32,6 +33,7 @@ function loadTypeScript(file, globals = {}) {
 const locations = loadTypeScript('utils/arrival-locations.ts')
 const navigationFade = loadTypeScript('utils/navigation-fade.ts')
 const tourRoutes = loadTypeScript('packages/traffic-guide-2/tour-routes.ts')
+const tourLandmarks = loadTypeScript('packages/traffic-guide-2/tour-landmarks.ts')
 
 test('民宿介绍的位置入口打开门店地图，失败时仍可复制详细地址', () => {
   const markup = read('pages/inn-intro/index.wxml')
@@ -76,6 +78,7 @@ test('首页仅保留新版交通指引，原生地图的三个标记打开对�
   const overviewMarkup = read('packages/traffic-guide-2/index.wxml')
   assert.match(overviewMarkup, /<map id="tour-map"[^>]*markers="{{markers}}"[^>]*polyline="{{tourRoutes}}"/)
   assert.match(overviewMarkup, /bindmarkertap="onDestinationTap" bindcallouttap="onDestinationTap"/)
+  assert.match(overviewMarkup, /<cover-view[^>]*bindtap="onResetOverview"[^>]*>回到总览<\/cover-view>/)
   assert.doesNotMatch(overviewMarkup, /\bsubkey=/)
   assert.match(read('packages/traffic-guide-2/inn.wxml'), /<arrival-location place="inn" \/>[\s\S]*?class="photo-card"/)
   const cardMarkup = read('components/arrival-location/index.wxml')
@@ -90,6 +93,7 @@ test('首页仅保留新版交通指引，原生地图的三个标记打开对�
   let locationCard
   let opened
   let visiblePoints
+  const overviewFits = []
   const openedDetails = []
   loadTypeScript('packages/traffic-guide-2/index.ts', {
     Page: value => { overview = value },
@@ -97,16 +101,26 @@ test('首页仅保留新版交通指引，原生地图的三个标记打开对�
       navigateTo: ({ url }) => { openedDetails.push(url) },
       createMapContext: id => {
         assert.equal(id, 'tour-map')
-        return { includePoints: ({ points }) => { visiblePoints = points } }
+        return { includePoints: options => {
+          visiblePoints = options.points
+          overviewFits.push(options)
+        } }
       },
     },
   })
   overview.onReady()
+  overview.onResetOverview()
+  assert.equal(overviewFits.length, 2)
+  assert.deepEqual(overviewFits[1], overviewFits[0])
   loadTypeScript('components/arrival-location/index.ts', {
     Component: value => { locationCard = value },
     wx: { openLocation: options => { opened = options } },
   })
-  assert.equal(overview.data.markers.length, 3)
+  const landmarkMarkers = overview.data.markers.slice(3)
+  assert.equal(landmarkMarkers.length, 18)
+  assert.equal(new Set(overview.data.markers.map(marker => marker.id)).size, overview.data.markers.length)
+  assert.ok(landmarkMarkers.some(marker => marker.callout.content === '小莲庄'))
+  assert.ok(landmarkMarkers.some(marker => marker.callout.content === '百间楼'))
   assert.deepEqual(Array.from(overview.data.tourRoutes, route => route.name), ['步行游览', '乘船路线'])
   for (const route of overview.data.tourRoutes) {
     assert.ok(route.dottedLine && route.points.length > 2)
@@ -138,8 +152,46 @@ test('首页仅保留新版交通指引，原生地图的三个标记打开对�
     assert.equal(marker.longitude, opened.longitude)
     assert.ok(fs.existsSync(path.join(__dirname, '..', marker.iconPath.slice(1))))
   }
-  overview.onDestinationTap({ detail: { markerId: 404 } })
+  for (const marker of landmarkMarkers) {
+    assert.ok(visiblePoints.some(point => point.latitude === marker.latitude && point.longitude === marker.longitude))
+    overview.onDestinationTap({ detail: { markerId: marker.id } })
+  }
   assert.equal(openedDetails.length, 3)
+})
+
+test('交通地图在用户请求定位后显示位置，并移到返回的 GCJ-02 坐标', () => {
+  let page
+  let request
+  let movedTo
+  loadTypeScript('packages/traffic-guide-2/index.ts', {
+    Page: value => {
+      page = value
+      page.setData = (patch, callback) => {
+        Object.assign(page.data, patch)
+        callback?.()
+      }
+    },
+    wx: {
+      getLocation: options => {
+        assert.equal(request, undefined)
+        request = options
+      },
+      createMapContext: () => ({
+        moveToLocation: coordinates => { movedTo = coordinates },
+      }),
+    },
+  })
+  assert.equal(page.data.showLocation, false)
+  page.onLocateMe()
+  page.onLocateMe()
+  assert.equal(request.type, 'gcj02')
+  assert.equal(page.data.locating, true)
+  request.success({ latitude: 30.88, longitude: 120.43 })
+  request.complete()
+  assert.equal(page.data.showLocation, true)
+  assert.equal(page.data.locating, false)
+  assert.equal(movedTo.latitude, 30.88)
+  assert.equal(movedTo.longitude, 120.43)
 })
 
 test('坐船和停车详情从首页进入时先展示位置卡及对应地址', () => {

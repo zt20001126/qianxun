@@ -1,12 +1,11 @@
 <view class="tour-guide">
-  <text class="tour-title">南浔古镇游览地图</text>
-
-  <view class="tour-map">
-    <map id="tour-map" class="map-canvas" latitude="{{center.latitude}}" longitude="{{center.longitude}}" scale="15"
-      markers="{{markers}}" polyline="{{tourRoutes}}"
-      bindmarkertap="onDestinationTap" bindcallouttap="onDestinationTap" enable-rotate="{{false}}"
-      aria-label="南浔古镇游览地图，含步行和乘船路线" />
-  </view>
+  <map id="tour-map" class="map-canvas" latitude="{{center.latitude}}" longitude="{{center.longitude}}" scale="15"
+    markers="{{markers}}" polyline="{{tourRoutes}}" show-location="{{showLocation}}"
+    bindmarkertap="onDestinationTap" bindcallouttap="onDestinationTap" enable-rotate="{{false}}"
+    aria-label="南浔古镇游览地图，含景点标注、步行和乘船路线">
+    <cover-view class="map-button locate-button" bindtap="onLocateMe" aria-role="button">{{locating ? '定位中…' : '我的位置'}}</cover-view>
+    <cover-view class="map-button overview-button" bindtap="onResetOverview" aria-role="button">回到总览</cover-view>
+  </map>
 
   <view class="map-meta">
     <view class="map-legend">

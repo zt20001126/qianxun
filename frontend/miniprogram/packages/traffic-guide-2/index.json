@@ -1,3 +1,4 @@
 {
-  "navigationBarTitleText": "交通指引"
+  "navigationBarTitleText": "交通指引",
+  "disableScroll": true
 }
