@@ -11,7 +11,7 @@
         <text class="summary-room-meta">{{room.bed_info || '雅致客房'}} · 可住{{room.capacity}}人 · {{room.area || '—'}}㎡</text>
         </view>
       </view>
-      <view class="summary-stay-row" bindtap="onCalendarOpen">
+      <view class="summary-stay-row {{stayHighlighted ? 'stay-updated' : ''}}" bindtap="onCalendarOpen">
         <view class="summary-stay-dates">
           <qx-icon name="calendar" size="28" />
           <view><text class="summary-date-label">入住：</text><text class="summary-date-value">{{checkInLabel}}</text><text class="summary-date-week"> {{checkInWeek}}</text></view>

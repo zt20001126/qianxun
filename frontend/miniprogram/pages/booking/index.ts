@@ -38,6 +38,7 @@ interface BookingPageData {
   loading: boolean
   submitting: boolean
   previewLoading: boolean
+  stayHighlighted: boolean
   calendarVisible: boolean
   usePoints: boolean
   errorMessage: string
@@ -77,6 +78,7 @@ Page({
     loading: true,
     submitting: false,
     previewLoading: false,
+    stayHighlighted: false,
     calendarVisible: false,
     usePoints: false,
     errorMessage: '',
@@ -227,7 +229,7 @@ Page({
 
   onCalendarOpen() {
     if (this.data.submitting) return
-    this.setData({ calendarVisible: true })
+    this.setData({ calendarVisible: true, stayHighlighted: false })
   },
 
   onCalendarClose() {
@@ -238,6 +240,8 @@ Page({
     if (this.data.submitting) return
     const { checkIn, checkOut } = event.detail
     this.setData({
+      // 仅在确认新行程时提示日期变化，报价刷新不会重复触发。
+      stayHighlighted: checkIn !== this.data.checkIn || checkOut !== this.data.checkOut,
       calendarVisible: false,
       checkIn,
       checkOut,
