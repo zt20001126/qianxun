@@ -43,46 +43,5 @@
         </view>
       </view>
     </view>
-
-    <view class="section-block">
-      <text class="section-title">周边可逛</text>
-      <view class="walk-card">
-        <text class="walk-body">从宝善街出发，可沿河逛百间楼，再到东大街和张静江故居。</text>
-        <view class="walk-sites">
-          <text class="site-chip">百间楼</text>
-          <text class="site-chip">张静江故居</text>
-          <text class="site-chip">东大街</text>
-        </view>
-      </view>
-    </view>
-
-    <view class="section-block">
-      <text class="section-title">到店指引</text>
-      <view class="location-card">
-        <view class="location-map" hover-class="location-map-hover" bindtap="onOpenLocationTap" aria-role="button"
-          aria-label="在地图中查看{{location.name}}，{{location.address}}">
-          <view class="location-pin"><qx-icon name="map-pin" size="34" /></view>
-          <view class="location-details">
-            <text class="location-name">{{location.name}}</text>
-            <text class="location-address">{{location.address}}</text>
-          </view>
-          <view class="location-map-link">
-            <text>查看地图</text>
-            <qx-icon name="chevron-right" size="20" />
-          </view>
-        </view>
-        <text class="location-transit">自驾到店可先联系民宿确认停车位置。</text>
-        <view class="location-actions">
-          <button class="location-action location-copy" bindtap="onAddressTap">复制地址</button>
-          <button class="location-action location-call" bindtap="onCallTap">联系民宿</button>
-        </view>
-      </view>
-    </view>
-
-  </view>
-
-  <view class="intro-bottom-bar">
-    <text class="bottom-hint">选好日期，看看哪间客房适合你</text>
-    <button class="rooms-button" hover-class="rooms-button-hover" bindtap="onViewRoomsTap">查看客房</button>
   </view>
 </view>
