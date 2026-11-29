@@ -2,7 +2,11 @@
   <image class="member-scene" src="/assets/profile/header-bg.jpg" mode="aspectFill" />
   <view class="member-scene-fade" />
   <image class="member-bottom-art" src="/assets/login-card-river.svg" mode="scaleToFill" />
-  <view class="member-navigation" style="padding-top: {{statusBarHeight}}px; height: {{navigationHeight}}px;">会员中心</view>
+  <view style="height: {{statusBarHeight + navigationHeight}}px;" aria-hidden="true"></view>
+  <view class="member-navigation qx-fixed-scroll-navigation" style="padding-top: {{statusBarHeight}}px; height: {{navigationHeight}}px;">
+    <view class="qx-scroll-navigation-background" style="opacity: {{navigationBackgroundOpacity}};" aria-hidden="true"></view>
+    <text class="qx-scroll-navigation-title">会员中心</text>
+  </view>
   <view wx:if="{{loading && !member}}" class="page-state">正在读取会员资料…</view>
   <view wx:elif="{{errorMessage && !member}}" class="page-state page-state-error">
     <text>{{errorMessage}}</text>

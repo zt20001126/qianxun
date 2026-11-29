@@ -1,4 +1,5 @@
 /** 芊浔民宿登录页：切换微信授权或手机号方式并保存登录令牌。 */
+import { fadeNativeNavigation } from '../../utils/navigation-fade'
 import { login, phoneLogin } from '../../services/auth'
 import { getValidToken, saveSession } from '../../utils/session'
 import { consumePendingInvitation } from '../../utils/invitation'
@@ -13,6 +14,8 @@ interface LoginPageData {
 }
 
 Page({
+  onPageScroll: fadeNativeNavigation,
+
   data: {
     loading: false,
     errorMessage: '',

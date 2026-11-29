@@ -1,4 +1,5 @@
 /** O01 小程序本人正式订单列表。 */
+import { fadeWarmNativeNavigation } from '../../utils/navigation-fade'
 import { listMyOrders } from '../../services/orders'
 import { listRooms } from '../../services/rooms'
 import type { AppOrder } from '../../types/booking'
@@ -51,6 +52,8 @@ function mapOrder(order: AppOrder, rooms: AppRoomSummary[]): DisplayOrder {
 }
 
 Page({
+  onPageScroll: fadeWarmNativeNavigation,
+
   data: {
     orders: [],
     rooms: [],

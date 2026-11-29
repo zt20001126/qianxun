@@ -1,4 +1,5 @@
 /** T02 本人积分流水：按月分组展示积分变化、来源、时间和变更后余额。 */
+import { fadeNativeNavigation } from '../../utils/navigation-fade'
 import { getMyMember } from '../../services/member'
 import { listMyPointsLogs } from '../../services/points'
 import type { PointsLog } from '../../types/member'
@@ -82,6 +83,8 @@ function formatNumber(value: number): string {
 }
 
 Page({
+  onPageScroll: fadeNativeNavigation,
+
   data: {
     logs: [],
     monthGroups: [],

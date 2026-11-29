@@ -1,4 +1,5 @@
 /** R02 房间详情、R03 日历入口与 R04 整段行程复核。 */
+import { fadeNativeNavigation } from '../../utils/navigation-fade'
 import { checkRoomAvailability, getRoomDetail } from '../../services/rooms'
 import type { AppAvailabilityCheck, AppRoomDetail } from '../../types/room'
 import { addDays, daysBetween, getBookingDateWindow } from '../../utils/stay-date'
@@ -24,6 +25,8 @@ interface RoomDetailPageData {
 }
 
 Page({
+  onPageScroll: fadeNativeNavigation,
+
   data: {
     room: null,
     facilities: [],

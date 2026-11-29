@@ -1,4 +1,5 @@
 /** 当前会员查看商城订单详情，并在符合状态时申请整单退款。 */
+import { fadeNativeNavigation } from '../../utils/navigation-fade'
 import { getMallOrder, refundMallOrder, type MallOrderDetail } from '../../services/mall'
 import { STORE_CONTACT_PHONE_LABEL } from '../../config'
 import { callBusinessPhone } from '../../utils/business-contact'
@@ -94,6 +95,8 @@ function buildDetailRows(order: MallOrderDetail): DetailRow[] {
 }
 
 Page({
+  onPageScroll: fadeNativeNavigation,
+
   data: {
     order: null,
     detailRows: [],

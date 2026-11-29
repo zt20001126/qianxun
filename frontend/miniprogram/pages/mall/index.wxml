@@ -1,7 +1,11 @@
 <view class="mall-page">
   <view class="mall-scene"><image src="/assets/profile/header-bg.jpg" mode="aspectFill" /><view class="mall-scene-fade" /></view>
   <view class="mall-footer"><image src="/assets/profile/header-bg.jpg" mode="aspectFill" /><view class="mall-footer-fade" /></view>
-  <view class="mall-navigation" style="padding-top: {{statusBarHeight}}px; height: {{navigationHeight}}px;">商城</view>
+  <view style="height: {{statusBarHeight + navigationHeight}}px;" aria-hidden="true"></view>
+  <view class="mall-navigation qx-fixed-scroll-navigation" style="padding-top: {{statusBarHeight}}px; height: {{navigationHeight}}px;">
+    <view class="qx-scroll-navigation-background" style="opacity: {{navigationBackgroundOpacity}};" aria-hidden="true"></view>
+    <text class="qx-scroll-navigation-title">商城</text>
+  </view>
   <view class="mall-content">
     <view class="mall-title-row"><view class="title-rail"></view><text class="mall-title">芊浔好物</text><image class="mall-cloud" src="/assets/mall-cloud.svg" mode="aspectFit" /></view>
     <view wx:if="{{loading}}" class="mall-state">正在加载好物…</view>

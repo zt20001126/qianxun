@@ -1,7 +1,10 @@
 /** 南浔周边游玩页：展示用户提供的古镇一日游路线图。 */
+import { fadeNativeNavigation } from '../../utils/navigation-fade'
 import { NANXUN_GUIDE_IMAGE } from '../../config'
 
 Page({
+  onPageScroll: fadeNativeNavigation,
+
   data: {
     guideImage: NANXUN_GUIDE_IMAGE,
   },

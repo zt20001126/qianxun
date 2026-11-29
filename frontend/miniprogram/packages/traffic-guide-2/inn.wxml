@@ -1,6 +1,7 @@
 <page-meta page-style="{{preview ? 'overflow: hidden;' : ''}}" />
 
 <view class="inn-navigation" style="padding-top: {{statusBarHeight}}px;">
+  <view class="qx-scroll-navigation-background" style="opacity: {{navigationBackgroundOpacity}};" aria-hidden="true"></view>
   <view class="navigation-row" style="height: {{navigationHeight}}px;">
     <view class="navigation-back" bindtap="onBackTap" hover-class="navigation-back-pressed" aria-role="button" aria-label="返回交通指引">
       <qx-icon name="chevron-left" size="40" />

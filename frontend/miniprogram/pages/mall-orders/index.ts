@@ -1,4 +1,5 @@
 /** 当前会员商城订单列表，沿用房间订单的卡片层级并跳转至详情页操作。 */
+import { fadeNativeNavigation } from '../../utils/navigation-fade'
 import { listMallOrders, type MallOrder } from '../../services/mall'
 
 const statusLabels: Record<MallOrder['status'], string> = {
@@ -41,6 +42,8 @@ function toDisplayOrder(order: MallOrder): DisplayOrder {
 }
 
 Page({
+  onPageScroll: fadeNativeNavigation,
+
   data: {
     orders: [],
     loading: true,

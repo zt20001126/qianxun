@@ -1,9 +1,12 @@
+import { fadeNativeNavigation } from '../../utils/navigation-fade'
 import { getInvitationCode, getInvitations } from '../../services/invitation'
 import type { InvitationRecord } from '../../types/invitation'
 
 interface DisplayRecord extends InvitationRecord { displayTime: string }
 
 Page({
+  onPageScroll: fadeNativeNavigation,
+
   data: { code: '', records: [] as DisplayRecord[], total: 0, page: 1, loading: false, loadingMore: false, error: '' },
   onLoad() {
     wx.hideShareMenu({ menus: ['shareAppMessage'] })

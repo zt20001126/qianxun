@@ -1,3 +1,5 @@
+import { fadeCustomNavigation } from '../../utils/navigation-fade'
+
 /** 按到店顺序展示巷口和民宿门口的两张实拍图。 */
 const photos = [
   { title: '宝善街巷口', src: '/packages/traffic-guide-2/assets/inn-lane.jpg' },
@@ -10,7 +12,10 @@ Page({
     preview: null as (typeof photos)[number] | null,
     statusBarHeight: 0,
     navigationHeight: 44,
+    navigationBackgroundOpacity: 0,
   },
+
+  onPageScroll: fadeCustomNavigation,
 
   /** 自定义导航栏与微信右上角胶囊垂直对齐。 */
   onLoad() {

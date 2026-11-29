@@ -1,4 +1,5 @@
 /** O02 小程序本人订单详情与 O03/P03 自助退款交互。 */
+import { fadeWarmNativeNavigation } from '../../utils/navigation-fade'
 import { getRoomDetail } from '../../services/rooms'
 import { getCancellationEligibility, getLatestRefund, getMyOrder, refundMyOrder } from '../../services/orders'
 import type { AppOrderDetail, OrderCancellationEligibility } from '../../types/booking'
@@ -104,6 +105,8 @@ function getStatusHint(
 }
 
 Page({
+  onPageScroll: fadeWarmNativeNavigation,
+
   data: {
     order: null,
     statusLabel: '',

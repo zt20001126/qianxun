@@ -1,4 +1,5 @@
 /** 展示登录页可查阅的用户协议与隐私政策。 */
+import { fadeNativeNavigation } from '../../utils/navigation-fade'
 interface AgreementSection {
   title: string
   paragraphs: string[]
@@ -67,6 +68,8 @@ const PRIVACY_SECTIONS: AgreementSection[] = [
 ]
 
 Page({
+  onPageScroll: fadeNativeNavigation,
+
   data: {
     title: '用户协议',
     updatedAt: '更新日期：2026年11月22日',

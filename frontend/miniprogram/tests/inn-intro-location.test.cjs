@@ -17,13 +17,17 @@ function loadTypeScript(file, globals = {}) {
   })
   vm.runInNewContext(outputText, {
     exports,
-    require: module => module === '../../utils/arrival-locations' ? locations : {},
+    require: module => ({
+      '../../utils/arrival-locations': locations,
+      '../../utils/navigation-fade': navigationFade,
+    })[module] || {},
     ...globals,
   }, { filename: file })
   return exports
 }
 
 const locations = loadTypeScript('utils/arrival-locations.ts')
+const navigationFade = loadTypeScript('utils/navigation-fade.ts')
 
 test('民宿介绍的位置入口打开门店地图，失败时仍可复制详细地址', () => {
   const markup = read('pages/inn-intro/index.wxml')
@@ -112,6 +116,24 @@ test('民宿位置页的返回按钮适用于从概览进入和直接打开详�
   pages = [{}]
   page.onBackTap()
   assert.deepEqual(navigations, [1, '/packages/traffic-guide-2/index'])
+})
+
+test('民宿位置页导航栏随下滑变为暖米白，回到顶部时恢复', () => {
+  let page
+  loadTypeScript('packages/traffic-guide-2/inn.ts', { Page: value => { page = value } })
+  const updates = []
+  const instance = {
+    data: { ...page.data },
+    setData(patch) {
+      Object.assign(this.data, patch)
+      updates.push(patch.navigationBackgroundOpacity)
+    },
+  }
+  for (const scrollTop of [0, 16, 32, 64, 150, 32, 0, -8]) {
+    page.onPageScroll.call(instance, { scrollTop })
+  }
+  assert.deepEqual(updates, [0.25, 0.5, 1, 0.5, 0])
+  assert.match(read('packages/traffic-guide-2/inn.wxml'), /class="qx-scroll-navigation-background" style="opacity: \{\{navigationBackgroundOpacity\}\};"/)
 })
 
 test('民宿周边地图静态展示，实拍图支持全屏缩放和拖动', () => {

@@ -1,8 +1,11 @@
 /** 芊浔民宿介绍页：展示民宿特色、周边信息和到店指引。 */
+import { fadeNativeNavigation } from '../../utils/navigation-fade'
 import { STORE_CONTACT_PHONE, STORE_CONTACT_PHONE_LABEL } from '../../config'
 import { INN_LOCATION } from '../../utils/arrival-locations'
 
 Page({
+  onPageScroll: fadeNativeNavigation,
+
   data: {
     location: INN_LOCATION,
     contactPhone: STORE_CONTACT_PHONE,

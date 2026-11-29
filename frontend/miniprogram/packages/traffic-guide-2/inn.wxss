@@ -1,4 +1,4 @@
-.inn-navigation { position: sticky; top: 0; z-index: 10; border-bottom: 1rpx solid #e8e0d4; background: #faf7f2; }
+.inn-navigation { position: sticky; top: 0; z-index: 10; background: #fffcf9; }
 .navigation-row { position: relative; display: flex; align-items: center; justify-content: center; }
 .navigation-back { position: absolute; top: 50%; left: 16rpx; display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; transform: translateY(-50%); border-radius: 50%; }
 .navigation-back-pressed { background: #f5e5d6; }

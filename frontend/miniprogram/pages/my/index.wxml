@@ -2,8 +2,10 @@
   <image class="page-scene" src="/assets/profile/header-bg.jpg" mode="aspectFill" />
   <view class="page-scene-fade" />
   <view class="page-footer"><image class="footer-image" src="/assets/profile/header-bg.jpg" mode="aspectFill" /><view class="footer-fade" /></view>
-  <view class="my-navigation" style="padding-top: {{statusBarHeight}}px; height: {{navigationHeight}}px;">
-    <text>我的</text>
+  <view style="height: {{statusBarHeight + navigationHeight}}px;" aria-hidden="true"></view>
+  <view class="my-navigation qx-fixed-scroll-navigation" style="padding-top: {{statusBarHeight}}px; height: {{navigationHeight}}px;">
+    <view class="qx-scroll-navigation-background" style="opacity: {{navigationBackgroundOpacity}};" aria-hidden="true"></view>
+    <text class="qx-scroll-navigation-title">我的</text>
   </view>
   <view class="my-modules">
     <view class="profile-card" bindtap="onProfileTap" hover-class="card-pressed">

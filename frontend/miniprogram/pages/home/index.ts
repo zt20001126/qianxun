@@ -1,4 +1,5 @@
 /** 小程序首页：展示水乡品牌视觉、行程选择和导览入口。 */
+import { fadeNativeNavigation } from '../../utils/navigation-fade'
 import { listRooms } from '../../services/rooms'
 import type { AppRoomSummary } from '../../types/room'
 import { STORE_ADDRESS } from '../../config'
@@ -55,6 +56,8 @@ const GUIDE_CONTENT: Record<string, GuideContent> = {
 import { consumePendingInvitation } from '../../utils/invitation'
 
 Page({
+  onPageScroll: fadeNativeNavigation,
+
   data: {
     today: '',
     maxDate: '',

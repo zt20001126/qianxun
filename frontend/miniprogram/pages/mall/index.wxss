@@ -28,7 +28,7 @@
 .mall-scene-fade { background:linear-gradient(to bottom,rgba(251,245,239,.12) 30%,rgba(251,245,239,.15) 70%,#fbf5ef 100%); }
 .mall-footer { position:absolute; bottom:0; left:0; width:100%; height:240rpx; overflow:hidden; opacity:.25; pointer-events:none; }
 .mall-footer-fade { background:linear-gradient(to bottom,#fbf5ef,rgba(251,245,239,.3)); }
-.mall-navigation { position:relative; z-index:1; display:flex; align-items:center; justify-content:center; box-sizing:content-box; color:#231f1d; font-size:36rpx; font-weight:600; }
+.mall-navigation { display:flex; align-items:center; justify-content:center; box-sizing:content-box; color:#231f1d; font-size:36rpx; font-weight:600; }
 .mall-content { position:relative; z-index:1; margin:0 32rpx; padding-top:120rpx; }
 .mall-title-row { position:relative; margin-bottom:28rpx; }
 .mall-title { color:#98501f; font-size:34rpx; }

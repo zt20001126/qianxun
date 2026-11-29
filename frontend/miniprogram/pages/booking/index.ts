@@ -1,4 +1,5 @@
 /** 小程序预订信息、T03 积分预览与 P01 十分钟锁房。 */
+import { fadeNativeNavigation } from '../../utils/navigation-fade'
 import { checkRoomAvailability, getRoomDetail } from '../../services/rooms'
 import { createPrepay, previewPoints } from '../../services/booking'
 import type { AppRoomDetail } from '../../types/room'
@@ -42,6 +43,8 @@ interface BookingPageData {
 }
 
 Page({
+  onPageScroll: fadeNativeNavigation,
+
   data: {
     room: null,
     roomId: 0,

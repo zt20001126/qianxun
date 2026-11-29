@@ -1,4 +1,5 @@
 /** 商城商品详情页，复用客房详情的图集和底部行动区交互。 */
+import { fadeNativeNavigation } from '../../utils/navigation-fade'
 import { getMallProduct, type MallProduct } from '../../services/mall'
 
 interface MallDetailPageData {
@@ -13,6 +14,8 @@ interface MallDetailPageData {
 }
 
 Page({
+  onPageScroll: fadeNativeNavigation,
+
   data: {
     product: null,
     loading: true,

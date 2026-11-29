@@ -1,4 +1,5 @@
 /** 会员中心：展示会员等级、积分数据、积分入口与等级规则。 */
+import { fadeCustomNavigation } from '../../utils/navigation-fade'
 import { getMyMember } from '../../services/member'
 import { getPointsRules } from '../../services/points'
 import type { AppMember, PointsLevelRule, PointsRules } from '../../types/member'
@@ -76,6 +77,8 @@ function formatPoints(value: number): string {
 }
 
 Page({
+  onPageScroll: fadeCustomNavigation,
+
   data: {
     member: null,
     rules: null,
@@ -92,6 +95,7 @@ Page({
     maxDiscountRateLabel: '20%',
     statusBarHeight: 0,
     navigationHeight: 44,
+    navigationBackgroundOpacity: 0,
     showPointsRuleModal: false,
   } as MemberCenterData,
 

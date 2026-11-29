@@ -6,3 +6,15 @@ page {
 }
 
 button::after { border: 0; }
+
+/* 自定义导航栏与页面背景分层，滚动时只过渡底色和阴影。 */
+.qx-fixed-scroll-navigation { position: fixed; top: 0; right: 0; left: 0; z-index: 10; }
+.qx-scroll-navigation-title { position: relative; }
+.qx-scroll-navigation-background {
+  position: absolute;
+  inset: 0;
+  border-bottom: 1rpx solid #e6d3c0;
+  background: linear-gradient(180deg, #f5e5d6 0%, #f5e5d6 45%, #fbf5ef 100%);
+  box-shadow: 0 8rpx 18rpx rgba(81, 42, 24, .12);
+  pointer-events: none;
+}

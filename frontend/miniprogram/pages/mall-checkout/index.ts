@@ -1,8 +1,11 @@
 /** 商城购买表单；商品价格和积分抵扣以后端试算及支付快照为准。 */
+import { fadeNativeNavigation } from '../../utils/navigation-fade'
 import { getMallProduct, getMallShipping, previewMall, prepayMall, mockPayMall, createMallWechatPrepay, getMallPaymentStatus,
   type MallProduct, type MallPreview, type MallPrepay } from '../../services/mall'
 
 Page({
+  onPageScroll: fadeNativeNavigation,
+
   data: { product: null as MallProduct | null, preview: null as MallPreview | null, pending: null as MallPrepay | null,
     quantity: 1, recipientName: '', recipientPhone: '', address: '', usePoints: true, pointsTierLabel: '',
     loading: true, previewLoading: false, submitting: false, error: '' },

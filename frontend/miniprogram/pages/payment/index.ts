@@ -1,4 +1,5 @@
 /** 模拟支付页面：服务端状态决定结果，过期或失败不显示支付成功。 */
+import { fadeWarmNativeNavigation } from '../../utils/navigation-fade'
 import { createWechatPrepay, getPaymentState, mockPay } from '../../services/booking'
 import type { PaymentMethod, PaymentStatus } from '../../types/booking'
 
@@ -29,6 +30,8 @@ function normalizeExpiresAt(value: string): string {
 }
 
 Page({
+  onPageScroll: fadeWarmNativeNavigation,
+
   data: {
     paymentNo: '',
     paymentMethod: 'MOCK',

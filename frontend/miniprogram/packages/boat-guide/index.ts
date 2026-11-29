@@ -1,4 +1,5 @@
 /** 坐船路线页：展示步行实拍、上船提示和水上航线。 */
+import { fadeNativeNavigation } from '../../utils/navigation-fade'
 import { GUIDE_IMAGE_BASE_URL, NANXUN_GUIDE_IMAGE } from '../../config'
 
 const guideAssets = '/packages/boat-guide/assets/'
@@ -30,6 +31,8 @@ const walkSteps = [
 ]
 
 Page({
+  onPageScroll: fadeNativeNavigation,
+
   data: {
     walkSteps,
     showArrivalLocation: false,

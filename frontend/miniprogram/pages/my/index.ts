@@ -1,4 +1,5 @@
 /** 「我的」页面：展示会员名片、商家电话和退出登录操作。 */
+import { fadeCustomNavigation } from '../../utils/navigation-fade'
 import { getMyMember } from '../../services/member'
 import type { AppMember } from '../../types/member'
 import { STORE_CONTACT_PHONE_LABEL } from '../../config'
@@ -13,6 +14,7 @@ interface MyPageData {
   contactPhone: string
   statusBarHeight: number
   navigationHeight: number
+  navigationBackgroundOpacity: number
 }
 
 function getPhoneSuffix(phone: string): string {
@@ -55,6 +57,8 @@ function toPageData(member: Pick<AppMember, 'phone' | 'level'>): Pick<MyPageData
 }
 
 Page({
+  onPageScroll: fadeCustomNavigation,
+
   data: {
     nickname: '',
     maskedPhone: '',
@@ -62,6 +66,7 @@ Page({
     contactPhone: STORE_CONTACT_PHONE_LABEL,
     statusBarHeight: 0,
     navigationHeight: 44,
+    navigationBackgroundOpacity: 0,
   } as MyPageData,
 
   onLoad() {

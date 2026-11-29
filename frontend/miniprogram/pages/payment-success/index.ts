@@ -1,4 +1,5 @@
 /** 支付成功页：兼容客房预订与商城购买，并再次向服务端确认支付结果。 */
+import { fadeNativeNavigation } from '../../utils/navigation-fade'
 import { getPaymentState } from '../../services/booking'
 import { getMallPaymentStatus } from '../../services/mall'
 
@@ -17,6 +18,8 @@ interface SuccessPageData {
 }
 
 Page({
+  onPageScroll: fadeNativeNavigation,
+
   data: {
     orderId: 0,
     orderNo: '',

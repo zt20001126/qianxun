@@ -1,4 +1,5 @@
 /** 可订房间列表：按完整入住区间展示后端返回的房源。 */
+import { fadeNativeNavigation } from '../../utils/navigation-fade'
 import { getRoomDetail, listRooms } from '../../services/rooms'
 import type { AppRoomSummary } from '../../types/room'
 import { addDays, daysBetween, getBookingDateWindow } from '../../utils/stay-date'
@@ -25,6 +26,8 @@ interface RoomsPageData {
 }
 
 Page({
+  onPageScroll: fadeNativeNavigation,
+
   data: {
     rooms: [],
     checkIn: '',
