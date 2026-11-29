@@ -32,6 +32,10 @@
     {
       "root": "packages/parking-guide",
       "pages": ["index"]
+    },
+    {
+      "root": "packages/traffic-guide-2",
+      "pages": ["index", "inn"]
     }
   ],
   "window": {

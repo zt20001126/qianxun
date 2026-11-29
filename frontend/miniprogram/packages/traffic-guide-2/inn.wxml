@@ -1,0 +1,41 @@
+<page-meta page-style="{{preview ? 'overflow: hidden;' : ''}}" />
+
+<view class="inn-navigation" style="padding-top: {{statusBarHeight}}px;">
+  <view class="navigation-row" style="height: {{navigationHeight}}px;">
+    <view class="navigation-back" bindtap="onBackTap" hover-class="navigation-back-pressed" aria-role="button" aria-label="返回交通指引">
+      <qx-icon name="chevron-left" size="40" />
+    </view>
+    <text class="navigation-title">民宿位置</text>
+  </view>
+</view>
+
+<view class="inn-guide">
+  <arrival-location place="inn">
+    <image class="inn-map-preview" src="/packages/traffic-guide-2/assets/inn-map-preview.png" mode="widthFix"
+      aria-label="民宿周边地图，标注芊浔民宿位置" />
+  </arrival-location>
+  <text class="section-title">民宿入口实拍</text>
+  <view wx:for="{{photos}}" wx:key="src" class="photo-card">
+    <view class="photo-heading">
+      <text class="step-number">{{index < 9 ? '0' : ''}}{{index + 1}}</text>
+      <text class="step-title">{{item.title}}</text>
+    </view>
+    <view class="photo-frame" bindtap="onPreviewPhoto" data-index="{{index}}" aria-role="button"
+      aria-label="放大查看{{item.title}}">
+      <image class="guide-photo" src="{{item.src}}" mode="widthFix" lazy-load="{{true}}" />
+    </view>
+  </view>
+</view>
+
+<view wx:if="{{preview}}" class="preview" style="padding-top: {{statusBarHeight}}px;" role="dialog" aria-label="{{preview.title}}">
+  <view class="preview-bar">
+    <text>{{preview.title}}</text>
+    <button class="preview-close" bindtap="onClosePreview" aria-label="关闭图片预览">×</button>
+  </view>
+  <movable-area class="preview-area" scale-area="{{true}}">
+    <movable-view class="preview-image" direction="all" scale="{{true}}" scale-min="1" scale-max="3">
+      <image src="{{preview.src}}" mode="aspectFit" aria-label="{{preview.title}}" />
+    </movable-view>
+  </movable-area>
+  <text class="preview-hint">双指缩放 · 拖动查看</text>
+</view>

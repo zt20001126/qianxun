@@ -1,0 +1,21 @@
+<view wx:if="{{locations[place]}}" class="location-section {{place === 'inn' ? 'location-section-inn' : ''}}">
+  <text class="section-title">位置</text>
+  <view class="location-card">
+    <view class="destination">
+      <view class="location-icon"><qx-icon name="map-pin" size="34" /></view>
+      <view class="destination-copy">
+        <text class="destination-name">{{locations[place].name}}</text>
+        <text class="destination-address">{{locations[place].address}}</text>
+      </view>
+    </view>
+    <view wx:if="{{place === 'inn'}}" class="map-preview">
+      <slot />
+    </view>
+    <button class="map-action" bindtap="onOpenMap" hover-class="map-action-hover">
+      <text>打开地图导航</text>
+      <view wx:if="{{place === 'inn'}}" class="map-action-arrow">
+        <qx-icon name="chevron-right-white" size="24" />
+      </view>
+    </button>
+  </view>
+</view>

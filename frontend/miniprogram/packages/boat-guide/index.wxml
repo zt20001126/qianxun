@@ -60,6 +60,7 @@
       <text class="route-end">在丝绸码头下船</text>
     </view>
   </view>
+  <arrival-location wx:if="{{showArrivalLocation}}" place="boarding" />
 </view>
 
 <view wx:if="{{preview || mapPreviewVisible}}" class="preview" role="dialog" aria-label="图片预览">

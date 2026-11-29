@@ -29,7 +29,13 @@ const walkSteps = [
 Page({
   data: {
     walkSteps,
+    showArrivalLocation: false,
     previewIndex: -1,
+  },
+
+  /** 从交通指引2进入时显示对应地点的导航入口。 */
+  onLoad(options) {
+    this.setData({ showArrivalLocation: options.from === 'traffic-guide-2' })
   },
 
   /** 放大查看同一张实拍，保留方向箭头。 */

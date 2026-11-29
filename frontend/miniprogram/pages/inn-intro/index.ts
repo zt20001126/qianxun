@@ -1,13 +1,6 @@
 /** 芊浔民宿介绍页：展示民宿特色、周边信息和到店指引。 */
 import { STORE_CONTACT_PHONE, STORE_CONTACT_PHONE_LABEL } from '../../config'
-
-/** 门店导航信息，经纬度采用携程门店地图提供的高德 GCJ-02 坐标。 */
-const INN_LOCATION = {
-  name: '芊浔民舍（百间楼店）',
-  address: '南浔区宝善街167-3',
-  latitude: 30.881642,
-  longitude: 120.429176,
-}
+import { INN_LOCATION } from '../../utils/arrival-locations'
 
 Page({
   data: {
