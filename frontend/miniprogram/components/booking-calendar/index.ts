@@ -40,6 +40,7 @@ interface CalendarPageData {
   checkInPreview: string
   checkOutPreview: string
   loadVersion: number
+  confirmHint: string
   weekdays: string[]
 }
 
@@ -71,6 +72,7 @@ Component({
     checkInPreview: '',
     checkOutPreview: '',
     loadVersion: 0,
+    confirmHint: '正在读取所选日期的房态',
     weekdays: ['日', '一', '二', '三', '四', '五', '六'],
   } as CalendarPageData,
   methods: {
@@ -113,33 +115,38 @@ Component({
       const roomId = this.properties.roomId
       // 每次打开都刷新价格和房态，全店模式只获取一次上架房间列表。
       const roomIds = roomId > 0 ? Promise.resolve([]) : listRooms().then((rooms) => rooms.map((room) => room.id))
-      void Promise.all(initialMonths.map(async ({ month }) => {
-        try {
-          const availability = roomId > 0
-            ? await getRoomAvailability(roomId, month)
-            : await getStoreCalendarAvailability(month, await roomIds)
-          if (this.data.loadVersion !== loadVersion) return
-          const months = this.data.months.map((item) => item.month === month
-            ? { ...item, loading: false, availability }
-            : item)
-          this.rebuildDays(months, this.data.tempCheckIn, this.data.tempCheckOut, this.data.selectingStep)
-        } catch (error) {
-          if (this.data.loadVersion !== loadVersion) return
-          this.updateMonthError(month, error instanceof Error ? error.message : '房态日历读取失败')
-        }
-      }))
+      for (const { month } of initialMonths) {
+        void this.loadMonth(month, loadVersion, roomIds)
+      }
     },
 
-    updateMonthError(month: string, message: string) {
-      const months = this.data.months.map((item) => item.month === month
-        ? {
-          ...item,
-          loading: false,
-          error: message,
-          days: item.days.map((day) => day.empty ? day : { ...day, disabled: true }),
-        }
+    async loadMonth(month: string, version: number, roomIds: Promise<number[]>) {
+      const roomId = this.properties.roomId
+      let availability: CalendarAvailability | undefined
+      let message = ''
+      try {
+        availability = roomId > 0
+          ? await getRoomAvailability(roomId, month)
+          : await getStoreCalendarAvailability(month, await roomIds)
+      } catch {
+        message = '本月房态读取失败'
+      }
+      if (this.data.loadVersion !== version) return
+      const months = this.data.months.map(item => item.month === month
+        ? { ...item, availability, loading: false, error: message }
         : item)
-      this.setData({ months })
+      this.rebuildDays(months, this.data.tempCheckIn, this.data.tempCheckOut, this.data.selectingStep)
+    },
+
+    onRetryMonth(event: WechatMiniprogram.TouchEvent) {
+      const month = String(event.currentTarget.dataset.month)
+      const failed = this.data.months.find(item => item.month === month)
+      if (!failed?.error || failed.loading) return
+      // 保留滚动容器、月份节点及已选区间，只重取失败月份的数据。
+      const months = this.data.months.map(item => item === failed ? { ...item, loading: true, error: '' } : item)
+      this.rebuildDays(months, this.data.tempCheckIn, this.data.tempCheckOut, this.data.selectingStep)
+      const roomIds = this.properties.roomId > 0 ? Promise.resolve([]) : listRooms().then(rooms => rooms.map(room => room.id))
+      return this.loadMonth(month, this.data.loadVersion, roomIds)
     },
 
     onDayTap(event: WechatMiniprogram.TouchEvent) {
@@ -203,7 +210,7 @@ Component({
           selectingStep,
         ),
       }))
-      this.setData({ months: nextMonths })
+      this.setData({ months: nextMonths, confirmHint: stayHint(months, checkIn, checkOut, this.properties.roomId <= 0) })
     },
 
     onCloseTap() {
@@ -221,21 +228,9 @@ Component({
 
     /** 房态加载完成后再确认，跨月时只核对实际占用的住宿夜晚。 */
     verifyStayNights(checkIn: string, checkOut: string): boolean {
-      const firstMonth = checkIn.slice(0, 7)
-      const lastMonth = addDays(checkOut, -1).slice(0, 7)
-      const stayMonths = this.data.months.filter(({ month }) => month >= firstMonth && month <= lastMonth)
-      if (stayMonths.some(({ error }) => !!error)) {
-        wx.showToast({ title: '房态读取失败，请关闭日历后重新打开', icon: 'none' })
-        return false
-      }
-      if (stayMonths.some(({ loading }) => loading)) {
-        wx.showToast({ title: '正在读取所选日期的房态', icon: 'none' })
-        return false
-      }
-      if (stayMonths.some(({ days }) => days.some((day) =>
-        day.unavailable && day.date >= checkIn && day.date < checkOut,
-      ))) {
-        wx.showToast({ title: '所选区间含已满日期', icon: 'none' })
+      const hint = stayHint(this.data.months, checkIn, checkOut, this.properties.roomId <= 0)
+      if (hint) {
+        wx.showToast({ title: hint, icon: 'none' })
         return false
       }
       return true
@@ -244,6 +239,26 @@ Component({
     noop() {},
   },
 })
+
+/** 按实际占用的夜晚核验，退房日不参与。全店模式须有同一间房可连续入住。 */
+function stayHint(months: CalendarMonth[], checkIn: string, checkOut: string, store: boolean): string {
+  if (!checkOut || checkOut <= checkIn) return '请选择退房日期'
+  const stay = getMonthsInRange(checkIn, addDays(checkOut, -1)).map(key => months.find(item => item.month === key))
+  if (stay.some(item => item?.error)) return '请重新加载失败月份的房态'
+  const occupiedNight = (date: string) => date >= checkIn && date < checkOut
+  let candidates: string[] | undefined
+  for (const item of stay) {
+    if (item?.loading || !item?.availability) return '正在读取所选日期的房态'
+    const { noRooms, unavailable_dates, unavailableByRoom } = item.availability
+    if (noRooms || unavailable_dates.some(occupiedNight)) return '所选区间含已满日期'
+    if (store) {
+      const rooms = unavailableByRoom ?? {}
+      candidates = (candidates ?? Object.keys(rooms)).filter(id => rooms[id] && !rooms[id].some(occupiedNight))
+      if (!candidates.length) return '所选日期没有可连住的房间'
+    }
+  }
+  return ''
+}
 
 function buildCalendarDays(
   month: string,

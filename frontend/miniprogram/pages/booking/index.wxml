@@ -29,9 +29,12 @@
           <label><qx-icon name="user" size="28" />预订人 <text class="required">*</text></label>
           <input maxlength="80" placeholder="请输入预订人姓名" value="{{guestName}}" bindinput="onGuestNameInput" />
         </view>
-        <view class="form-row">
-          <label><qx-icon name="phone" size="28" />手机号码 <text class="required">*</text></label>
-          <input type="number" maxlength="11" placeholder="请输入手机号码" value="{{phone}}" bindinput="onPhoneInput" />
+        <view id="booking-phone">
+          <view class="form-row">
+            <label for="contact-phone"><qx-icon name="phone" size="28" />手机号码 <text class="required">*</text></label>
+            <input id="contact-phone" focus="{{phoneFocus}}" cursor-spacing="44" bindblur="onPhoneBlur" type="number" maxlength="11" placeholder="请输入手机号码" value="{{phone}}" bindinput="onPhoneInput" />
+          </view>
+          <text wx:if="{{phoneError}}" class="form-error phone-error">{{phoneError}}</text>
         </view>
         <view class="form-row">
           <label><qx-icon name="users" size="28" />入住人数 <text class="required">*</text></label>
@@ -66,7 +69,7 @@
             <text class="points-title">积分抵扣</text>
             <view class="points-help" bindtap="onPointsRuleOpen"><qx-icon name="info" size="27" /></view>
           </view>
-          <text class="points-available">当前可用积分：{{availablePointsLabel}}</text>
+          <text class="points-available">当前可用积分：{{preview ? availablePointsLabel : '—'}}</text>
         </view>
         <view class="points-controls">
           <view wx:if="{{usePoints && preview.points_used > 0}}" class="points-used">－ {{pointsUsedLabel}} 积分</view>
@@ -80,11 +83,12 @@
 
       <view class="pay-total">
         <text>实付金额</text>
-        <text>¥{{payAmountLabel || '0'}}</text>
+        <text>{{preview && !previewLoading ? '¥' + payAmountLabel : '—'}}</text>
       </view>
       <text wx:if="{{errorMessage}}" class="form-error">{{errorMessage}}</text>
       <text wx:if="{{availabilityError}}" class="form-error">{{availabilityError}}</text>
       <text wx:elif="{{availabilityVerified && availability && !availability.available}}" class="form-error">该房间在所选日期内不可订</text>
+      <button wx:if="{{!submitting && !previewLoading && ((!preview && errorMessage) || availabilityError)}}" class="quote-retry" bindtap="refreshStayQuote">重新核实费用和房态</button>
     </view>
 
   </view>
@@ -92,7 +96,7 @@
   <view wx:if="{{room}}" class="booking-footer">
     <button class="pay-button" disabled="{{submitting || loading || previewLoading || !preview || !availabilityVerified || !availability || !availability.available}}" bindtap="onPayTap">
       <qx-icon name="message-circle-white" size="38" />
-      <text>{{submitting ? '正在锁定客房…' : payButtonLabel}}</text>
+      <text>{{submitting ? '正在锁定客房…' : previewLoading ? '正在试算费用…' : !preview ? '费用暂不可用' : availabilityError ? '房态暂不可用' : !availabilityVerified ? '正在核实房态…' : !availability.available ? '所选日期不可订' : payButtonLabel}}</text>
     </button>
   </view>
 

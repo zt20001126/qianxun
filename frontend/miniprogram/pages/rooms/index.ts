@@ -6,7 +6,6 @@ import { addDays, daysBetween, getBookingDateWindow } from '../../utils/stay-dat
 import { averageRoomNightlyPrice } from '../../utils/money'
 
 interface ListedRoom extends AppRoomSummary {
-  area: number | null
   areaLabel: string
   priceLabel: string
 }
@@ -43,6 +42,7 @@ Page({
   } as RoomsPageData,
 
   loadSequence: 0,
+  openingDetail: false,
 
   onLoad(options: Record<string, string | undefined>) {
     const window = getBookingDateWindow()
@@ -67,42 +67,49 @@ Page({
 
   // 返回列表时，重新检查原行程的锁房、支付和退款结果。
   onShow() {
+    this.openingDetail = false
     return this.loadRooms()
+  },
+
+  onUnload() {
+    this.loadSequence++
   },
 
   async loadRooms() {
     const loadSequence = ++this.loadSequence
     const { checkIn, checkOut, nights } = this.data
-    this.setData({ loading: true, errorMessage: '' })
+    // 同一行程保留已挂载的卡片，由原生页面维持滚动位置。
+    this.setData({ loading: !this.data.rooms.length, errorMessage: '' })
     try {
       const summaries = await listRooms(checkIn, checkOut)
-      const rooms = await Promise.all(summaries.map(async (room) => {
+      if (loadSequence !== this.loadSequence) return
+      const previousAreas = new Map(this.data.rooms.map(room => [room.id, room.areaLabel]))
+      const rooms = summaries.map(room => {
         const price = room.room_amount != null && nights > 1
           ? averageRoomNightlyPrice(room.room_amount, nights)
           : (room.room_amount ?? room.price)
-        const priceLabel = price === null ? '—' : formatPrice(price)
+        return { ...room, priceLabel: price === null ? '—' : formatPrice(price), areaLabel: previousAreas.get(room.id) ?? '—' }
+      })
+      this.setData({ rooms, loading: false })
+      // 各间房独立补全面积，慢响应不能覆盖新行程中的同一行。
+      await Promise.all(rooms.map(async (room, index) => {
+        if (room.areaLabel !== '—') return
         try {
-          const detail = await getRoomDetail(room.id)
-          return {
-            ...room,
-            area: detail.area,
-            areaLabel: detail.area ? detail.area + '㎡' : '—',
-            priceLabel,
+          const { area } = await getRoomDetail(room.id)
+          if (area && loadSequence === this.loadSequence) {
+            this.setData({ [`rooms[${index}].areaLabel`]: area + '㎡' })
           }
         } catch {
-          return { ...room, area: null, areaLabel: '—', priceLabel }
+          // 面积读取失败时保留占位，房间仍可正常查看。
         }
       }))
-      // 切换日期后只接受最新查询，避免把旧区间房费显示在新日期上。
-      if (loadSequence === this.loadSequence) this.setData({ rooms })
     } catch (error) {
       if (loadSequence !== this.loadSequence) return
       this.setData({
         rooms: [],
+        loading: false,
         errorMessage: error instanceof Error ? error.message : '可订房间读取失败',
       })
-    } finally {
-      if (loadSequence === this.loadSequence) this.setData({ loading: false })
     }
   },
 
@@ -116,7 +123,10 @@ Page({
 
   async onCalendarConfirm(event: WechatMiniprogram.CustomEvent<{ checkIn: string; checkOut: string }>) {
     const { checkIn, checkOut } = event.detail
+    const changed = checkIn !== this.data.checkIn || checkOut !== this.data.checkOut
     this.setData({
+      // 日期标题与旧报价一次更新，避免短暂显示上一行程的价格。
+      ...(changed ? { rooms: [], loading: true, errorMessage: '' } : {}),
       calendarVisible: false,
       checkIn,
       checkOut,
@@ -131,11 +141,23 @@ Page({
 
   onRoomTap(event: WechatMiniprogram.TouchEvent) {
     const roomId = Number(event.currentTarget.dataset.roomId)
-    if (!Number.isInteger(roomId) || roomId <= 0) return
+    const room = this.data.rooms.find(item => item.id === roomId)
+    if (!room || this.openingDetail) return
+    this.openingDetail = true
     const query = '?id=' + roomId
       + '&check_in=' + encodeURIComponent(this.data.checkIn)
       + '&check_out=' + encodeURIComponent(this.data.checkOut)
-    wx.navigateTo({ url: '/pages/room-detail/index' + query })
+    // 只传首屏所需的展示信息，详情和行程报价仍由详情页读取。
+    wx.navigateTo({
+      url: '/pages/room-detail/index' + query,
+      success: ({ eventChannel }) => eventChannel.emit('roomPreview', {
+        id: room.id, name: room.name, cover: room.images[0] || '',
+      }),
+      fail: () => {
+        this.openingDetail = false
+        wx.showToast({ title: '房间详情未打开，请重试', icon: 'none' })
+      },
+    })
   },
 
   noop() {},

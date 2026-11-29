@@ -4,7 +4,15 @@ import { checkRoomAvailability, getRoomDetail } from '../../services/rooms'
 import type { AppAvailabilityCheck, AppRoomDetail } from '../../types/room'
 import { addDays, daysBetween, getBookingDateWindow } from '../../utils/stay-date'
 
+/** 列表带入的封面与房名，仅用于首次载入时展示。 */
+interface RoomPreview {
+  id: number
+  name: string
+  cover: string
+}
+
 interface RoomDetailPageData {
+  preview: RoomPreview | null
   room: AppRoomDetail | null
   facilities: Array<{ label: string; icon: string }>
   loading: boolean
@@ -29,6 +37,7 @@ Page({
 
   data: {
     room: null,
+    preview: null,
     facilities: [],
     loading: true,
     errorMessage: '',
@@ -57,6 +66,9 @@ Page({
       return
     }
     this.roomId = roomId
+    this.getOpenerEventChannel?.()?.once?.('roomPreview', (preview: RoomPreview) => {
+      if (preview.id === roomId && this.data.loading && !this.data.room) this.setData({ preview })
+    })
     const dateWindow = getBookingDateWindow()
     const requestedIn = options.check_in || dateWindow.today
     const requestedOut = options.check_out || addDays(requestedIn, 1)
@@ -103,7 +115,7 @@ Page({
     } catch (error) {
       this.setData({ errorMessage: error instanceof Error ? error.message : '房间详情读取失败' })
     } finally {
-      this.setData({ loading: false })
+      this.setData({ loading: false, preview: null })
     }
   },
 

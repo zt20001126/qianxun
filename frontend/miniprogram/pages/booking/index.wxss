@@ -56,6 +56,9 @@
 .pay-total { display: flex; align-items: center; justify-content: space-between; margin-top: 24rpx; padding: 28rpx 24rpx; border-radius: 24rpx; background: #f7efe8; color: #6f3b1a; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 28rpx; font-weight: 700; }
 .pay-total text:last-child { color: #b83b2a; font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 40rpx; }
 .form-error { display: block; margin-top: 16rpx; font-size: 24rpx; line-height: 1.5; }
+/* 提示与手机号输入框左对齐，留出换行空间。 */
+.phone-error { margin: 6rpx 0 0 184rpx; }
+.quote-retry { margin-top: 16rpx; color: #8b4d25; background: #faf7f2; font-size: 24rpx; }
 .booking-note { display: block; margin: 4rpx 8rpx 18rpx; color: #7a726b; font-size: 18rpx; line-height: 1.5; }
 .booking-footer { position: fixed; z-index: 10; right: 0; bottom: 0; left: 0; padding: 24rpx 40rpx calc(24rpx + env(safe-area-inset-bottom)); border-top: 1rpx solid #e8e0d4; background: rgba(255, 255, 255, .96); box-shadow: 0 -12rpx 40rpx rgba(35, 31, 29, .05); }
 .booking-footer .pay-button { display: flex; width: 100%; height: 96rpx; min-height: 44px; align-items: center; justify-content: center; gap: 16rpx; box-sizing: border-box; margin: 0; padding: 0 32rpx; border-radius: 32rpx; color: #fff; background: #8b4d25; box-shadow: 0 8rpx 24rpx rgba(139, 77, 37, .14); font-size: 30rpx; font-weight: 500; line-height: 1; }

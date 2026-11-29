@@ -39,7 +39,11 @@ export async function getStoreCalendarAvailability(month: string, roomIds: numbe
       }
     }
   }
-  return { unavailable_dates: unavailableDates, nightly_prices: nightlyPrices }
+  return {
+    unavailable_dates: unavailableDates,
+    nightly_prices: nightlyPrices,
+    unavailableByRoom: Object.fromEntries(availability.map(room => [room.room_id, room.unavailable_dates])),
+  }
 }
 
 export function checkRoomAvailability(

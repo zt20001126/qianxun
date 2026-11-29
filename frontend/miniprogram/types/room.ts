@@ -30,6 +30,8 @@ export interface AppRoomAvailability {
 
 /** 日历组件使用的月度房态，全店无上架房间时单独标记。 */
 export type CalendarAvailability = Pick<AppRoomAvailability, 'unavailable_dates' | 'nightly_prices'> & {
+  /** 全店月历保留每间房的不可订日期，用于核实整段连住。 */
+  unavailableByRoom?: Record<string, string[]>
   noRooms?: boolean
 }
 

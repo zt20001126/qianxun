@@ -22,7 +22,11 @@
 
     <scroll-view class="calendar-months-scroll" scroll-y enhanced show-scrollbar="{{false}}">
       <view wx:for="{{months}}" wx:key="key" class="calendar-month-card">
-        <text class="month-title">{{item.title}}</text>
+        <view class="month-heading">
+          <text class="month-title">{{item.title}}</text>
+          <text wx:if="{{item.loading}}" class="month-status">正在读取房态…</text>
+          <button wx:elif="{{item.error}}" class="month-retry" data-month="{{item.month}}" bindtap="onRetryMonth" aria-label="{{item.title}}房态读取失败，重新加载">读取失败 · 重试</button>
+        </view>
         <view class="calendar-grid">
           <text wx:for="{{weekdays}}" wx:for-item="weekday" wx:key="*this" class="calendar-weekday">{{weekday}}</text>
           <button
@@ -41,15 +45,13 @@
             <text wx:elif="{{day.priceLabel}}" class="day-caption day-price">{{day.priceLabel}}</text>
           </button>
         </view>
-        <text wx:if="{{item.loading}}" class="month-state">正在读取房态…</text>
-        <text wx:elif="{{item.error}}" class="month-state month-error">{{item.error}}</text>
       </view>
     </scroll-view>
 
     <view class="calendar-footer">
-      <button class="calendar-confirm {{nights > 0 ? '' : 'is-disabled'}}" disabled="{{nights < 1}}" bindtap="onConfirmTap">
-        <text wx:if="{{nights > 0}}">确认日期（共 {{nights}} 晚）</text>
-        <text wx:else>请选择退房日期</text>
+      <button class="calendar-confirm {{confirmHint ? 'is-disabled' : ''}}" disabled="{{!!confirmHint}}" bindtap="onConfirmTap">
+        <text wx:if="{{!confirmHint}}">确认日期（共 {{nights}} 晚）</text>
+        <text wx:else>{{confirmHint}}</text>
       </button>
     </view>
   </view>

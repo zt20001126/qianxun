@@ -32,8 +32,12 @@
 .calendar-day .day-full-caption { font-weight: 700; }
 .calendar-day .day-price { max-width: 100%; color: #8e411f; font-variant-numeric: tabular-nums; line-height: 1; text-align: center; overflow-wrap: anywhere; }
 .calendar-day.is-selected .day-caption { color: rgba(255, 255, 255, .9); }
-.month-state { display: block; margin-top: 12rpx; color: #7a726b; font-size: 18rpx; text-align: center; }
-.month-error { color: #b83b2a; }
+/* 加载、失败和成功共用固定高度的月份标题，重试期间网格位置稳定。 */
+.month-heading { position: relative; display: flex; min-height: 44px; align-items: center; justify-content: center; }
+.month-heading .month-title { margin-bottom: 0; }
+.month-status, .month-retry { position: absolute; right: 0; color: #7a726b; font-size: 20rpx; }
+.month-retry { display: flex; min-height: 44px; align-items: center; margin: 0; padding: 0 8rpx; color: #8b4d25; background: transparent; }
+.month-retry::after { border: 0; }
 .calendar-footer { flex: none; margin-top: 20rpx; padding-top: 20rpx; border-top: 1rpx solid #e8e0d4; background: #faf7f2; }
 .calendar-confirm { display: flex; width: 100%; height: 96rpx; align-items: center; justify-content: center; box-sizing: border-box; flex: none; margin: 0; padding: 0 24rpx; border-radius: 28rpx; color: #fff; background: #8b4d25; font-size: 28rpx; font-weight: 600; line-height: 1; }
 .calendar-confirm.is-disabled { opacity: .55; }

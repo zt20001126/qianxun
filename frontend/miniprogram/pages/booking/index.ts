@@ -27,6 +27,8 @@ interface BookingPageData {
   pointsUsedLabel: string
   guestName: string
   phone: string
+  phoneError: string
+  phoneFocus: boolean
   guestCount: number
   remark: string
   preview: PointsPreview | null
@@ -59,11 +61,13 @@ Page({
     roomAmountLabel: '',
     discountAmountLabel: '',
     payAmountLabel: '',
-    payButtonLabel: '立即支付 ¥0',
+    payButtonLabel: '立即支付',
     availablePointsLabel: '0',
     pointsUsedLabel: '0',
     guestName: '',
     phone: '',
+    phoneError: '',
+    phoneFocus: false,
     guestCount: 1,
     remark: '',
     preview: null,
@@ -108,13 +112,11 @@ Page({
     })
     try {
       const room = await getRoomDetail(roomId)
-      this.setData({ room, guestCount: 1 })
+      this.setData({ room, guestCount: 1, loading: false })
       wx.setNavigationBarTitle({ title: '填写预订信息' })
       await this.refreshStayQuote()
     } catch (error) {
-      this.setData({ errorMessage: error instanceof Error ? error.message : '读取预订资料失败' })
-    } finally {
-      this.setData({ loading: false })
+      this.setData({ loading: false, errorMessage: error instanceof Error ? error.message : '读取预订资料失败' })
     }
   },
 
@@ -123,7 +125,13 @@ Page({
   },
 
   onPhoneInput(event: WechatMiniprogram.Input) {
-    this.setData({ phone: event.detail.value })
+    const phone = event.detail.value
+    this.setData({ phone, phoneError: isValidMainlandPhone(phone.trim()) ? '' : this.data.phoneError })
+  },
+
+  onPhoneBlur() {
+    const phone = this.data.phone.trim()
+    this.setData({ phoneFocus: false, phoneError: phone && !isValidMainlandPhone(phone) ? '请输入正确的 11 位大陆手机号' : '' })
   },
 
   onRemarkInput(event: WechatMiniprogram.Input) {
@@ -149,22 +157,27 @@ Page({
     const pointsUsed = usePoints ? currentPreview.max_points_usable : 0
     this.setData({ usePoints })
     const preview = await this.loadPreview(pointsUsed, quoteSequence)
-    if (!preview && quoteSequence === this.quoteSequence) this.setData({ usePoints: !usePoints })
+    if (quoteSequence === this.quoteSequence) {
+      this.setData({ previewLoading: false, usePoints: preview ? usePoints : !usePoints })
+    }
   },
 
   async refreshStayQuote(): Promise<void> {
-    // 日期变更会让前一次试算和自动抵扣请求一起失效。
+    // 房态与费用独立请求；换日期后只接受当前行程的结果。
     const quoteSequence = ++this.quoteSequence
-    this.setData({ previewLoading: true, errorMessage: '' })
-    const available = await this.refreshAvailability(quoteSequence)
+    this.setData({ preview: null, previewLoading: true, usePoints: false, errorMessage: '' })
+    await Promise.all([this.refreshAvailability(quoteSequence), this.refreshFees(quoteSequence)])
+  },
+
+  async refreshFees(quoteSequence: number) {
+    const initial = await this.loadPreview(0, quoteSequence)
     if (quoteSequence !== this.quoteSequence) return
-
-    const initialPreview = await this.loadPreview(0, quoteSequence)
-    if (quoteSequence !== this.quoteSequence || !available || !initialPreview || initialPreview.max_points_usable <= 0) return
-
-    this.setData({ usePoints: true })
-    const pointsPreview = await this.loadPreview(initialPreview.max_points_usable, quoteSequence)
-    if (!pointsPreview && quoteSequence === this.quoteSequence) this.setData({ usePoints: false })
+    if (initial && initial.max_points_usable > 0) {
+      const discounted = await this.loadPreview(initial.max_points_usable, quoteSequence)
+      if (quoteSequence !== this.quoteSequence) return
+      this.setData({ usePoints: !!discounted })
+    }
+    this.setData({ previewLoading: false })
   },
 
   async loadPreview(pointsUsed: number, quoteSequence: number): Promise<PointsPreview | null> {
@@ -190,11 +203,9 @@ Page({
       return preview
     } catch (error) {
       if (quoteSequence === this.quoteSequence) {
-        this.setData({ errorMessage: error instanceof Error ? error.message : '积分试算失败' })
+        this.setData({ preview: null, errorMessage: error instanceof Error ? error.message : '积分试算失败' })
       }
       return null
-    } finally {
-      if (quoteSequence === this.quoteSequence) this.setData({ previewLoading: false })
     }
   },
 
@@ -260,12 +271,16 @@ Page({
       wx.showToast({ title: '费用试算尚未完成', icon: 'none' })
       return
     }
+    if (!this.data.availabilityVerified || !this.data.availability?.available) return
     if (!this.data.guestName.trim()) {
       wx.showToast({ title: '请填写预订人姓名', icon: 'none' })
       return
     }
     if (!isValidMainlandPhone(this.data.phone.trim())) {
-      wx.showToast({ title: '请填写正确的大陆手机号', icon: 'none' })
+      // 错误留在字段下方，点击支付后直接定位到可修改的位置。
+      this.setData({ phoneError: '请输入正确的 11 位大陆手机号', phoneFocus: true }, () => {
+        wx.pageScrollTo({ selector: '#booking-phone', duration: 0 })
+      })
       return
     }
     if (this.data.guestCount < 1 || this.data.guestCount > room.capacity) {
@@ -273,7 +288,7 @@ Page({
       return
     }
 
-    const { roomId, checkIn, checkOut, usePoints } = this.data
+    const { roomId, checkIn, checkOut, usePoints, guestName, phone, guestCount, remark } = this.data
     this.setData({ submitting: true, calendarVisible: false, errorMessage: '' })
     try {
       this.setData({ availabilityVerified: false, availability: null })
@@ -287,14 +302,18 @@ Page({
         room_id: roomId,
         check_in: checkIn,
         check_out: checkOut,
-        guest_name: this.data.guestName.trim(),
-        phone: this.data.phone.trim(),
-        guest_count: this.data.guestCount,
-        remark: this.data.remark.trim(),
+        guest_name: guestName.trim(),
+        phone: phone.trim(),
+        guest_count: guestCount,
+        remark: remark.trim(),
         points_used: usePoints ? preview.points_used : 0,
       })
       wx.redirectTo({ url: buildPaymentUrl(prepay) })
     } catch (error) {
+      if (!this.data.availabilityVerified) {
+        this.setData({ availabilityError: error instanceof Error ? error.message : '日期复核失败' })
+        return
+      }
       this.setData({ errorMessage: error instanceof Error ? error.message : '创建预支付失败' })
       wx.showToast({ title: '创建预支付失败，请检查房态后重试', icon: 'none' })
     } finally {

@@ -9,7 +9,7 @@ const checkIn = '2026-12-01'
 const checkOut = '2026-12-04'
 const room = { id: 1, price: '100.00', name: '测试房', images: [], facilities: [] }
 
-function createPage(name, roomService) {
+function createPage(name, roomService, wx = {}) {
   const modules = {
     '../../services/rooms': roomService,
     '../../utils/invitation': { consumePendingInvitation() {} },
@@ -30,12 +30,18 @@ function createPage(name, roomService) {
     exports: {},
     require: id => modules[id] || {},
     Page: value => { definition = value },
-    wx: { setNavigationBarTitle() {} },
+    wx: { setNavigationBarTitle() {}, ...wx },
   })
   return {
     ...definition,
     data: structuredClone(definition.data),
-    setData(patch) { Object.assign(this.data, patch) },
+    setData(patch) {
+      for (const [key, value] of Object.entries(patch)) {
+        const area = /^rooms\[(\d+)\]\.areaLabel$/.exec(key)
+        if (area) this.data.rooms[Number(area[1])].areaLabel = value
+        else this.data[key] = value
+      }
+    },
   }
 }
 
@@ -74,3 +80,100 @@ for (const name of ['home', 'rooms', 'room-detail']) {
     assert.deepEqual(requests, Array.from({ length: 3 }, () => [checkIn, checkOut]))
   })
 }
+
+function deferred() {
+  let resolve
+  const promise = new Promise(done => { resolve = done })
+  return { resolve, promise }
+}
+
+test('列表先展示摘要，各房面积独立补齐，返回复核期间保留卡片', async () => {
+  const slowDetail = deferred()
+  const refresh = deferred()
+  let count = 0
+  const page = createPage('rooms', {
+    listRooms: () => ++count === 1 ? [room, { ...room, id: 2 }] : refresh.promise,
+    getRoomDetail: id => id === 1 ? slowDetail.promise : { area: 28 },
+  })
+  page.onLoad({ check_in: checkIn, check_out: checkOut })
+  const first = page.onShow()
+  await new Promise(setImmediate)
+  assert.equal(page.data.loading, false)
+  assert.equal(page.data.rooms[0].name, room.name)
+  assert.equal(page.data.rooms[0].priceLabel, '100')
+  assert.equal(page.data.rooms[0].areaLabel, '—')
+  assert.equal(page.data.rooms[1].areaLabel, '28㎡')
+  slowDetail.resolve({ area: 32 })
+  await first
+  const previous = page.data.rooms
+  const returning = page.onShow()
+  assert.equal(page.data.loading, false)
+  assert.equal(page.data.rooms, previous)
+  refresh.resolve([room])
+  await returning
+  assert.equal(page.data.rooms.length, 1)
+  assert.equal(page.data.rooms[0].areaLabel, '32㎡')
+})
+
+test('换日期立即清空旧价，忽略迟到的列表和面积', async () => {
+  const oldDetail = deferred()
+  const oldList = deferred()
+  const newList = deferred()
+  const lists = [[room], oldList.promise, newList.promise]
+  let details = 0
+  const page = createPage('rooms', {
+    listRooms: () => lists.shift(),
+    getRoomDetail: () => ++details === 1 ? oldDetail.promise : { area: 36 },
+  })
+  page.onLoad({ check_in: checkIn, check_out: checkOut })
+  const first = page.onShow()
+  await new Promise(setImmediate)
+  const refresh = page.onShow()
+  const changed = page.onCalendarConfirm({ detail: { checkIn: checkOut, checkOut: '2026-12-07' } })
+  assert.equal(page.data.rooms.length, 0)
+  assert.equal(page.data.loading, true)
+  newList.resolve([{ ...room, price: '200.00' }])
+  await changed
+  oldDetail.resolve({ area: 20 })
+  oldList.resolve([room])
+  await Promise.all([first, refresh])
+  assert.equal(page.data.rooms[0].priceLabel, '200')
+  assert.equal(page.data.rooms[0].areaLabel, '36㎡')
+})
+
+test('卡片和按钮连续点击只跳转一次，加载时展示同房封面，返回或跳转失败后可再打开', async () => {
+  const navigations = []
+  const list = createPage('rooms', {
+    listRooms: async () => [{ ...room, images: ['cover.jpg'] }], getRoomDetail: async () => room,
+  }, { navigateTo: options => navigations.push(options), showToast() {} })
+  list.onLoad({ check_in: checkIn, check_out: checkOut })
+  await list.onShow()
+  const tap = { currentTarget: { dataset: { roomId: room.id } } }
+  list.onRoomTap(tap)
+  list.onRoomTap(tap)
+  assert.equal(navigations.length, 1)
+  assert.equal(navigations[0].url, '/pages/room-detail/index?id=1&check_in=' + checkIn + '&check_out=' + checkOut)
+
+  const response = deferred()
+  const detail = createPage('room-detail', {
+    getRoomDetail: () => response.promise, checkRoomAvailability: async () => ({ available: true }),
+  })
+  const listeners = new Map()
+  const channel = { once: (key, callback) => listeners.set(key, callback), emit: (key, value) => listeners.get(key)(value) }
+  detail.getOpenerEventChannel = () => channel
+  const opening = detail.onLoad({ id: '1', check_in: checkIn, check_out: checkOut })
+  navigations[0].success({ eventChannel: channel })
+  assert.equal(detail.data.preview.name, room.name)
+  assert.equal(detail.data.preview.cover, 'cover.jpg')
+  assert.equal(detail.data.room, null)
+  response.resolve(room)
+  await opening
+  assert.equal(detail.data.preview, null)
+  assert.equal(detail.data.room, room)
+
+  await list.onShow()
+  list.onRoomTap(tap)
+  navigations[1].fail()
+  list.onRoomTap(tap)
+  assert.equal(navigations.length, 3)
+})

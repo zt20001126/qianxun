@@ -1,5 +1,13 @@
 <view class="detail-page">
-  <view wx:if="{{loading}}" class="detail-state">正在读取房间资料…</view>
+  <view wx:if="{{loading && preview}}">
+    <view wx:if="{{preview.cover}}" class="gallery-wrap"><image class="gallery-image" src="{{preview.cover}}" mode="aspectFill" /></view>
+    <view wx:else class="gallery-empty">暂无客房图片</view>
+    <view class="detail-card">
+      <text class="room-title">{{preview.name}}</text>
+      <view class="availability-state">正在读取房间资料…</view>
+    </view>
+  </view>
+  <view wx:elif="{{loading}}" class="detail-state">正在读取房间资料…</view>
   <view wx:elif="{{errorMessage}}" class="detail-state detail-error">
     <text>{{errorMessage}}</text>
     <button class="back-button" bindtap="onBackTap">返回客房列表</button>
