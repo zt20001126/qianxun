@@ -82,6 +82,7 @@ test('首页仅保留新版交通指引，原生地图的三个标记打开对�
   const map = cardMarkup.match(/<map\s[^>]*\/>/)?.[0]
   assert.ok(map)
   assert.match(map, /latitude="\{\{locations\[place\]\.latitude\}\}"[^>]*longitude="\{\{locations\[place\]\.longitude\}\}"[^>]*markers="\{\{markers\}\}"/)
+  assert.match(map, /scale="18" enable-scroll="{{true}}" enable-zoom="{{true}}"/)
   assert.doesNotMatch(map, /\bsubkey=|\blayer-style=/)
   assert.match(cardMarkup, /class="destination-address"[\s\S]*?class="map-preview">\s*<map[\s\S]*?<button class="map-action" bindtap="onOpenMap"/)
 

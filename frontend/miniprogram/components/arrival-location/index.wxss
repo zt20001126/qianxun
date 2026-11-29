@@ -10,6 +10,7 @@
 .map-preview { min-height: 44px; margin-top: 20rpx; overflow: hidden; border: 1rpx solid #e8e0d4; border-radius: 18rpx; background: #f7efe8; }
 /* 原生地图按民宿位置页的预览比例显示。 */
 .destination-map { display: block; width: 100%; height: 316rpx; }
+.map-hint { display: block; margin-top: 10rpx; color: #6f645a; font-size: 22rpx; line-height: 1.4; }
 .map-action { position: relative; display: flex; width: 100%; min-width: 100%; max-width: none; min-height: 44px; align-items: center; justify-content: center; box-sizing: border-box; margin: 24rpx 0 0; padding: 10rpx 52rpx; border-radius: 20rpx; color: #fffaf4; background: #8b4d25; font-size: 28rpx; line-height: 1.5; font-weight: 600; }
 .map-action::after { border: 0; }
 .map-action-hover { opacity: .86; }
