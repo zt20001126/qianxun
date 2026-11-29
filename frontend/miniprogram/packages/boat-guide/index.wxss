@@ -1,16 +1,17 @@
 .boat-guide { padding: 28rpx 32rpx calc(48rpx + env(safe-area-inset-bottom)); }
-.boat-facts { display: grid; grid-template-columns: 1fr 1.2fr; margin-bottom: 38rpx; padding: 24rpx 0; border: 1rpx solid #e8e0d4; border-radius: 28rpx; background: #f7efe8; }
+.boat-facts { display: grid; grid-template-columns: 1fr 1.2fr; margin-bottom: 18rpx; padding: 24rpx 0; border: 1rpx solid #e8e0d4; border-radius: 28rpx; background: #f7efe8; }
 .boat-fact { display: flex; flex-direction: column; align-items: center; gap: 6rpx; padding: 0 8rpx; text-align: center; }
 .boat-fact + .boat-fact { border-left: 1rpx solid #e1d0bf; }
 .fact-label, .section-hint, .step-description, .route-stops { color: #6f645a; font-size: 24rpx; line-height: 1.5; }
 .fact-value { color: #512a18; font-size: 34rpx; font-weight: 700; }
-.section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12rpx; margin-bottom: 16rpx; }
-.section-title { color: #512a18; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 36rpx; font-weight: 700; }
+.section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12rpx; margin: 36rpx 0 18rpx; }
+/* 实拍标题与位置卡采用相同的左侧标记。 */
+.section-title { padding-left: 16rpx; border-left: 5rpx solid #8b4d25; color: #512a18; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 34rpx; line-height: 1.2; font-weight: 700; }
 .walk-card, .map-card { padding: 18rpx; border: 1rpx solid #e8e0d4; border-radius: 26rpx; background: #fffcf9; }
 .walk-card + .walk-card { margin-top: 20rpx; }
 .step-copy { display: flex; align-items: flex-start; gap: 16rpx; margin-bottom: 14rpx; }
-.step-number { display: grid; width: 44rpx; height: 44rpx; flex: 0 0 44rpx; place-items: center; border-radius: 50%; color: #8b4d25; background: #f7efe8; font-size: 24rpx; font-weight: 700; }
-.step-title { display: block; color: #512a18; font-size: 28rpx; font-weight: 700; line-height: 1.4; }
+.step-number { display: grid; width: 56rpx; height: 52rpx; flex: 0 0 56rpx; place-items: center; box-sizing: border-box; border: 1rpx solid #e6d3c0; border-radius: 12rpx; color: #6f3b1a; background: #f7efe8; font-family: Georgia, serif; font-size: 26rpx; font-weight: 700; }
+.step-title { display: block; color: #512a18; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 30rpx; font-weight: 700; line-height: 1.4; }
 .step-description { display: block; margin-top: 2rpx; }
 .image-frame { position: relative; width: 100%; overflow: hidden; border-radius: 16rpx; background: #f5e5d6; }
 /* 让卡片决定图片宽度，原生按钮只覆盖点击区域。 */
@@ -28,7 +29,6 @@
 .marker-3 .walk-marker { top: 18%; left: 16%; }
 .image-action { right: 12rpx; bottom: 12rpx; padding: 7rpx 12rpx; border-radius: 12rpx; background: rgba(35, 31, 29, .91); }
 
-.water-section { margin-top: 36rpx; }
 .map-frame { aspect-ratio: 1730 / 690; }
 .route-map { position: absolute; top: 0; left: -40.46%; display: block; width: 159.08%; transform: translateY(-17.7%); }
 .map-legend { display: flex; align-items: center; gap: 12rpx; margin: 14rpx 4rpx 8rpx; color: #1c6a89; font-size: 24rpx; }

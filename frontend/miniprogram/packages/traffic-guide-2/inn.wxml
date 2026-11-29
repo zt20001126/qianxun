@@ -11,10 +11,7 @@
 </view>
 
 <view class="inn-guide">
-  <arrival-location place="inn">
-    <image class="inn-map-preview" src="/packages/traffic-guide-2/assets/inn-map-preview.png" mode="widthFix"
-      aria-label="民宿周边地图，标注芊浔民宿位置" />
-  </arrival-location>
+  <arrival-location place="inn" />
   <text class="section-title">民宿入口实拍</text>
   <view wx:for="{{photos}}" wx:key="src" class="photo-card">
     <view class="photo-heading">

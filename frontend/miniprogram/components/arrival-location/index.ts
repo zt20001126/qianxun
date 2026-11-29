@@ -8,6 +8,21 @@ Component({
 
   data: {
     locations: ARRIVAL_LOCATIONS,
+    markers: [] as { id: number; latitude: number; longitude: number; iconPath: string; width: number; height: number }[],
+  },
+  observers: {
+    /** 地图预览和导航按钮使用同一处目的地点位。 */
+    place(place: keyof typeof ARRIVAL_LOCATIONS) {
+      const location = ARRIVAL_LOCATIONS[place]
+      this.setData({ markers: location ? [{
+        id: 1,
+        latitude: location.latitude,
+        longitude: location.longitude,
+        iconPath: '/assets/icons/arrival-map-marker.png',
+        width: 26,
+        height: 32,
+      }] : [] })
+    },
   },
 
   methods: {

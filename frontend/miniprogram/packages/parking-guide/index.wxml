@@ -11,10 +11,7 @@
 </template>
 
 <view class="parking-guide">
-  <view class="parking-summary">
-    <text class="summary-title">过桥就是免费停车场</text>
-    <text class="summary-detail">这里也是离民宿最近的打车点</text>
-  </view>
+  <arrival-location place="parking" />
 
   <view class="section-heading">
     <text class="section-title">从民宿走到停车场</text>
@@ -22,7 +19,7 @@
   </view>
   <view wx:for="{{walkSteps}}" wx:key="photo" class="walk-card">
     <view class="step-copy">
-      <text class="step-number">{{index + 1}}</text>
+      <text class="step-number">0{{index + 1}}</text>
       <view>
         <text class="step-title">{{item.title}}</text>
         <text class="step-description">{{item.description}}</text>
@@ -34,7 +31,6 @@
       <button class="image-hit-area" bindtap="onPreviewWalk" data-index="{{index}}" aria-label="放大查看：{{item.title}}"></button>
     </view>
   </view>
-  <arrival-location wx:if="{{showArrivalLocation}}" place="parking" />
 </view>
 
 <view wx:if="{{previewIndex >= 0}}" class="preview" role="dialog" aria-label="图片预览">

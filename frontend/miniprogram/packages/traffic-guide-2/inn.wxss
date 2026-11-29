@@ -6,8 +6,6 @@
 
 /* 浅杏色步骤签和宋体标题延续民宿介绍的视觉样式。 */
 .inn-guide { padding: 24rpx 32rpx calc(48rpx + env(safe-area-inset-bottom)); }
-/* 预留原图比例，避免地图预览加载时挤动导航按钮。 */
-.inn-map-preview { display: block; width: 100%; aspect-ratio: 2 / 1; }
 .section-title { display: block; margin: 36rpx 0 18rpx; padding-left: 16rpx; border-left: 5rpx solid #8b4d25; color: #512a18; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 34rpx; line-height: 1.2; font-weight: 700; }
 .photo-card { padding: 12rpx; border: 1rpx solid #e8e0d4; border-radius: 28rpx; background: #fffcf9; }
 .photo-card + .photo-card { margin-top: 24rpx; }

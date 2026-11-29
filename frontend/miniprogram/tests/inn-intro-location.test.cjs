@@ -59,14 +59,19 @@ test('民宿介绍的位置入口打开门店地图，失败时仍可复制详�
   assert.equal(copiedAddress, destination.address)
 })
 
-test('交通指引2的三个标注进入对应详情并打开各自的导航点', () => {
+test('交通指引2的三个详情共用原生地图，标记与导航指向同一地点', () => {
   const app = JSON.parse(read('app.json'))
   assert.ok(app.subpackages.some(item => item.root === 'packages/traffic-guide-2'
     && item.pages.includes('index') && item.pages.includes('inn')))
   assert.match(read('pages/home/index.wxml'), /url="\/packages\/traffic-guide-2\/index"[\s\S]*?交通指引2/)
   assert.match(read('packages/traffic-guide-2/index.wxml'), /class="map-image"[^>]*mode="widthFix"/)
-  assert.match(read('packages/traffic-guide-2/inn.wxml'), /<arrival-location place="inn">\s*<image[^>]*inn-map-preview\.png[^>]*\/>\s*<\/arrival-location>[\s\S]*?class="photo-card"/)
-  assert.match(read('components/arrival-location/index.wxml'), /class="destination-address"[\s\S]*?class="map-preview">\s*<slot \/>[\s\S]*?<button class="map-action" bindtap="onOpenMap"/)
+  assert.match(read('packages/traffic-guide-2/inn.wxml'), /<arrival-location place="inn" \/>[\s\S]*?class="photo-card"/)
+  const cardMarkup = read('components/arrival-location/index.wxml')
+  const map = cardMarkup.match(/<map\s[^>]*\/>/)?.[0]
+  assert.ok(map)
+  assert.match(map, /latitude="\{\{locations\[place\]\.latitude\}\}"[^>]*longitude="\{\{locations\[place\]\.longitude\}\}"[^>]*markers="\{\{markers\}\}"/)
+  assert.doesNotMatch(map, /\bsubkey=|\blayer-style=/)
+  assert.match(cardMarkup, /class="destination-address"[\s\S]*?class="map-preview">\s*<map[\s\S]*?<button class="map-action" bindtap="onOpenMap"/)
 
   let overview
   let locationCard
@@ -78,22 +83,33 @@ test('交通指引2的三个标注进入对应详情并打开各自的导航点'
   })
   assert.equal(overview.data.markers.length, 3)
   for (const { id, url } of overview.data.markers) {
-    const [route, query] = url.slice(1).split('?')
+    const [route] = url.slice(1).split('?')
     const markup = read(route + '.wxml')
     assert.match(markup, new RegExp('<arrival-location[^>]*place="' + id + '"'))
-    if (query) {
-      let detail
-      loadTypeScript(route + '.ts', { Page: value => { detail = value } })
-      const instance = { data: { ...detail.data }, setData(patch) { Object.assign(this.data, patch) } }
-      detail.onLoad.call(instance, Object.fromEntries(new URLSearchParams(query)))
-      assert.equal(instance.data.showArrivalLocation, true)
-      detail.onLoad.call(instance, {})
-      assert.equal(instance.data.showArrivalLocation, false)
-    }
-    locationCard.methods.onOpenMap.call({ data: { place: id } })
+    const instance = { data: { place: id }, setData(patch) { Object.assign(this.data, patch) } }
+    locationCard.observers.place.call(instance, id)
+    locationCard.methods.onOpenMap.call(instance)
     assert.equal(opened.name, locations.ARRIVAL_LOCATIONS[id].name)
     assert.equal(opened.latitude, locations.ARRIVAL_LOCATIONS[id].latitude)
     assert.equal(opened.longitude, locations.ARRIVAL_LOCATIONS[id].longitude)
+    const [marker] = instance.data.markers
+    assert.equal(marker.latitude, opened.latitude)
+    assert.equal(marker.longitude, opened.longitude)
+    assert.ok(fs.existsSync(path.join(__dirname, '..', marker.iconPath.slice(1))))
+  }
+})
+
+test('坐船和停车详情从首页进入时先展示位置卡及对应地址', () => {
+  const home = read('pages/home/index.wxml')
+
+  for (const [route, place, address] of [
+    ['packages/boat-guide/index', 'boarding', '南浔区百间楼河西10号'],
+    ['packages/parking-guide/index', 'parking', '南浔区宝善街68号'],
+  ]) {
+    assert.ok(home.includes(`url="/${route}"`))
+    const markup = read(route + '.wxml')
+    assert.match(markup, new RegExp(`<view class="(?:boat|parking)-guide">\\s*<arrival-location place="${place}" />[\\s\\S]*?class="walk-card"`))
+    assert.equal(locations.ARRIVAL_LOCATIONS[place].address, address)
   }
 })
 
@@ -136,14 +152,11 @@ test('民宿位置页导航栏随下滑变为暖米白，回到顶部时恢复',
   assert.match(read('packages/traffic-guide-2/inn.wxml'), /class="qx-scroll-navigation-background" style="opacity: \{\{navigationBackgroundOpacity\}\};"/)
 })
 
-test('民宿周边地图静态展示，实拍图支持全屏缩放和拖动', () => {
+test('民宿实拍图支持全屏缩放和拖动', () => {
   let page
   loadTypeScript('packages/traffic-guide-2/inn.ts', { Page: value => { page = value } })
   const instance = { data: { ...page.data }, setData(patch) { Object.assign(this.data, patch) } }
   const markup = read('packages/traffic-guide-2/inn.wxml')
-  const mapImage = markup.match(/<image class="inn-map-preview"[^>]*\/>/)?.[0]
-  assert.ok(mapImage)
-  assert.doesNotMatch(mapImage, /tap=|aria-role="button"/)
   assert.match(markup, /class="photo-frame" bindtap="onPreviewPhoto"/)
   assert.match(markup, /<movable-area[^>]*scale-area="\{\{true\}\}"/)
   assert.match(markup, /<movable-view[^>]*direction="all"[^>]*scale="\{\{true\}\}"/)

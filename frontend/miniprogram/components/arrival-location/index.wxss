@@ -1,24 +1,17 @@
-/* 三个详情页共用位置卡片和导航入口。 */
-.location-section { margin-top: 36rpx; }
-.section-title { display: block; margin-bottom: 16rpx; color: #512a18; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 36rpx; font-weight: 700; }
-.location-card { padding: 24rpx; border: 1rpx solid #e8e0d4; border-radius: 26rpx; background: #fffcf9; }
+/* 三个详情页共用置顶位置卡片和导航入口。 */
+.section-title { display: block; margin-bottom: 18rpx; padding-left: 16rpx; border-left: 5rpx solid #8b4d25; color: #512a18; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 34rpx; line-height: 1.2; font-weight: 700; }
+.location-card { padding: 26rpx; border: 1rpx solid #e8e0d4; border-radius: 28rpx; background: #fffcf9; box-shadow: 0 8rpx 24rpx rgba(81, 42, 24, .06); }
 .destination { display: flex; align-items: center; gap: 16rpx; }
-.location-icon { display: grid; width: 60rpx; height: 60rpx; flex: 0 0 60rpx; place-items: center; border-radius: 50%; background: #f7efe8; }
+.location-icon { display: grid; width: 68rpx; height: 68rpx; flex: 0 0 68rpx; place-items: center; box-sizing: border-box; border: 1rpx solid #e6d3c0; border-radius: 50%; background: #f7efe8; }
 .destination-copy { min-width: 0; }
 .destination-name, .destination-address { display: block; line-height: 1.5; }
-.destination-name { color: #512a18; font-size: 28rpx; font-weight: 700; }
-.destination-address { margin-top: 4rpx; color: #6f645a; font-size: 24rpx; }
-.map-action { display: flex; width: 100%; max-width: none; min-height: 44px; align-items: center; justify-content: center; margin: 22rpx 0 0; padding: 10rpx 16rpx; border-radius: 999rpx; color: #fffaf4; background: #8b4d25; font-size: 28rpx; line-height: 1.5; font-weight: 600; }
+.destination-name { color: #512a18; font-size: 30rpx; font-weight: 700; }
+.destination-address { margin-top: 4rpx; color: #6f645a; font-size: 26rpx; }
+.map-preview { min-height: 44px; margin-top: 20rpx; overflow: hidden; border: 1rpx solid #e8e0d4; border-radius: 18rpx; background: #f7efe8; }
+/* 原生地图按民宿位置页的预览比例显示。 */
+.destination-map { display: block; width: 100%; height: 316rpx; }
+.map-action { position: relative; display: flex; width: 100%; min-width: 100%; max-width: none; min-height: 44px; align-items: center; justify-content: center; box-sizing: border-box; margin: 24rpx 0 0; padding: 10rpx 52rpx; border-radius: 20rpx; color: #fffaf4; background: #8b4d25; font-size: 28rpx; line-height: 1.5; font-weight: 600; }
 .map-action::after { border: 0; }
 .map-action-hover { opacity: .86; }
 
-/* 民宿位置将导航卡置顶，采用与实拍区域一致的标题和边距。 */
-.location-section-inn { margin-top: 0; }
-.location-section-inn .section-title { margin-bottom: 18rpx; padding-left: 16rpx; border-left: 5rpx solid #8b4d25; font-size: 34rpx; line-height: 1.2; }
-.location-section-inn .location-card { padding: 26rpx; border-radius: 28rpx; box-shadow: 0 8rpx 24rpx rgba(81, 42, 24, .06); }
-.location-section-inn .location-icon { width: 68rpx; height: 68rpx; flex-basis: 68rpx; border: 1rpx solid #e6d3c0; box-sizing: border-box; }
-.location-section-inn .destination-name { font-size: 30rpx; }
-.location-section-inn .destination-address { font-size: 26rpx; }
-.map-preview { min-height: 44px; margin-top: 20rpx; overflow: hidden; border: 1rpx solid #e8e0d4; border-radius: 18rpx; background: #f7efe8; }
-.location-section-inn .map-action { position: relative; min-width: 100%; min-height: 44px; margin-top: 24rpx; padding-right: 52rpx; padding-left: 52rpx; box-sizing: border-box; border-radius: 20rpx; }
 .map-action-arrow { position: absolute; top: 50%; right: 24rpx; display: flex; transform: translateY(-50%); }

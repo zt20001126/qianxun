@@ -11,16 +11,7 @@
 </template>
 
 <view class="boat-guide">
-  <view class="boat-facts">
-    <view class="boat-fact">
-      <text class="fact-label">乘船时间</text>
-      <text class="fact-value">09:00–16:00</text>
-    </view>
-    <view class="boat-fact">
-      <text class="fact-label">预约提醒</text>
-      <text class="fact-value">提前半小时预约</text>
-    </view>
-  </view>
+  <arrival-location place="boarding" />
 
   <view class="section-heading">
     <text class="section-title">从民宿走到上船点</text>
@@ -28,7 +19,7 @@
   </view>
   <view wx:for="{{walkSteps}}" wx:key="number" class="walk-card">
     <view class="step-copy">
-      <text class="step-number">{{item.number}}</text>
+      <text class="step-number">0{{item.number}}</text>
       <view>
         <text class="step-title">{{item.title}}</text>
         <text class="step-description">{{item.description}}</text>
@@ -45,6 +36,16 @@
     <view class="section-heading">
       <text class="section-title">水上游览路线</text>
     </view>
+    <view class="boat-facts">
+      <view class="boat-fact">
+        <text class="fact-label">乘船时间</text>
+        <text class="fact-value">09:00–16:00</text>
+      </view>
+      <view class="boat-fact">
+        <text class="fact-label">预约提醒</text>
+        <text class="fact-value">提前半小时预约</text>
+      </view>
+    </view>
     <view class="map-card">
       <!-- 页内聚焦蓝色航线，点击后查看完整地图。 -->
       <view class="image-frame map-frame">
@@ -60,7 +61,6 @@
       <text class="route-end">在丝绸码头下船</text>
     </view>
   </view>
-  <arrival-location wx:if="{{showArrivalLocation}}" place="boarding" />
 </view>
 
 <view wx:if="{{preview || mapPreviewVisible}}" class="preview" role="dialog" aria-label="图片预览">

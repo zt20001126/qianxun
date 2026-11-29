@@ -35,15 +35,9 @@ Page({
 
   data: {
     walkSteps,
-    showArrivalLocation: false,
     routeMap: NANXUN_GUIDE_IMAGE,
     preview: null as (typeof walkSteps)[number] | null,
     mapPreviewVisible: false,
-  },
-
-  /** 从交通指引2进入时显示对应地点的导航入口。 */
-  onLoad(options) {
-    this.setData({ showArrivalLocation: options.from === 'traffic-guide-2' })
   },
 
   /** 打开实拍原图，保留箭头及上船位置标注。 */

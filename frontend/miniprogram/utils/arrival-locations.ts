@@ -11,13 +11,13 @@ export const ARRIVAL_LOCATIONS = {
   inn: INN_LOCATION,
   parking: {
     name: '推荐停车场',
-    address: '南浔古镇宝善街附近，OT酒吧旁',
+    address: '南浔区宝善街68号',
     latitude: 30.881114,
     longitude: 120.428589,
   },
   boarding: {
     name: '乘船位置',
-    address: '南浔古镇花满楼左侧上船处',
+    address: '南浔区百间楼河西10号',
     latitude: 30.882072,
     longitude: 120.429653,
   },
