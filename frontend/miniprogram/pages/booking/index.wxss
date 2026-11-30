@@ -32,13 +32,15 @@
 .form-row { display: flex; align-items: center; gap: 24rpx; }
 .form-row label { display: flex; flex: none; align-items: center; gap: 12rpx; width: 160rpx; color: #231f1d; font-size: 24rpx; }
 .required { color: #b83b2a; }
-.form-row input { display: block; flex: 1; width: 0; min-width: 0; height: 72rpx; padding: 0 24rpx; box-sizing: border-box; border: 1rpx solid #e8e0d4; border-radius: 24rpx; color: #231f1d; background: rgba(250, 247, 242, .7); font-size: 24rpx; line-height: 72rpx; }
+.form-row input, .guest-counter { height: 72rpx; box-sizing: border-box; }
+.form-row input { display: block; flex: 1; width: 0; min-width: 0; padding: 0 24rpx; border: 1rpx solid #e8e0d4; border-radius: 24rpx; color: #231f1d; background: rgba(250, 247, 242, .7); font-size: 24rpx; line-height: 72rpx; }
 .form-row input::placeholder { color: #aaa19a; }
-.guest-counter { display: flex; height: 88rpx; min-height: 44px; align-items: center; overflow: hidden; border: 1rpx solid #e8e0d4; border-radius: 22rpx; background: #fff; }
-.guest-counter button { display: flex; width: 88rpx; min-width: 44px; height: 88rpx; min-height: 44px; align-items: center; justify-content: center; margin: 0; padding: 0; color: #7a726b; background: #fff; font-size: 30rpx; line-height: 1; }
+/* 人数外框与输入框等高，透明按钮保留较大的点击区域。 */
+.guest-counter { display: flex; align-items: center; border: 1rpx solid #e8e0d4; border-radius: 22rpx; background: #fff; }
+.guest-counter button { display: flex; width: 88rpx; min-width: 44px; height: 88rpx; min-height: 44px; align-items: center; justify-content: center; margin: 0; padding: 0; color: #7a726b; background: transparent; font-size: 30rpx; line-height: 1; }
 .guest-counter button::after { border: 0; }
 .guest-counter button[disabled] { opacity: .35; }
-.guest-counter text { display: grid; width: 80rpx; height: 88rpx; min-height: 44px; place-items: center; border-right: 1rpx solid #e8e0d4; border-left: 1rpx solid #e8e0d4; color: #231f1d; font-size: 24rpx; font-weight: 700; }
+.guest-counter text { display: grid; width: 80rpx; height: 100%; place-items: center; border-right: 1rpx solid #e8e0d4; border-left: 1rpx solid #e8e0d4; color: #231f1d; font-size: 24rpx; font-weight: 700; }
 .fee-card { padding-bottom: 32rpx; }
 .fee-line { display: flex; align-items: center; gap: 10rpx; margin-top: 24rpx; padding: 8rpx 0 0; color: #231f1d; font-size: 24rpx; }
 .fee-equation { flex: 1; color: #7a726b; text-align: right; }

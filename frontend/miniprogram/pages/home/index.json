@@ -1,6 +1,6 @@
 {
   "navigationBarTitleText": "芊浔民宿",
-  "navigationBarBackgroundColor": "#FAF7F2",
+  "navigationStyle": "custom",
   "navigationBarTextStyle": "black",
   "backgroundColor": "#FAF7F2",
   "usingComponents": {

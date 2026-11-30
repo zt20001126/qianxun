@@ -1,5 +1,5 @@
 /** 小程序首页：展示水乡品牌视觉、行程选择和导览入口。 */
-import { fadeNativeNavigation } from '../../utils/navigation-fade'
+import { fadeCustomNavigation } from '../../utils/navigation-fade'
 import { listRooms } from '../../services/rooms'
 import type { AppRoomSummary } from '../../types/room'
 import { addDays, daysBetween, getBookingDateWindow } from '../../utils/stay-date'
@@ -12,6 +12,9 @@ interface GuideContent {
 }
 
 interface HomePageData {
+  statusBarHeight: number
+  navigationHeight: number
+  navigationBackgroundOpacity: number
   today: string
   maxDate: string
   lastCheckInDate: string
@@ -53,9 +56,12 @@ const GUIDE_CONTENT: Record<string, GuideContent> = {
 import { consumePendingInvitation } from '../../utils/invitation'
 
 Page({
-  onPageScroll: fadeNativeNavigation,
+  onPageScroll: fadeCustomNavigation,
 
   data: {
+    statusBarHeight: 0,
+    navigationHeight: 44,
+    navigationBackgroundOpacity: 0,
     today: '',
     maxDate: '',
     lastCheckInDate: '',
@@ -84,9 +90,15 @@ Page({
   },
 
   onLoad() {
+    // 按状态栏和微信胶囊的实际位置计算首页导航占位。
+    const statusBarHeight = wx.getSystemInfoSync().statusBarHeight || 0
+    const capsule = wx.getMenuButtonBoundingClientRect()
+    const navigationHeight = capsule.height ? (capsule.top - statusBarHeight) * 2 + capsule.height : 44
     const { today, lastSelectableDate, lastCheckInDate } = getBookingDateWindow()
     const checkOut = addDays(today, 1)
     this.setData({
+      statusBarHeight,
+      navigationHeight,
       today,
       maxDate: lastSelectableDate,
       lastCheckInDate,
