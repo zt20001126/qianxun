@@ -4,9 +4,11 @@ import com.qianxun.homestay.common.exception.BusinessException;
 import com.qianxun.homestay.common.util.ApiTime;
 import com.qianxun.homestay.modules.member.domain.MemberLevelCalculator;
 import com.qianxun.homestay.modules.member.dto.MemberCreateRequest;
+import com.qianxun.homestay.modules.member.dto.MemberProfileUpdateDTO;
 import com.qianxun.homestay.modules.member.entity.MemberEntity;
 import com.qianxun.homestay.modules.member.enums.MemberLevel;
 import com.qianxun.homestay.modules.member.mapper.MemberMapper;
+import com.qianxun.homestay.modules.member.service.MemberAvatarService;
 import com.qianxun.homestay.modules.member.service.MemberService;
 import com.qianxun.homestay.modules.member.vo.AppMemberVO;
 import com.qianxun.homestay.modules.member.vo.MemberCreatedVO;
@@ -19,33 +21,41 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 编排会员查询、等级计算与后台预建会员流程。 */
+/** 编排会员资料查询与编辑、等级计算及后台预建会员流程。 */
 @Service
 public class MemberServiceImpl implements MemberService {
 
     private final MemberMapper memberMapper;
     private final MemberLevelCalculator levelCalculator;
+    private final MemberAvatarService avatarService;
     private final String defaultAvatar;
 
     public MemberServiceImpl(
             MemberMapper memberMapper,
             MemberLevelCalculator levelCalculator,
+            MemberAvatarService avatarService,
             @Value("${app.auth.default-avatar}") String defaultAvatar) {
         this.memberMapper = memberMapper;
         this.levelCalculator = levelCalculator;
+        this.avatarService = avatarService;
         this.defaultAvatar = defaultAvatar;
     }
 
     @Override
     @Transactional(readOnly = true)
     public AppMemberVO getMyMember(Long memberId) {
-        MemberEntity member = memberMapper.findById(memberId);
-        if (member == null) throw new BusinessException(HttpStatus.NOT_FOUND, "会员不存在");
-        MemberLevel level = levelCalculator.levelFor(member.getGrowthPoints());
-        return new AppMemberVO(member.getId(), maskPhone(member.getPhone()), member.getNickname(), member.getAvatar(),
-                member.getGrowthPoints(), member.getPoints(), level.getDisplayName(),
-                levelCalculator.pointsToNextLevel(member.getGrowthPoints()),
-                levelCalculator.progressPercent(member.getGrowthPoints()));
+        return toAppMember(requireMember(memberMapper.findById(memberId)));
+    }
+
+    @Override
+    @Transactional
+    public AppMemberVO updateMyProfile(Long memberId, MemberProfileUpdateDTO request) {
+        // 先确认会员存在，图片上传成功后才更新资料；上传失败时保留原资料。
+        requireMember(memberMapper.findById(memberId));
+        String avatar = request.avatarBase64() == null ? null : avatarService.upload(memberId, request.avatarBase64());
+        memberMapper.updateProfile(memberId, request.nickname().strip(), avatar);
+        // 读取本次写入的最新数据，也能返回并发更新后实际保留的头像。
+        return toAppMember(requireMember(memberMapper.findByIdForUpdate(memberId)));
     }
 
     @Override
@@ -77,6 +87,26 @@ public class MemberServiceImpl implements MemberService {
             throw new BusinessException(HttpStatus.CONFLICT, "该手机号已存在会员");
         }
         return new MemberCreatedVO(member.getId(), member.getPhone());
+    }
+
+    private MemberEntity requireMember(MemberEntity member) {
+        if (member == null) {
+            throw new BusinessException(HttpStatus.NOT_FOUND, "会员不存在");
+        }
+        return member;
+    }
+
+    private AppMemberVO toAppMember(MemberEntity member) {
+        MemberLevel level = levelCalculator.levelFor(member.getGrowthPoints());
+        String nickname = member.getNickname();
+        if (nickname == null || nickname.isBlank()) {
+            String phone = member.getPhone();
+            nickname = phone.substring(phone.length() - 4);
+        }
+        return new AppMemberVO(member.getId(), maskPhone(member.getPhone()), nickname,
+                avatarService.readUrl(member.getAvatar()), member.getGrowthPoints(), member.getPoints(),
+                level.getDisplayName(), levelCalculator.pointsToNextLevel(member.getGrowthPoints()),
+                levelCalculator.progressPercent(member.getGrowthPoints()));
     }
 
     private MemberListItemVO toListItem(MemberEntity member) {

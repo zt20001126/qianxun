@@ -12,7 +12,7 @@ import org.apache.ibatis.annotations.Param;
 public interface MemberMapper {
 
     /**
-     * 原子创建或复用会员，并同步第一阶段固定昵称与头像。
+     * 原子创建或复用会员，仅在资料缺失时填入默认昵称与头像。
      *
      * @param phone 登录手机号
      * @param nickname 手机号后四位昵称
@@ -21,6 +21,9 @@ public interface MemberMapper {
      */
     int upsertLoginProfile(@Param("phone") String phone, @Param("nickname") String nickname,
             @Param("avatar") String avatar);
+
+    /** 按会员主键写入昵称，有新头像时同时替换头像。 */
+    int updateProfile(@Param("id") Long id, @Param("nickname") String nickname, @Param("avatar") String avatar);
 
     /**
      * 按登录手机号读取会员资料。
@@ -33,7 +36,7 @@ public interface MemberMapper {
     /** 按手机号锁定会员，供订单奖励与余额流水在同一事务中更新。 */
     MemberEntity findByPhoneForUpdate(@Param("phone") String phone);
 
-    /** 按手机号创建会员或锁定已有会员，不覆盖其固定昵称和头像。 */
+    /** 按手机号创建会员或锁定已有会员，保留已保存的昵称和头像。 */
     int ensureExternalMember(@Param("phone") String phone, @Param("nickname") String nickname,
             @Param("avatar") String avatar);
 

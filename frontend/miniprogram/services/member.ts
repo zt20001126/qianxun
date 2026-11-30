@@ -1,4 +1,4 @@
-/** M01/M02 会员中心资料与消费订单接口。 */
+/** 小程序会员资料与消费订单接口。 */
 import { request } from './request'
 import type { AppOrderPage } from '../types/booking'
 import type { AppMember } from '../types/member'
@@ -21,6 +21,15 @@ export function getMemberTierIcon(name: string): string {
 
 export function getMyMember(): Promise<AppMember> {
   return request<AppMember>({ url: '/api/app/members/me' })
+}
+
+/** 保存当前会员昵称，仅在选择新图片时发送头像内容。 */
+export function updateMyMemberProfile(nickname: string, avatarBase64?: string): Promise<AppMember> {
+  return request<AppMember>({
+    url: '/api/app/members/me',
+    method: 'PUT',
+    data: { nickname, ...(avatarBase64 ? { avatar_base64: avatarBase64 } : {}) },
+  })
 }
 
 export function listMyMemberOrders(page = 1, size = 20): Promise<AppOrderPage> {

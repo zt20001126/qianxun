@@ -22,11 +22,13 @@ import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.util.ContentCachingRequestWrapper;
+import org.springframework.web.util.UrlPathHelper;
 
 /** 在控制台记录 HTTP 请求参数、正文摘要、认证身份和处理结果。 */
 public class ApiRequestLoggingFilter extends OncePerRequestFilter {
@@ -49,9 +51,12 @@ public class ApiRequestLoggingFilter extends OncePerRequestFilter {
             FilterChain filterChain) throws ServletException, IOException {
         long startedAt = System.nanoTime();
         int status = HttpServletResponse.SC_OK;
+        // 保存资料的正文包含个人照片，从缓存和请求日志中排除。
+        boolean profileUpdate = HttpMethod.PUT.matches(request.getMethod())
+                && "/api/app/members/me".equals(UrlPathHelper.defaultInstance.getPathWithinApplication(request));
         ContentCachingRequestWrapper cachedRequest = new ContentCachingRequestWrapper(request, REQUEST_BODY_CACHE_LIMIT);
         try {
-            filterChain.doFilter(cachedRequest, response);
+            filterChain.doFilter(profileUpdate ? request : cachedRequest, response);
             status = response.getStatus();
         } catch (IOException | ServletException | RuntimeException exception) {
             status = response.getStatus() >= HttpServletResponse.SC_BAD_REQUEST
@@ -61,7 +66,8 @@ public class ApiRequestLoggingFilter extends OncePerRequestFilter {
         } finally {
             long durationMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAt);
             String query = sanitizeQuery(request.getQueryString());
-            String body = request.getRequestURI().startsWith("/api/admin/agent/")
+            String body = profileUpdate ? "[member profile omitted]"
+                    : request.getRequestURI().startsWith("/api/admin/agent/")
                     ? "[agent content omitted]"
                     : request.getRequestURI().startsWith("/api/payment/wechat/notify/")
                     ? "[wechat notification omitted]"

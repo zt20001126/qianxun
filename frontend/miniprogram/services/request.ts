@@ -5,7 +5,7 @@ import { clearSession, getValidToken } from '../utils/session'
 
 interface RequestOptions {
   url: string
-  method?: 'GET' | 'POST'
+  method?: 'GET' | 'POST' | 'PUT'
   data?: Record<string, unknown>
   withAuth?: boolean
 }

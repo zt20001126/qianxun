@@ -12,12 +12,15 @@
       <image class="card-bg" src="/assets/profile/member-card-bg.jpg" mode="scaleToFill" />
       <view class="card-heading"><text class="card-brand">芊浔民宿</text><text class="card-label">会员中心 ›</text></view>
       <view class="profile-main">
-        <image class="profile-avatar" src="/assets/member-default-avatar.jpg" mode="aspectFill" />
+        <image class="profile-avatar" src="{{avatar}}" mode="aspectFill" binderror="onAvatarError" />
         <view class="profile-copy"><text class="profile-name">{{nickname}}</text><text class="profile-phone">{{maskedPhone}}</text></view>
       </view>
       <view class="profile-level"><image wx:if="{{levelIcon}}" class="profile-level-icon" src="{{levelIcon}}" mode="aspectFit" /><text>{{levelLabel}}</text></view>
     </view>
     <view class="contact-list">
+      <view class="contact-card" bindtap="onPersonalInfoTap" hover-class="entry-pressed" hover-start-time="0" hover-stay-time="100" aria-role="button" aria-label="编辑个人信息">
+        <view class="contact-main"><view class="contact-icon-box"><image class="contact-icon" src="/assets/icons/user.svg" mode="aspectFit" /></view><text class="contact-title">个人信息</text></view><view class="contact-arrow" />
+      </view>
       <view class="contact-card" bindtap="onRoomOrdersTap" hover-class="entry-pressed" hover-start-time="0" hover-stay-time="100" aria-role="button" aria-label="查看房间订单">
         <image class="contact-art" src="/assets/icons/bed-double.svg" mode="aspectFit" />
         <view class="contact-main"><view class="contact-icon-box"><image class="contact-icon" src="/assets/my-room-orders.svg" mode="aspectFit" /></view><text class="contact-title">房间订单</text></view><view class="contact-arrow" />

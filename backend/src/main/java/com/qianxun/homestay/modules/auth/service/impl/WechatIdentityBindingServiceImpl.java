@@ -27,7 +27,7 @@ public class WechatIdentityBindingServiceImpl implements WechatIdentityBindingSe
         String phone = identity.phone();
         String openid = identity.openid();
 
-        // 创建/更新仅按手机号命中的固定资料，SQL 不带 OpenID，避免 OpenID 唯一冲突时误选其他会员。
+        // 仅按手机号补齐缺失资料，SQL 不带 OpenID，避免唯一键冲突时误选其他会员。
         memberMapper.upsertLoginProfile(phone, phone.substring(phone.length() - 4), defaultAvatar);
         MemberEntity member = memberMapper.findByPhoneForUpdate(phone);
         if (member == null) {

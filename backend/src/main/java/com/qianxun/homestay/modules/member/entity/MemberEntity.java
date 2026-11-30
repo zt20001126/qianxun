@@ -13,9 +13,9 @@ public class MemberEntity {
     private String phone;
     /** 已绑定的小程序 OpenID；管理员预建但未登录的会员可为空。 */
     private String openid;
-    /** 登录资料使用手机号后四位生成的昵称。 */
+    /** 会员昵称，默认为手机号后四位。 */
     private String nickname;
-    /** 系统统一默认头像地址。 */
+    /** 默认头像地址或用户上传头像的 COS 引用。 */
     private String avatar;
     /** 累计成长积分。 */
     private Integer growthPoints;

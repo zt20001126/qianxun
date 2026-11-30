@@ -6,6 +6,7 @@ import com.qianxun.homestay.modules.admin.service.AdminMemberDetailService;
 import com.qianxun.homestay.modules.member.domain.MemberLevelCalculator;
 import com.qianxun.homestay.modules.member.entity.MemberEntity;
 import com.qianxun.homestay.modules.member.mapper.MemberMapper;
+import com.qianxun.homestay.modules.member.service.MemberAvatarService;
 import com.qianxun.homestay.modules.member.vo.MemberDetailVO;
 import com.qianxun.homestay.modules.member.vo.MemberOrderVO;
 import com.qianxun.homestay.modules.member.vo.MemberPointsLogVO;
@@ -30,16 +31,19 @@ public class AdminMemberDetailServiceImpl implements AdminMemberDetailService {
     private final OrderMapper orderMapper;
     private final PointsLogMapper pointsLogMapper;
     private final MemberLevelCalculator levelCalculator;
+    private final MemberAvatarService avatarService;
 
     public AdminMemberDetailServiceImpl(
             MemberMapper memberMapper,
             OrderMapper orderMapper,
             PointsLogMapper pointsLogMapper,
-            MemberLevelCalculator levelCalculator) {
+            MemberLevelCalculator levelCalculator,
+            MemberAvatarService avatarService) {
         this.memberMapper = memberMapper;
         this.orderMapper = orderMapper;
         this.pointsLogMapper = pointsLogMapper;
         this.levelCalculator = levelCalculator;
+        this.avatarService = avatarService;
     }
 
     @Override
@@ -55,7 +59,7 @@ public class AdminMemberDetailServiceImpl implements AdminMemberDetailService {
                         memberId, null, null, 0, MEMBER_DETAIL_POINTS_LOG_SIZE).stream()
                 .map(this::toPointsLog).toList();
         long pointsLogTotal = pointsLogMapper.countPage(memberId, null, null);
-        return new MemberDetailVO(member.getId(), member.getPhone(), member.getNickname(), member.getAvatar(),
+        return new MemberDetailVO(member.getId(), member.getPhone(), member.getNickname(), avatarService.readUrl(member.getAvatar()),
                 member.getGrowthPoints(), member.getPoints(), levelCalculator.levelFor(member.getGrowthPoints()).getDisplayName(),
                 ApiTime.fromShanghai(member.getCreatedAt()), orders, pointsLogs, pointsLogTotal);
     }

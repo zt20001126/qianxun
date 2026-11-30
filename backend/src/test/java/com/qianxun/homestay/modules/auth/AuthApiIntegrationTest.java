@@ -1,24 +1,41 @@
 package com.qianxun.homestay.modules.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.qianxun.homestay.common.exception.BusinessException;
+import com.qianxun.homestay.common.security.service.JwtService;
 import com.qianxun.homestay.modules.auth.domain.VerifiedWechatIdentity;
 import com.qianxun.homestay.modules.auth.service.WechatIdentityService;
+import com.qianxun.homestay.modules.storage.service.CosStorageService;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.time.Duration;
+import java.util.Base64;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -49,6 +66,8 @@ class AuthApiIntegrationTest {
     private static final String MEMBER_PHONE = "13800000000";
     private static final String ADMIN_USERNAME = "stage-one-admin";
     private static final String ADMIN_PASSWORD = "test-password-2026";
+    private static final String PROFILE_PATH = "/api/app/members/me";
+    private static final String AVATAR_URL = "https://cos.example.test/signed-avatar.png";
 
     @Container
     private static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0")
@@ -64,8 +83,12 @@ class AuthApiIntegrationTest {
     private JdbcTemplate jdbcTemplate;
     @Autowired
     private PasswordEncoder passwordEncoder;
+    @Autowired
+    private JwtService jwtService;
     @MockitoBean
     private WechatIdentityService wechatIdentityService;
+    @MockitoBean
+    private CosStorageService cosStorageService;
 
     @DynamicPropertySource
     static void registerDatabaseProperties(DynamicPropertyRegistry registry) {
@@ -118,9 +141,9 @@ class AuthApiIntegrationTest {
     }
 
     @Test
-    void repeatedPhoneLoginReusesMemberAndResetsFixedProfile() throws Exception {
+    void wechatLoginReusesMemberAndFillsMissingProfile() throws Exception {
         jdbcTemplate.update("INSERT INTO members (phone, nickname, avatar, points, growth_points) VALUES (?, ?, ?, ?, ?)",
-                MEMBER_PHONE, "旧昵称", "https://example.invalid/old.png", 375, 920);
+                MEMBER_PHONE, "", null, 375, 920);
         long originalId = jdbcTemplate.queryForObject("SELECT id FROM members WHERE phone = ?", Long.class,
                 MEMBER_PHONE);
 
@@ -140,6 +163,104 @@ class AuthApiIntegrationTest {
                 originalId)).isEqualTo(920);
         assertThat(jdbcTemplate.queryForObject("SELECT openid FROM members WHERE id = ?", String.class,
                 originalId)).isEqualTo("openid-" + MEMBER_PHONE);
+    }
+
+    @Test
+    void savesProfileAndRetainsItAcrossBothLoginMethods() throws Exception {
+        JsonNode login = loginByPhone();
+        long memberId = login.path("member").path("id").asLong();
+        String token = "Bearer " + login.path("token").asText();
+        when(cosStorageService.signedReadUrl(anyString(), eq(Duration.ofHours(1)))).thenReturn(AVATAR_URL);
+        String body = objectMapper.createObjectNode().put("nickname", "  水乡旅人  ")
+                .put("avatar_base64", pngAvatar()).toString();
+
+        mockMvc.perform(put(PROFILE_PATH).header("Authorization", token).contentType("application/json").content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.nickname").value("水乡旅人"))
+                .andExpect(jsonPath("$.data.avatar").value(AVATAR_URL))
+                .andExpect(jsonPath("$.data.phone").value("138****0000"));
+
+        String stored = jdbcTemplate.queryForObject("SELECT avatar FROM members WHERE id = ?", String.class, memberId);
+        assertThat(stored).matches("cos://members/avatars/" + memberId + "/[0-9a-f]{64}\\.png");
+        verify(cosStorageService).upload(eq(stored.substring("cos://".length())), any(), anyLong(), eq("image/png"));
+
+        mockMvc.perform(put(PROFILE_PATH).header("Authorization", token).contentType("application/json")
+                        .content("{\"nickname\":\"南浔访客\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.avatar").value(AVATAR_URL));
+        mockMvc.perform(get(PROFILE_PATH).header("Authorization", token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.nickname").value("南浔访客"))
+                .andExpect(jsonPath("$.data.avatar").value(AVATAR_URL));
+
+        JsonNode phoneProfile = loginByPhone().path("member");
+        assertThat(phoneProfile.path("nickname").asText()).isEqualTo("南浔访客");
+        assertThat(phoneProfile.path("avatar").asText()).isEqualTo(AVATAR_URL);
+        mockMvc.perform(post("/api/app/auth/login").contentType("application/json").content(loginRequest(MEMBER_PHONE)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.member.nickname").value("南浔访客"))
+                .andExpect(jsonPath("$.data.member.avatar").value(AVATAR_URL));
+    }
+
+    @Test
+    void profileUpdateUsesOnlyTheAuthenticatedMemberAndRejectsInvalidRequests() throws Exception {
+        JsonNode login = loginByPhone();
+        String token = "Bearer " + login.path("token").asText();
+        jdbcTemplate.update("INSERT INTO members (phone, nickname) VALUES (?, ?)", "13800001234", "其他会员");
+        long otherId = jdbcTemplate.queryForObject("SELECT id FROM members WHERE phone = '13800001234'", Long.class);
+        String profile = objectMapper.createObjectNode().put("nickname", "当前会员").put("id", otherId)
+                .put("member_id", otherId).put("points", 999).put("avatar", "https://example.invalid").toString();
+
+        mockMvc.perform(put(PROFILE_PATH).contentType("application/json").content(profile))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(put(PROFILE_PATH).header("Authorization", "Bearer " + jwtService.issueAdminToken(1L))
+                        .contentType("application/json").content(profile))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(put(PROFILE_PATH).header("Authorization", token)
+                        .contentType("application/json").content(profile))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.nickname").value("当前会员"))
+                .andExpect(jsonPath("$.data.points").value(0))
+                .andExpect(jsonPath("$.data.avatar").value("/assets/avatar-default.png"));
+        assertThat(jdbcTemplate.queryForObject("SELECT nickname FROM members WHERE id = ?", String.class, otherId))
+                .isEqualTo("其他会员");
+
+        for (String invalidBody : List.of("{\"nickname\":\" \"}", "{\"nickname\":\"" + "a".repeat(81) + "\"}",
+                "{\"nickname\":\"测试\",\"avatar_base64\":\"not an image\"}",
+                "{\"nickname\":\"测试\",\"avatar_base64\":\"YQ==\"}")) {
+            mockMvc.perform(put(PROFILE_PATH).header("Authorization", token)
+                            .contentType("application/json").content(invalidBody))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    @Test
+    void avatarUploadFailureLeavesProfileIntact() throws Exception {
+        String token = "Bearer " + loginByPhone().path("token").asText();
+        doThrow(new BusinessException(HttpStatus.BAD_GATEWAY, "腾讯云 COS 上传失败"))
+                .when(cosStorageService).upload(anyString(), any(), anyLong(), anyString());
+        String body = objectMapper.createObjectNode().put("nickname", "新昵称").put("avatar_base64", pngAvatar())
+                .toString();
+
+        mockMvc.perform(put(PROFILE_PATH).header("Authorization", token).contentType("application/json").content(body))
+                .andExpect(status().isBadGateway());
+        mockMvc.perform(get(PROFILE_PATH).header("Authorization", token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.nickname").value("0000"))
+                .andExpect(jsonPath("$.data.avatar").value("/assets/avatar-default.png"));
+    }
+
+    private JsonNode loginByPhone() throws Exception {
+        String response = mockMvc.perform(post("/api/app/auth/phone-login").contentType("application/json")
+                        .content("{\"phone\":\"" + MEMBER_PHONE + "\"}"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        return objectMapper.readTree(response).path("data");
+    }
+
+    private String pngAvatar() throws Exception {
+        var output = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(16, 16, BufferedImage.TYPE_INT_RGB), "png", output);
+        return Base64.getEncoder().encodeToString(output.toByteArray());
     }
 
     @Test

@@ -5,9 +5,12 @@ import type { AppMember } from '../../types/member'
 import { callBusinessPhone } from '../../utils/business-contact'
 import { clearSession, getSavedMember, getValidToken } from '../../utils/session'
 import { clearPendingInvitation } from '../../utils/invitation'
+import { DEFAULT_AVATAR_PATH } from '../../config'
+import { getMemberAvatar } from '../../utils/member-avatar'
 
 interface MyPageData {
   nickname: string
+  avatar: string
   maskedPhone: string
   levelLabel: string
   levelIcon: string
@@ -47,9 +50,10 @@ function getCachedLevel(growthPoints: number): string {
   return '普通'
 }
 
-function toPageData(member: Pick<AppMember, 'phone' | 'level'>): Pick<MyPageData, 'nickname' | 'maskedPhone' | 'levelLabel' | 'levelIcon'> {
+function toPageData(member: Pick<AppMember, 'phone' | 'level' | 'nickname' | 'avatar'>) {
   return {
-    nickname: `尾号 ${getPhoneSuffix(member.phone)}`,
+    nickname: member.nickname || getPhoneSuffix(member.phone),
+    avatar: getMemberAvatar(member.avatar),
     maskedPhone: maskPhone(member.phone),
     levelLabel: formatLevelLabel(member.level),
     levelIcon: getMemberTierIcon(member.level),
@@ -61,6 +65,7 @@ Page({
 
   data: {
     nickname: '',
+    avatar: DEFAULT_AVATAR_PATH,
     maskedPhone: '',
     levelLabel: '',
     levelIcon: '',
@@ -70,6 +75,7 @@ Page({
   } as MyPageData,
 
   openingPage: false,
+  profileRequest: 0,
 
   onLoad() {
     // 以系统状态栏和胶囊位置计算导航高度，避免遮挡原生控件。
@@ -90,21 +96,31 @@ Page({
   },
 
   async loadMemberProfile() {
-    try {
-      const member = await getMyMember()
-      this.setData(toPageData(member))
-    } catch {
-      const savedMember = getSavedMember()
-      if (!savedMember) {
-        clearSession()
-        wx.reLaunch({ url: '/pages/login/index' })
-        return
-      }
+    const profileRequest = ++this.profileRequest
+    // 返回个人信息页时，先显示刚保存的本地资料，再向服务端刷新。
+    const savedMember = getSavedMember()
+    if (savedMember) {
       this.setData(toPageData({
-        phone: savedMember.phone,
+        ...savedMember,
         level: getCachedLevel(savedMember.growth_points),
       }))
     }
+    try {
+      const member = await getMyMember()
+      if (profileRequest === this.profileRequest) this.setData(toPageData(member))
+    } catch {
+      if (profileRequest !== this.profileRequest || getSavedMember()) return
+      clearSession()
+      wx.reLaunch({ url: '/pages/login/index' })
+    }
+  },
+
+  onAvatarError() {
+    if (this.data.avatar !== DEFAULT_AVATAR_PATH) this.setData({ avatar: DEFAULT_AVATAR_PATH })
+  },
+
+  onPersonalInfoTap() {
+    this.openEntry('/pages/personal-info/index')
   },
 
   onProfileTap() {

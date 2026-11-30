@@ -30,7 +30,13 @@ function loadPage(pageName, getMyMember, savedMember = null) {
     exports: memberService,
     require: () => ({ request: getMyMember }),
   })
+  const config = {}
+  run('config.ts', { exports: config })
+  const avatarUtils = {}
+  run('utils/member-avatar.ts', { exports: avatarUtils, require: () => config })
   const modules = {
+    '../../config': config,
+    '../../utils/member-avatar': avatarUtils,
     '../../utils/navigation-fade': {},
     '../../utils/business-contact': {},
     '../../utils/invitation': {},
@@ -103,4 +109,76 @@ test('动态引用的四个徽记均显式纳入微信小程序包', () => {
       item.type === 'file' && item.value === iconPath(tier).slice(1)
     ), `缺少打包资源 ${iconPath(tier)}`)
   }
+})
+
+test('个人信息保存头像和昵称后，返回我的页面立即显示已保存资料', async () => {
+  const defaultAvatar = '/assets/member-default-avatar.jpg'
+  const newAvatar = 'https://cos.example.test/signed-avatar.png'
+  let cached = { id: 1, phone: '13800001234', nickname: '1234', avatar: '/assets/member-default-avatar.png', growth_points: 0 }
+  let page
+  let returned = false
+  let putRequests = 0
+  const memberService = {}
+  run('services/member.ts', {
+    exports: memberService,
+    require: () => ({ request: async (options) => {
+      assert.equal(options.url, '/api/app/members/me')
+      if (options.method === 'PUT') {
+        putRequests++
+        assert.equal(options.data.nickname, '南浔访客')
+        assert.equal(options.data.avatar_base64, 'YQ==')
+        return { id: 1, phone: '138****1234', nickname: '南浔访客', avatar: newAvatar }
+      }
+      return cached
+    } }),
+  })
+  const config = { DEFAULT_AVATAR_PATH: defaultAvatar }
+  const avatarUtils = {}
+  run('utils/member-avatar.ts', { exports: avatarUtils, require: () => config })
+  const modules = {
+    '../../config': config,
+    '../../services/member': memberService,
+    '../../utils/member-avatar': avatarUtils,
+    '../../utils/navigation-fade': {},
+    '../../utils/session': {
+      getSavedMember: () => cached,
+      getValidToken: () => 'member-token',
+      saveCurrentMember: (member) => { cached = member },
+    },
+  }
+  run('pages/personal-info/index.ts', {
+    exports: {},
+    require: name => modules[name],
+    Page: definition => {
+      page = definition
+      page.setData = patch => Object.assign(page.data, patch)
+    },
+    wx: {
+      chooseMedia: ({ success, complete }) => {
+        success({ tempFiles: [{ tempFilePath: 'wxfile://selected.png', size: 1 }] })
+        complete()
+      },
+      compressImage: ({ success }) => success({ tempFilePath: 'wxfile://compressed.png' }),
+      getFileSystemManager: () => ({ readFile: ({ success }) => success({ data: 'YQ==' }) }),
+      showToast: () => {},
+      navigateBack: () => { returned = true },
+    },
+  })
+
+  await page.loadProfile()
+  assert.equal(page.data.avatar, defaultAvatar)
+  assert.equal(page.data.nickname, '1234')
+  page.onNicknameInput({ detail: { value: '  南浔访客  ' } })
+  page.onChooseAvatar()
+  assert.equal(page.data.avatarDraft, 'wxfile://selected.png')
+  await Promise.all([page.onSave(), page.onSave()])
+  assert.equal(putRequests, 1)
+  assert.equal(returned, true)
+  assert.equal(cached.phone, '13800001234')
+
+  const my = loadPage('my', async () => { throw new Error('暂时离线') }, cached)
+  const refresh = my.loadMemberProfile()
+  assert.equal(my.data.nickname, '南浔访客')
+  assert.equal(my.data.avatar, newAvatar)
+  await refresh
 })

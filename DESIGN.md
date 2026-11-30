@@ -59,7 +59,7 @@
 - 商城商品图来自商品接口的 `product.images`；订单图使用返回的商品或客房封面。它们不作为本地固定背景管理。
 - 底部导航图标在 `app.json` 中配置，文件位于 `assets/tab-*.png`；现有四项为首页、商城、会员、我的。保留图标文件、顺序、标签和选中颜色。
 - 通用图标由 `components/icon/` 从 `assets/icons/` 读取本地图标；登录、订单、我的和会员中心也使用各自的本地 SVG。不要添加 CDN 图标、Emoji 图标或无用途的装饰图标。
-- `member-default-avatar.jpg` 是「我的」页面当前使用的头像资源；头像和品牌素材不可随意替换。
+- `member-default-avatar.jpg` 是「我的」与「个人信息」共用的默认头像资源；会员上传头像后显示保存的图片。
 - `assets/profile/member-card-bg.jpg` 是「我的」与「会员中心」共用的会员卡卡面：左侧暖棕渐变、右侧水乡建筑与灯影，已按卡面比例合成并压暗，文字覆盖其上；两页会员卡保持同一张卡面与同一套标题、描边和圆角。
 - 两页会员卡共用暖金描边动效。亮金光带从右上圆角顺时针滑动，约 7 秒一圈。保留 2rpx 铜棕底边，光带经过时向内缘延伸 7rpx，两端渐隐。启用减少动态效果时，光带停留在右上角。
 - 「我的」与「会员中心」按会员等级共用本地 SVG 徽记：普通为水纹圆章、银卡为石拱桥、金卡为暖金冠、钻石为青玉色切面钻石。会员权益矩阵和规则弹窗按行展示对应徽记。
@@ -90,7 +90,7 @@
 ## 页面清单与现有组成
 
 - 预订路径：`home`、`rooms`、`room-detail`、`booking`、`payment`、`payment-success`、`orders`、`order-detail`。
-- 会员与个人中心：`member-center`、`my`、`points-logs`、`invitation`、`invitation-entry`、`login`、`agreement`。
+- 会员与个人中心：`member-center`、`my`、`personal-info`、`points-logs`、`invitation`、`invitation-entry`、`login`、`agreement`。
 - 商城：`mall`、`mall-detail`、`mall-checkout`、`mall-orders`、`mall-order-detail`。
 - 南浔信息：`inn-intro`、`around-guide`，以及交通指引分包 `packages/traffic-guide-2/`。
 - 通用组件：`components/booking-calendar/` 日期日历、`components/icon/` 本地图标。
@@ -128,6 +128,8 @@
 - 民宿、停车场、乘船位置继续使用可点击的大标记。导览地图中的其余景点与地标使用小标记和名称，供浏览定位。
 
 ### 「我的」页面
+
+「个人信息」沿用纵向功能入口的样式。独立编辑页使用原生导航栏、浅色资料卡和茶棕保存按钮，卡片内只显示头像和昵称。
 
 「我的」与「会员中心」的顶部水乡图均通栏显示，高 `460rpx`，使用 `aspectFill` 裁剪及相同的暖米白渐隐。两页会员卡均从自定义导航栏下方 `120rpx` 开始，左右各留 `32rpx`。
 

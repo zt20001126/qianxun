@@ -9,6 +9,7 @@ import com.qianxun.homestay.modules.auth.vo.AppLoginVO;
 import com.qianxun.homestay.modules.auth.vo.MemberVO;
 import com.qianxun.homestay.modules.member.entity.MemberEntity;
 import com.qianxun.homestay.modules.member.mapper.MemberMapper;
+import com.qianxun.homestay.modules.member.service.MemberAvatarService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -24,6 +25,7 @@ public class AuthServiceImpl implements AuthService {
     private final JwtService jwtService;
     private final WechatIdentityService wechatIdentityService;
     private final WechatIdentityBindingService bindingService;
+    private final MemberAvatarService avatarService;
     private final String defaultAvatar;
 
     public AuthServiceImpl(
@@ -31,11 +33,13 @@ public class AuthServiceImpl implements AuthService {
             JwtService jwtService,
             WechatIdentityService wechatIdentityService,
             WechatIdentityBindingService bindingService,
+            MemberAvatarService avatarService,
             @Value("${app.auth.default-avatar}") String defaultAvatar) {
         this.memberMapper = memberMapper;
         this.jwtService = jwtService;
         this.wechatIdentityService = wechatIdentityService;
         this.bindingService = bindingService;
+        this.avatarService = avatarService;
         this.defaultAvatar = defaultAvatar;
     }
 
@@ -86,7 +90,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     private MemberVO toMemberVO(MemberEntity member) {
-        return new MemberVO(member.getId(), member.getPhone(), member.getNickname(), member.getAvatar(),
+        return new MemberVO(member.getId(), member.getPhone(), member.getNickname(), avatarService.readUrl(member.getAvatar()),
                 member.getPoints(), member.getGrowthPoints());
     }
 }
