@@ -38,7 +38,8 @@ import org.springframework.transaction.annotation.Isolation;
 public class BookingLockServiceImpl implements BookingLockService {
 
     private static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Shanghai");
-    private static final int LOCK_DURATION_MINUTES = 10;
+    // 住宿预支付自创建交易起保留房间五分钟。
+    private static final int LOCK_DURATION_MINUTES = 5;
 
     private final AvailabilityService availabilityService;
     private final BookingLockMapper bookingLockMapper;

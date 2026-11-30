@@ -18,9 +18,12 @@ import com.wechat.pay.java.service.payments.model.Transaction;
 import com.wechat.pay.java.service.payments.model.TransactionAmount;
 import com.wechat.pay.java.service.payments.model.TransactionPayer;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
@@ -143,9 +146,14 @@ class PaymentFlowApiIntegrationTest {
 
     @Test
     void prepayAndRepeatedMockPayCreateOneOrderAndConsumePointsOnce() throws Exception {
+        Instant beforePrepay = Instant.now().truncatedTo(ChronoUnit.MILLIS);
         JsonNode prepay = prepay();
+        Instant afterPrepay = Instant.now();
         String paymentNo = prepay.path("payment_no").asText();
 
+        // 接口返回的锁房截止时间以服务端创建交易的时刻为起点。
+        assertThat(OffsetDateTime.parse(prepay.path("expires_at").asText()).toInstant())
+                .isBetween(beforePrepay.plus(5, ChronoUnit.MINUTES), afterPrepay.plus(5, ChronoUnit.MINUTES));
         assertThat(prepay.path("payment_method").asText()).isEqualTo("MOCK");
         assertThat(prepay.path("room_amount").asText()).isEqualTo("200.00");
         assertThat(prepay.path("points_used").asInt()).isEqualTo(POINTS_TO_USE);
