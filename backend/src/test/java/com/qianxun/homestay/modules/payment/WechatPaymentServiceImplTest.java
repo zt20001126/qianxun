@@ -74,7 +74,7 @@ class WechatPaymentServiceImplTest {
         properties.setEnabled(true);
         PaymentEntity payment = pendingWechatPayment();
         BookingLockEntity booking = pendingBooking(22L);
-        when(paymentMapper.findByPaymentNo(PAYMENT_NO)).thenReturn(payment);
+        when(paymentMapper.findByPaymentNoForUpdate(PAYMENT_NO)).thenReturn(payment);
         when(bookingLockMapper.findById(booking.getId())).thenReturn(booking);
         when(identityService.verifyAndBindOpenId(22L, "login-code", "phone-code")).thenReturn("wx-openid-022");
         when(gateway.createPrepay(PAYMENT_NO, payment.getAmount(), "wx-openid-022", booking.getExpiresAt()))
@@ -93,7 +93,7 @@ class WechatPaymentServiceImplTest {
         properties.setEnabled(true);
         PaymentEntity payment = pendingWechatPayment();
         BookingLockEntity booking = pendingBooking(99L);
-        when(paymentMapper.findByPaymentNo(PAYMENT_NO)).thenReturn(payment);
+        when(paymentMapper.findByPaymentNoForUpdate(PAYMENT_NO)).thenReturn(payment);
         when(bookingLockMapper.findById(booking.getId())).thenReturn(booking);
 
         assertThatThrownBy(() -> service.createPrepay(22L, PAYMENT_NO, "login-code", "phone-code"))
@@ -111,7 +111,7 @@ class WechatPaymentServiceImplTest {
         PaymentEntity payment = pendingWechatPayment();
         BookingLockEntity booking = pendingBooking(22L);
         booking.setExpiresAt(LocalDateTime.now(BUSINESS_ZONE).minusSeconds(1));
-        when(paymentMapper.findByPaymentNo(PAYMENT_NO)).thenReturn(payment);
+        when(paymentMapper.findByPaymentNoForUpdate(PAYMENT_NO)).thenReturn(payment);
         when(bookingLockMapper.findById(booking.getId())).thenReturn(booking);
 
         assertThatThrownBy(() -> service.createPrepay(22L, PAYMENT_NO, "login-code", "phone-code"))
@@ -130,7 +130,7 @@ class WechatPaymentServiceImplTest {
         BookingLockEntity booking = pendingBooking(22L);
         PrepayWithRequestPaymentResponse invalidResponse = validPrepayResponse();
         invalidResponse.setPackageVal("wrong-package");
-        when(paymentMapper.findByPaymentNo(PAYMENT_NO)).thenReturn(payment);
+        when(paymentMapper.findByPaymentNoForUpdate(PAYMENT_NO)).thenReturn(payment);
         when(bookingLockMapper.findById(booking.getId())).thenReturn(booking);
         when(identityService.verifyAndBindOpenId(22L, "login-code", "phone-code")).thenReturn("wx-openid-022");
         when(gateway.createPrepay(PAYMENT_NO, payment.getAmount(), "wx-openid-022", booking.getExpiresAt()))

@@ -31,6 +31,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -427,6 +429,114 @@ class PaymentFlowApiIntegrationTest {
     }
 
     @Test
+    void closingMockTradeRequiresOwnerAndImmediatelyReleasesRoomAndPoints() throws Exception {
+        JsonNode pending = prepay();
+        String paymentNo = pending.path("payment_no").asText();
+        String closePath = "/api/app/payments/{paymentNo}/close";
+
+        mockMvc.perform(post(closePath, paymentNo)).andExpect(status().isUnauthorized());
+        mockMvc.perform(post(closePath, paymentNo).header("Authorization", bearer(jwtService.issueMemberToken(memberId + 1))))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(post(closePath, "missing").header("Authorization", bearer(memberToken)))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(post("/api/app/payments/prepay").header("Authorization", bearer(memberToken))
+                        .contentType(MediaType.APPLICATION_JSON).content(prepayRequestBody()))
+                .andExpect(status().isConflict());
+
+        mockMvc.perform(post(closePath, paymentNo).header("Authorization", bearer(memberToken)))
+                .andExpect(status().isOk());
+        mockMvc.perform(post(closePath, paymentNo).header("Authorization", bearer(memberToken)))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/app/payments/{paymentNo}", paymentNo).header("Authorization", bearer(memberToken)))
+                .andExpect(jsonPath("$.data.status").value("CLOSED"));
+        mockMvc.perform(post("/api/app/payments/{paymentNo}/mock-pay", paymentNo)
+                        .header("Authorization", bearer(memberToken)))
+                .andExpect(status().isConflict());
+        assertThat(jdbcTemplate.queryForObject("SELECT status FROM booking_lock WHERE id = ?", String.class,
+                pending.path("booking_id").asLong())).isEqualTo("CANCELLED");
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM orders", Integer.class)).isZero();
+        // 在原有效期内重订同一晚并再次使用全部积分，验证两种预占均已释放。
+        assertThat(prepay().path("points_used").asInt()).isEqualTo(POINTS_TO_USE);
+    }
+
+    @Test
+    void closingAlreadyPaidMockTradeKeepsTheOrder() throws Exception {
+        String paymentNo = prepay().path("payment_no").asText();
+        mockMvc.perform(post("/api/app/payments/{paymentNo}/mock-pay", paymentNo)
+                        .header("Authorization", bearer(memberToken)))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/app/payments/{paymentNo}/close", paymentNo)
+                        .header("Authorization", bearer(memberToken)))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/app/payments/{paymentNo}", paymentNo).header("Authorization", bearer(memberToken)))
+                .andExpect(jsonPath("$.data.status").value("SUCCESS"));
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM orders", Integer.class)).isEqualTo(1);
+    }
+
+    @Test
+    void concurrentCloseAndMockPayLeaveOnlyOneFinalOutcome() throws Exception {
+        String paymentNo = prepay().path("payment_no").asText();
+        CountDownLatch start = new CountDownLatch(1);
+        try (var executor = Executors.newFixedThreadPool(THREAD_COUNT)) {
+            var close = executor.submit(() -> {
+                start.await();
+                return mockMvc.perform(post("/api/app/payments/{paymentNo}/close", paymentNo)
+                                .header("Authorization", bearer(memberToken)))
+                        .andReturn().getResponse().getStatus();
+            });
+            var pay = executor.submit(() -> {
+                start.await();
+                return mockMvc.perform(post("/api/app/payments/{paymentNo}/mock-pay", paymentNo)
+                                .header("Authorization", bearer(memberToken)))
+                        .andReturn().getResponse().getStatus();
+            });
+            start.countDown();
+            assertThat(close.get(15, TimeUnit.SECONDS)).isEqualTo(200);
+            int payStatus = pay.get(15, TimeUnit.SECONDS);
+            assertThat(payStatus).isIn(200, 409);
+
+            boolean paid = payStatus == 200;
+            mockMvc.perform(get("/api/app/payments/{paymentNo}", paymentNo).header("Authorization", bearer(memberToken)))
+                    .andExpect(jsonPath("$.data.status").value(paid ? "SUCCESS" : "CLOSED"));
+            assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM orders", Integer.class)).isEqualTo(paid ? 1 : 0);
+        }
+    }
+
+    @Test
+    void closingActiveWechatTradeReleasesReservationOnlyAfterWechatConfirms() throws Exception {
+        JsonNode pending = wechatPrepay();
+        String paymentNo = pending.path("payment_no").asText();
+        jdbcTemplate.update("UPDATE payments SET wechat_prepay_id = 'test-prepay-id' WHERE payment_no = ?", paymentNo);
+        doThrow(new IllegalStateException("close unavailable")).doNothing().when(wechatPayGateway).closePayment(paymentNo);
+        when(wechatPayGateway.queryPayment(paymentNo)).thenThrow(new IllegalStateException("query unavailable"));
+
+        mockMvc.perform(post("/api/app/payments/{paymentNo}/close", paymentNo).header("Authorization", bearer(memberToken)))
+                .andExpect(status().isConflict());
+        assertThat(jdbcTemplate.queryForObject("SELECT status FROM booking_lock WHERE id = ?", String.class,
+                pending.path("booking_id").asLong())).isEqualTo("PENDING");
+
+        mockMvc.perform(post("/api/app/payments/{paymentNo}/close", paymentNo).header("Authorization", bearer(memberToken)))
+                .andExpect(status().isOk());
+        assertThat(jdbcTemplate.queryForObject("SELECT status FROM booking_lock WHERE id = ?", String.class,
+                pending.path("booking_id").asLong())).isEqualTo("CANCELLED");
+        assertThat(prepay().path("points_used").asInt()).isEqualTo(POINTS_TO_USE);
+        verify(wechatPayGateway, times(2)).closePayment(paymentNo);
+    }
+
+    @Test
+    void closingWechatTradeBeforeMerchantPrepayClosesLocally() throws Exception {
+        JsonNode pending = wechatPrepay();
+        String paymentNo = pending.path("payment_no").asText();
+
+        mockMvc.perform(post("/api/app/payments/{paymentNo}/close", paymentNo).header("Authorization", bearer(memberToken)))
+                .andExpect(status().isOk());
+        assertThat(jdbcTemplate.queryForObject("SELECT status FROM booking_lock WHERE id = ?", String.class,
+                pending.path("booking_id").asLong())).isEqualTo("CANCELLED");
+        verify(wechatPayGateway, times(0)).closePayment(paymentNo);
+    }
+
+    @Test
     void expiredWechatLockIsReleasedOnlyAfterProviderCloseSucceeds() throws Exception {
         JsonNode prepay = wechatPrepay();
         String paymentNo = prepay.path("payment_no").asText();
@@ -501,15 +611,17 @@ class PaymentFlowApiIntegrationTest {
                 prepay.path("booking_id").asLong())).isEqualTo("PENDING");
     }
 
-    @Test
-    void closeFailureFollowedByWechatSuccessQuerySettlesPaidOrderInsteadOfReleasingRoom() throws Exception {
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void closeFailureFollowedByWechatSuccessQuerySettlesPaidOrderInsteadOfReleasingRoom(boolean expired) throws Exception {
         JsonNode prepay = wechatPrepay();
         String paymentNo = prepay.path("payment_no").asText();
-        long paymentId = expireWechatTrade(prepay);
+        LocalDateTime now = LocalDateTime.now(BUSINESS_ZONE);
+        LocalDateTime expiresAt = expired ? now.minusMinutes(1) : now.plusMinutes(5);
+        long paymentId = markWechatPrepayCreated(prepay, expiresAt);
         String openid = "wx-timeout-test-openid";
         jdbcTemplate.update("UPDATE members SET openid = ? WHERE id = ?", openid, memberId);
-        LocalDateTime expiresAt = LocalDateTime.now(BUSINESS_ZONE).minusMinutes(1);
-        LocalDateTime paidAt = expiresAt.minusMinutes(1);
+        LocalDateTime paidAt = now.minusMinutes(2);
         doThrow(new IllegalStateException("close raced with payment"))
                 .when(wechatPayGateway).closePayment(paymentNo);
         Transaction transaction = new Transaction();
@@ -526,7 +638,13 @@ class PaymentFlowApiIntegrationTest {
         transaction.setPayer(payer);
         when(wechatPayGateway.queryPayment(paymentNo)).thenReturn(transaction);
 
-        paymentTimeoutService.closeExpiredPayment(paymentId);
+        if (expired) {
+            paymentTimeoutService.closeExpiredPayment(paymentId);
+        } else {
+            mockMvc.perform(post("/api/app/payments/{paymentNo}/close", paymentNo)
+                            .header("Authorization", bearer(memberToken)))
+                    .andExpect(status().isOk());
+        }
 
         assertThat(jdbcTemplate.queryForObject(
                 "SELECT status FROM payments WHERE id = ?", String.class, paymentId)).isEqualTo("SUCCESS");
@@ -560,12 +678,16 @@ class PaymentFlowApiIntegrationTest {
     }
 
     private long expireWechatTrade(JsonNode prepay) {
+        return markWechatPrepayCreated(prepay, LocalDateTime.now(BUSINESS_ZONE).minusMinutes(1));
+    }
+
+    private long markWechatPrepayCreated(JsonNode prepay, LocalDateTime expiresAt) {
         String paymentNo = prepay.path("payment_no").asText();
         Long paymentId = jdbcTemplate.queryForObject(
                 "SELECT id FROM payments WHERE payment_no = ?", Long.class, paymentNo);
         jdbcTemplate.update("UPDATE payments SET wechat_prepay_id = 'test-prepay-id' WHERE id = ?", paymentId);
         jdbcTemplate.update("UPDATE booking_lock SET expires_at = ? WHERE id = ?",
-                LocalDateTime.now(BUSINESS_ZONE).minusMinutes(1), prepay.path("booking_id").asLong());
+                expiresAt, prepay.path("booking_id").asLong());
         return paymentId;
     }
 

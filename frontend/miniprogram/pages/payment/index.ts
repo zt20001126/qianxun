@@ -1,6 +1,6 @@
-/** 模拟支付页面：服务端状态决定结果，过期或失败不显示支付成功。 */
+/** 住宿支付页面，由服务端确认支付结果和关单。 */
 import { fadeWarmNativeNavigation } from '../../utils/navigation-fade'
-import { createWechatPrepay, getPaymentState, mockPay } from '../../services/booking'
+import { closeStayPayment, createWechatPrepay, getPaymentState, mockPay } from '../../services/booking'
 import type { PaymentMethod, PaymentStatus } from '../../types/booking'
 
 interface PaymentPageData {
@@ -49,6 +49,7 @@ Page({
 
   timerId: 0,
   expirationQueried: false,
+  hasUnloaded: false,
 
   onLoad(options: Record<string, string | undefined>) {
     const paymentNo = options.payment_no || ''
@@ -72,7 +73,15 @@ Page({
   },
 
   onUnload() {
+    this.hasUnloaded = true
     if (this.timerId) clearInterval(this.timerId)
+    const { paymentNo, status } = this.data
+    // 仅在页面出栈时关单，微信收银台临时遮挡页面时继续保留交易。
+    if (paymentNo && (status === '' || status === 'PENDING')) {
+      void closeStayPayment(paymentNo).catch(() => {
+        // 退出请求未送达或微信结果未确认时，由服务端超时任务继续处理。
+      })
+    }
   },
 
   async updateCountdown() {
@@ -97,10 +106,11 @@ Page({
   },
 
   async refreshPaymentState() {
-    if (!this.data.paymentNo || this.data.checking) return
+    if (this.hasUnloaded || !this.data.paymentNo || this.data.checking) return
     this.setData({ checking: true })
     try {
       const result = await getPaymentState(this.data.paymentNo)
+      if (this.hasUnloaded) return
       this.setData({
         status: result.status,
         message: result.status === 'CLOSED' ? '支付时间已结束，锁房与积分预占已释放。' : '',
@@ -109,9 +119,9 @@ Page({
         this.goToSuccess(result.order_id, result.order_no, this.data.payAmount)
       }
     } catch (error) {
-      this.setData({ message: error instanceof Error ? error.message : '支付状态查询失败' })
+      if (!this.hasUnloaded) this.setData({ message: error instanceof Error ? error.message : '支付状态查询失败' })
     } finally {
-      this.setData({ checking: false })
+      if (!this.hasUnloaded) this.setData({ checking: false })
     }
   },
 
@@ -127,21 +137,24 @@ Page({
     this.setData({ paying: true, message: '' })
     try {
       const result = await mockPay(this.data.paymentNo)
+      if (this.hasUnloaded) return
       if (result.status !== 'SUCCESS' || !result.order_id || !result.order_no) {
         await this.refreshPaymentState()
         return
       }
       const confirmed = await getPaymentState(this.data.paymentNo)
+      if (this.hasUnloaded) return
       if (confirmed.status !== 'SUCCESS' || !confirmed.order_id || !confirmed.order_no) {
         this.setData({ status: confirmed.status, message: '支付结果尚未确认，请查询订单状态。' })
         return
       }
       this.goToSuccess(confirmed.order_id, confirmed.order_no, result.paid_amount)
     } catch (error) {
+      if (this.hasUnloaded) return
       this.setData({ message: error instanceof Error ? error.message : '模拟支付未成功，请查询支付状态' })
       await this.refreshPaymentState()
     } finally {
-      this.setData({ paying: false })
+      if (!this.hasUnloaded) this.setData({ paying: false })
     }
   },
 
@@ -160,10 +173,12 @@ Page({
           fail: () => reject(new Error('获取微信登录凭证失败，请重试')),
         })
       })
+      if (this.hasUnloaded) return
       const payment = await createWechatPrepay(this.data.paymentNo, {
         login_code: loginCode,
         phone_code: phoneCode,
       })
+      if (this.hasUnloaded) return
       await new Promise<void>((resolve, reject) => {
         wx.requestPayment({
           timeStamp: payment.time_stamp,
@@ -177,17 +192,19 @@ Page({
       })
       await this.confirmWechatPayment()
     } catch (error) {
+      if (this.hasUnloaded) return
       this.setData({ message: error instanceof Error ? error.message : '微信支付未完成，请查询支付状态' })
       await this.refreshPaymentState()
     } finally {
-      this.setData({ paying: false })
+      if (!this.hasUnloaded) this.setData({ paying: false })
     }
   },
 
   async confirmWechatPayment() {
     // 小程序支付成功回调只代表客户端完成；正式订单以服务端支付通知结算结果为准。
-    for (let attempt = 0; attempt < 10; attempt += 1) {
+    for (let attempt = 0; attempt < 10 && !this.hasUnloaded; attempt += 1) {
       const result = await getPaymentState(this.data.paymentNo)
+      if (this.hasUnloaded) return
       this.setData({ status: result.status })
       if (result.status === 'SUCCESS' && result.order_id && result.order_no) {
         this.goToSuccess(result.order_id, result.order_no, this.data.payAmount)
@@ -196,10 +213,11 @@ Page({
       if (result.status === 'CLOSED' || result.status === 'FAILED') break
       await new Promise((resolve) => setTimeout(resolve, 1000))
     }
-    this.setData({ message: '微信已返回支付结果，订单仍在确认中，请稍后查询支付状态。' })
+    if (!this.hasUnloaded) this.setData({ message: '微信已返回支付结果，订单仍在确认中，请稍后查询支付状态。' })
   },
 
   goToSuccess(orderId: number, orderNo: string, paidAmount: string) {
+    this.setData({ status: 'SUCCESS' })
     wx.redirectTo({
       url: `/pages/payment-success/index?payment_no=${encodeURIComponent(this.data.paymentNo)}&order_id=${orderId}&order_no=${encodeURIComponent(orderNo)}&paid_amount=${encodeURIComponent(paidAmount)}`,
     })

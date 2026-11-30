@@ -28,6 +28,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /** 编排微信预支付、支付回调和退款回调。 */
 @Service
@@ -67,9 +68,11 @@ public class WechatPaymentServiceImpl implements WechatPaymentService {
     }
 
     @Override
+    @Transactional
     public WechatPrepayVO createPrepay(Long memberId, String paymentNo, String loginCode, String phoneCode) {
         requireEnabled();
-        PaymentEntity payment = paymentMapper.findByPaymentNo(paymentNo);
+        // 发起微信下单和本地关单共用支付行锁，避免关单时遗漏刚创建的微信交易。
+        PaymentEntity payment = paymentMapper.findByPaymentNoForUpdate(paymentNo);
         if (payment == null || payment.getPaymentMethod() != PaymentMethod.WECHAT) {
             throw new BusinessException(HttpStatus.NOT_FOUND, "微信支付交易不存在");
         }

@@ -23,7 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** 在独立事务内关闭过期交易并释放临时锁房及积分预占。 */
+/** 处理住宿交易的超时和主动关单，并协调微信侧状态确认。 */
 @Service
 public class PaymentTimeoutServiceImpl implements PaymentTimeoutService {
 
@@ -56,52 +56,95 @@ public class PaymentTimeoutServiceImpl implements PaymentTimeoutService {
 
     @Override
     public void closeExpiredPayment(Long paymentId) {
-        PaymentEntity observed = paymentMapper.findById(paymentId);
-        if (observed == null || observed.getStatus() != PaymentStatus.PENDING) {
-            return;
-        }
-        BookingLockEntity observedBooking = bookingLockMapper.findById(observed.getBookingId());
-        if (observedBooking == null || observedBooking.getExpiresAt().isAfter(now())) {
-            return;
-        }
-        if (observed.getPaymentMethod() == PaymentMethod.WECHAT
-                && observed.getWechatPrepayId() != null && !closeWechatPayment(observed)) {
-            return;
-        }
-        transactionTemplate.executeWithoutResult(status -> closeExpiredPaymentLocally(paymentId));
+        PaymentEntity wechatPayment = transactionTemplate.execute(status -> {
+            PaymentEntity payment = paymentMapper.findByIdForUpdate(paymentId);
+            if (payment == null || payment.getStatus() != PaymentStatus.PENDING) {
+                return null;
+            }
+            BookingLockEntity booking = lockBooking(payment);
+            if (booking.getExpiresAt().isAfter(now())) {
+                return null;
+            }
+            return closeOrDeferToWechat(payment, booking, BookingLockStatus.EXPIRED);
+        });
+        finishWechatClosure(wechatPayment, BookingLockStatus.EXPIRED);
     }
 
-    private void closeExpiredPaymentLocally(Long paymentId) {
-        PaymentEntity payment = paymentMapper.findByIdForUpdate(paymentId);
-        if (payment == null || payment.getStatus() != PaymentStatus.PENDING) {
-            return;
+    @Override
+    public void closeMyPayment(Long memberId, String paymentNo) {
+        PaymentEntity wechatPayment = transactionTemplate.execute(status -> {
+            PaymentEntity payment = paymentMapper.findByPaymentNoForUpdate(paymentNo);
+            if (payment == null) {
+                throw new BusinessException(HttpStatus.NOT_FOUND, "支付交易不存在");
+            }
+            BookingLockEntity booking = lockBooking(payment);
+            if (!memberId.equals(booking.getMemberId())) {
+                throw new BusinessException(HttpStatus.NOT_FOUND, "支付交易不存在");
+            }
+            if (payment.getStatus() != PaymentStatus.PENDING) {
+                return null;
+            }
+            return closeOrDeferToWechat(payment, booking, BookingLockStatus.CANCELLED);
+        });
+        if (!finishWechatClosure(wechatPayment, BookingLockStatus.CANCELLED)) {
+            throw new BusinessException(HttpStatus.CONFLICT, "微信支付状态待确认");
         }
+    }
+
+    private BookingLockEntity lockBooking(PaymentEntity payment) {
         BookingLockEntity booking = bookingLockMapper.findByIdForUpdate(payment.getBookingId());
         if (booking == null) {
             throw new BusinessException(HttpStatus.INTERNAL_SERVER_ERROR, "支付交易关联的临时预订不存在");
         }
+        return booking;
+    }
+
+    private PaymentEntity closeOrDeferToWechat(
+            PaymentEntity payment, BookingLockEntity booking, BookingLockStatus closedStatus) {
+        // 已向微信创建的交易须先由微信确认关闭，再进入释放库存的事务。
+        if (payment.getPaymentMethod() == PaymentMethod.WECHAT && payment.getWechatPrepayId() != null) {
+            return payment;
+        }
+        closeLocally(payment, booking, closedStatus);
+        return null;
+    }
+
+    private boolean finishWechatClosure(PaymentEntity observed, BookingLockStatus closedStatus) {
+        if (observed == null) {
+            return true;
+        }
+        if (!closeWechatPayment(observed)) {
+            PaymentEntity current = paymentMapper.findById(observed.getId());
+            return current != null && current.getStatus() != PaymentStatus.PENDING;
+        }
+        transactionTemplate.executeWithoutResult(status -> {
+            PaymentEntity payment = paymentMapper.findByIdForUpdate(observed.getId());
+            if (payment != null && payment.getStatus() == PaymentStatus.PENDING) {
+                closeLocally(payment, lockBooking(payment), closedStatus);
+            }
+        });
+        return true;
+    }
+
+    private void closeLocally(PaymentEntity payment, BookingLockEntity booking, BookingLockStatus closedStatus) {
         if (booking.getStatus() != BookingLockStatus.PENDING) {
-            // 已成功或已关闭的锁房不能被超时扫描再次释放。
+            // 已成功的锁房必须和支付流水保持一致，已结束的锁房不重复释放。
             if (booking.getStatus() == BookingLockStatus.PAID) {
                 throw new BusinessException(HttpStatus.CONFLICT, "支付与锁房状态不一致");
             }
             paymentMapper.markClosed(payment.getId());
             return;
         }
-        if (booking.getExpiresAt().isAfter(now())) {
-            return;
-        }
-
         availabilityService.lockRoomsForUpdate(List.of(booking.getRoomId()));
         if (memberMapper.findByIdForUpdate(booking.getMemberId()) == null) {
             throw new BusinessException(HttpStatus.INTERNAL_SERVER_ERROR, "支付交易关联会员不存在");
         }
 
-        // P08 和超时扫描先争用 payment 行锁，只有先拿到锁且检查未过期的一方能提交状态转换。
+        // 支付和关单共用支付行锁，关闭支付和释放房间及积分预占一起提交。
         if (paymentMapper.markClosed(payment.getId()) != 1) {
             return;
         }
-        if (bookingLockMapper.updateStatus(booking.getId(), BookingLockStatus.EXPIRED.name()) != 1) {
+        if (bookingLockMapper.updateStatus(booking.getId(), closedStatus.name()) != 1) {
             throw new BusinessException(HttpStatus.CONFLICT, "临时预订状态已变化，请重试");
         }
     }

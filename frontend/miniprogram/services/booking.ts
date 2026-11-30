@@ -28,6 +28,11 @@ export function getPaymentState(paymentNo: string): Promise<PaymentState> {
   return request<PaymentState>({ url: `/api/app/payments/${encodeURIComponent(paymentNo)}` })
 }
 
+/** 离开住宿支付页时关闭本人未支付的交易。 */
+export function closeStayPayment(paymentNo: string): Promise<null> {
+  return request<null>({ url: `/api/app/payments/${encodeURIComponent(paymentNo)}/close`, method: 'POST' })
+}
+
 export function mockPay(paymentNo: string): Promise<MockPayResult> {
   return request<MockPayResult>({
     url: `/api/app/payments/${encodeURIComponent(paymentNo)}/mock-pay`,
