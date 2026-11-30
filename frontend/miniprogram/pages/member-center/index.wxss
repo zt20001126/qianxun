@@ -136,14 +136,6 @@
   white-space: nowrap;
 }
 
-.member-benefit {
-  display: block;
-  margin-top: 4rpx;
-  color: #e5c8a7;
-  font-size: 24rpx;
-  line-height: 1.45;
-}
-
 .progress-panel {
   position: relative;
   z-index: 1;

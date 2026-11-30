@@ -24,7 +24,6 @@ interface MemberCenterData {
   availablePointsDisplay: string
   currentTierName: string
   currentTierIcon: string
-  currentRate: number
   upgradeTitle: string
   upgradeHint: string
   progressWidth: string
@@ -88,7 +87,6 @@ Page({
     availablePointsDisplay: '0',
     currentTierName: '',
     currentTierIcon: '',
-    currentRate: 0,
     upgradeTitle: '',
     upgradeHint: '',
     progressWidth: '0%',
@@ -135,7 +133,6 @@ Page({
         availablePointsDisplay: formatPoints(member.points),
         currentTierName: currentTier?.member_name || `${getTierBaseName(member.level)}会员`,
         currentTierIcon: getMemberTierIcon(member.level),
-        currentRate: currentTier?.points_per_yuan || 0,
         upgradeTitle: hasNextTier ? `升级至${nextTier?.member_name}` : '已达最高等级',
         upgradeHint: hasNextTier
           ? `距离升级还差 ${member.next_level_points} 成长积分`

@@ -104,6 +104,14 @@
       },
       {
         "type": "file",
+        "value": "assets/profile/points-growth.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/profile/points-available.svg"
+      },
+      {
+        "type": "file",
         "value": "assets/tab-home.png"
       },
       {
