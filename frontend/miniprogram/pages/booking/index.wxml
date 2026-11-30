@@ -52,10 +52,7 @@
     </view>
 
     <view class="booking-card fee-card">
-      <view class="fee-title-row">
-        <view class="section-heading"><view class="section-rail"></view><text>费用明细</text></view>
-        <text wx:if="{{preview}}" class="tier-pill">{{tierLabel}}</text>
-      </view>
+      <view class="section-heading"><view class="section-rail"></view><text>费用明细</text></view>
       <view wx:if="{{preview}}" class="fee-line">
         <text>房费</text>
         <text class="fee-equation">共 {{nights}} 晚</text>

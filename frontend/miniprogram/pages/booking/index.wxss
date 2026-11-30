@@ -40,8 +40,6 @@
 .guest-counter button[disabled] { opacity: .35; }
 .guest-counter text { display: grid; width: 80rpx; height: 88rpx; min-height: 44px; place-items: center; border-right: 1rpx solid #e8e0d4; border-left: 1rpx solid #e8e0d4; color: #231f1d; font-size: 24rpx; font-weight: 700; }
 .fee-card { padding-bottom: 32rpx; }
-.fee-title-row { display: flex; align-items: center; justify-content: space-between; }
-.tier-pill { padding: 4rpx 16rpx; border-radius: 999rpx; color: #8b4d25; background: #f7efe8; font-size: 22rpx; font-weight: 500; }
 .fee-line { display: flex; align-items: center; gap: 10rpx; margin-top: 24rpx; padding: 8rpx 0 0; color: #231f1d; font-size: 24rpx; }
 .fee-equation { flex: 1; color: #7a726b; text-align: right; }
 .fee-value { min-width: 108rpx; color: #231f1d; font-weight: 700; text-align: right; }

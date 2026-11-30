@@ -22,7 +22,7 @@
     </view>
 
     <view class="card fee-card">
-      <view class="fee-title-row"><view class="section-heading"><view class="section-rail"></view><text>费用明细</text></view><text wx:if="{{preview}}" class="tier-pill">{{pointsTierLabel}}</text></view>
+      <view class="section-heading"><view class="section-rail"></view><text>费用明细</text></view>
       <view wx:if="{{preview}}" class="fee-line"><text>商品金额</text><text class="fee-equation">¥{{product.price}} × {{quantity}}件</text><text class="fee-value">¥{{preview.total_amount}}</text></view>
       <view wx:elif="{{previewLoading}}" class="fee-loading">正在试算费用…</view>
       <view wx:if="{{preview}}" class="points-row">

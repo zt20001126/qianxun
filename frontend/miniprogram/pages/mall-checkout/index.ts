@@ -7,7 +7,7 @@ Page({
   onPageScroll: fadeNativeNavigation,
 
   data: { product: null as MallProduct | null, preview: null as MallPreview | null, pending: null as MallPrepay | null,
-    quantity: 1, recipientName: '', recipientPhone: '', address: '', usePoints: true, pointsTierLabel: '',
+    quantity: 1, recipientName: '', recipientPhone: '', address: '', usePoints: true,
     loading: true, previewLoading: false, submitting: false, error: '' },
   async onLoad(options: Record<string, string | undefined>) {
     const id = Number(options.id)
@@ -28,10 +28,10 @@ Page({
       const base = await previewMall(this.data.product.id, this.data.quantity, 0)
       const preview = this.data.usePoints && base.max_points_usable > 0
         ? await previewMall(this.data.product.id, this.data.quantity, base.max_points_usable) : base
-      this.setData({ preview, pointsTierLabel: formatPointsTier(preview.points_per_yuan) })
+      this.setData({ preview })
       return preview
     } catch (error) {
-      this.setData({ preview: null, pointsTierLabel: '', error: error instanceof Error ? error.message : '金额试算失败' })
+      this.setData({ preview: null, error: error instanceof Error ? error.message : '金额试算失败' })
       return null
     }
     finally { this.setData({ previewLoading: false }) }
@@ -139,9 +139,3 @@ Page({
     })
   },
 })
-
-function formatPointsTier(pointsPerYuan: number): string {
-  const tierNames: Record<number, string> = { 30: '普通会员', 25: '银卡会员', 20: '金卡会员', 15: '钻石会员' }
-  const tierName = tierNames[pointsPerYuan]
-  return tierName ? `${tierName}（${pointsPerYuan}积分=¥1）` : `${pointsPerYuan}积分=¥1`
-}

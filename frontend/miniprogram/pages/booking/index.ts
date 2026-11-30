@@ -18,7 +18,6 @@ interface BookingPageData {
   checkInWeek: string
   checkOutWeek: string
   nights: number
-  tierLabel: string
   roomAmountLabel: string
   discountAmountLabel: string
   payAmountLabel: string
@@ -58,7 +57,6 @@ Page({
     checkInWeek: '',
     checkOutWeek: '',
     nights: 0,
-    tierLabel: '',
     roomAmountLabel: '',
     discountAmountLabel: '',
     payAmountLabel: '',
@@ -194,7 +192,6 @@ Page({
       if (quoteSequence !== this.quoteSequence) return null
       this.setData({
         preview,
-        tierLabel: formatTierRateLabel(preview.points_per_yuan),
         roomAmountLabel: formatPrice(preview.room_amount),
         discountAmountLabel: formatPrice(preview.discount_amount),
         payAmountLabel: formatPrice(preview.pay_amount),
@@ -338,17 +335,6 @@ function formatWeek(date: string): string {
   return ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][
     new Date(Date.UTC(year, month - 1, day)).getUTCDay()
   ]
-}
-
-function formatTierRateLabel(pointsPerYuan: number): string {
-  const tierNames: Record<number, string> = {
-    30: '普通会员',
-    25: '银卡会员',
-    20: '金卡会员',
-    15: '钻石会员',
-  }
-  const tierName = tierNames[pointsPerYuan]
-  return tierName ? `${tierName}（${pointsPerYuan}积分=¥1）` : `${pointsPerYuan}积分=¥1`
 }
 
 function formatPrice(price: string): string {
