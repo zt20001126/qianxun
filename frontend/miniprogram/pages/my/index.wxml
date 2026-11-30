@@ -1,5 +1,5 @@
 <view class="my-page">
-  <image class="page-scene" src="/assets/profile/header-bg.jpg" mode="aspectFill" />
+  <image class="page-scene" src="/assets/profile/my-baijianlou-dusk.jpg" mode="aspectFill" />
   <view class="page-scene-fade" />
   <view class="page-footer"><image class="footer-image" src="/assets/profile/header-bg.jpg" mode="aspectFill" /><view class="footer-fade" /></view>
   <view style="height: {{statusBarHeight + navigationHeight}}px;" aria-hidden="true"></view>

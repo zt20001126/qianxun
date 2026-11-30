@@ -46,8 +46,12 @@
 | `frontend/miniprogram/assets/decoration-baijianlou-houses.jpg` | 可订房间页顶部 | `aspectFill`，与房间卡片列表构成页面顶部区域 |
 | `COS /miniprogram/guides/nanxun-one-day-guide-c4488be1bca5d538.png` | 周边游玩、坐船路线 | 周边游玩展示完整攻略，坐船路线聚焦蓝色航线 |
 | `COS /miniprogram/guides/boat-walk-*.jpg`、`parking-walk-*.jpg` | 坐船路线、停车场 | 进入对应详情时按需加载步行实拍，箭头使用本地 SVG |
+| `frontend/miniprogram/assets/profile/mall-guanghui-bridge.jpg` | 商城顶部 · 广惠桥晨市 | `310rpx` 高，`aspectFill`，保留底部不对称弧线和暖白渐隐 |
+| `frontend/miniprogram/assets/profile/member-xiaolianzhuang.jpg` | 会员中心顶部 · 小莲庄荷塘 | `460rpx` 高，通栏 `aspectFill`，暖米白渐隐 |
+| `frontend/miniprogram/assets/profile/my-baijianlou-dusk.jpg` | 「我的」顶部 · 百间楼暮归 | `460rpx` 高，通栏 `aspectFill`，暖米白渐隐 |
+| `frontend/miniprogram/assets/profile/header-bg.jpg` | 商城及「我的」底部装饰 | 沿用原水乡背景和底部遮罩 |
 
-除「我的」页面本次经用户确认的专用调整外，不得更换上述图片或改变其他页面中的展示位置、尺寸、裁剪、遮罩及叠放关系。
+图片及其展示位置、尺寸、裁剪、遮罩和叠放关系按本规范执行，调整须经用户确认。
 
 ### 房间、商品及本地组件图标
 
@@ -130,7 +134,7 @@
 
 ### 商城页面
 
-按用户确认的商城效果图使用水乡顶部背景、祥云标题、横向商品卡片与低对比度水乡底纹；商品数据与图片继续来自接口，底部沿用原生 TabBar。
+按用户确认的商城效果图使用水乡顶部背景、祥云标题、横向商品卡片与低对比度水乡底纹；商品数据与图片继续来自接口，底部沿用原生 TabBar。 顶部采用广惠桥晨市图，裁切容器保留 `overflow: hidden` 和 `border-radius: 0 0 50% 12%`，包括左下角的小弧线。
 
 ### 房间与商品详情
 

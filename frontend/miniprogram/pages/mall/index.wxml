@@ -1,5 +1,5 @@
 <view class="mall-page">
-  <view class="mall-scene"><image src="/assets/profile/header-bg.jpg" mode="aspectFill" /><view class="mall-scene-fade" /></view>
+  <view class="mall-scene"><image src="/assets/profile/mall-guanghui-bridge.jpg" mode="aspectFill" /><view class="mall-scene-fade" /></view>
   <view class="mall-footer"><image src="/assets/profile/header-bg.jpg" mode="aspectFill" /><view class="mall-footer-fade" /></view>
   <view style="height: {{statusBarHeight + navigationHeight}}px;" aria-hidden="true"></view>
   <view class="mall-navigation qx-fixed-scroll-navigation" style="padding-top: {{statusBarHeight}}px; height: {{navigationHeight}}px;">
