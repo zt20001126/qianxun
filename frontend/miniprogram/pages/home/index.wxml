@@ -81,6 +81,10 @@
       <view class="quick-icon"><qx-icon name="home" size="40" /></view>
       <text>民宿位置</text>
     </navigator>
+    <navigator class="quick-entry" url="/pages/nanxun-intro/index" hover-class="quick-entry-pressed">
+      <view class="quick-icon"><qx-icon name="arch-bridge" size="40" /></view>
+      <text>了解南浔</text>
+    </navigator>
   </view>
 
   <view class="nanxun-banner" data-type="nanxun" bindtap="onGuideTap">
@@ -102,10 +106,10 @@
 
   <view wx:if="{{guideVisible}}" class="guide-mask" catchtap="onGuideClose">
     <view class="guide-dialog" catchtap="noop">
-      <text class="guide-tag">{{guide.tag}}</text>
+      <text wx:if="{{guide.tag}}" class="guide-tag">{{guide.tag}}</text>
       <text class="guide-title">{{guide.title}}</text>
       <text class="guide-body">{{guide.body}}</text>
-      <view class="guide-extra">{{guide.extra}}</view>
+      <view wx:if="{{guide.extra}}" class="guide-extra">{{guide.extra}}</view>
       <button class="guide-close" hover-class="guide-close-hover" bindtap="onGuideClose">我知道了</button>
     </view>
   </view>

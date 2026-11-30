@@ -3,6 +3,7 @@ const ICON_NAMES: Record<string, string> = {
   'arrow-right': 'arrow-right',
   moon: 'moon',
   landmark: 'landmark',
+  'arch-bridge': 'arch-bridge',
   'bed-double': 'bed-double',
   sprout: 'sprout',
   'map-pin': 'map-pin',

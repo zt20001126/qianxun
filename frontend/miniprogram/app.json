@@ -3,6 +3,7 @@
     "pages/login/index",
     "pages/agreement/index",
     "pages/home/index",
+    "pages/nanxun-intro/index",
     "pages/inn-intro/index",
     "pages/around-guide/index",
     "pages/rooms/index",

@@ -1,0 +1,40 @@
+/* 图文集中在一张卡片内，沿用首页的暖白底色和宋体标题。 */
+.nanxun-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 32rpx 32rpx calc(48rpx + env(safe-area-inset-bottom));
+  background: #faf7f2;
+}
+
+.history-card {
+  overflow: hidden;
+  border: 1rpx solid #e8e0d4;
+  border-radius: 32rpx;
+  background: #fffcf9;
+}
+
+.history-image {
+  display: block;
+  width: 100%;
+  height: 340rpx;
+}
+
+.history-copy {
+  padding: 36rpx 36rpx 42rpx;
+}
+
+.history-title {
+  display: block;
+  color: #512a18;
+  font-family: "Songti SC", "Noto Serif SC", serif;
+  font-size: 42rpx;
+  font-weight: 700;
+}
+
+.history-paragraph {
+  display: block;
+  margin-top: 20rpx;
+  color: #292522;
+  font-size: 28rpx;
+  line-height: 1.8;
+}

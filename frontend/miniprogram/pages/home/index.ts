@@ -2,14 +2,13 @@
 import { fadeNativeNavigation } from '../../utils/navigation-fade'
 import { listRooms } from '../../services/rooms'
 import type { AppRoomSummary } from '../../types/room'
-import { STORE_ADDRESS } from '../../config'
 import { addDays, daysBetween, getBookingDateWindow } from '../../utils/stay-date'
 
 interface GuideContent {
-  tag: string
+  tag?: string
   title: string
   body: string
-  extra: string
+  extra?: string
 }
 
 interface HomePageData {
@@ -46,10 +45,8 @@ const GUIDE_CONTENT: Record<string, GuideContent> = {
     extra: '点击“查询房间”查看当前日期可订房型',
   },
   nanxun: {
-    tag: '南浔漫游',
-    title: '在南浔，慢游古镇',
-    body: `芊浔民宿位于${STORE_ADDRESS}。古镇景点开放时间与游览路线请以景区公告和地图实时信息为准。`,
-    extra: `民宿地址：${STORE_ADDRESS}`,
+    title: '南浔古镇',
+    body: '南浔位于浙江湖州，南宋时建镇。清代，辑里湖丝远销海外，带动了当地丝业兴盛。今天，沿河的百间楼和丝商留下的小莲庄，仍保留着江南水乡的风貌。',
   },
 }
 

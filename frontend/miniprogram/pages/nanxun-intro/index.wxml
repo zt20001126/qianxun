@@ -1,0 +1,10 @@
+<view class="nanxun-page">
+  <view class="history-card">
+    <image class="history-image" src="/assets/login-baijianlou-hero.jpg" mode="aspectFill" aria-label="南浔百间楼水乡风貌" />
+    <view class="history-copy">
+      <text class="history-title" aria-role="heading">南浔古镇</text>
+      <text class="history-paragraph">南浔位于浙江湖州，南宋时建镇。到了清代，辑里湖丝远销海外，南浔成为重要的生丝集散地。</text>
+      <text class="history-paragraph">百间楼沿河而建，留存着白墙青瓦的水乡民居。丝商留下的小莲庄和嘉业堂藏书楼，也见证了古镇的丝业往事。</text>
+    </view>
+  </view>
+</view>
