@@ -22,6 +22,7 @@ function loadTypeScript(file, globals = {}) {
       if (module === './tour-landmarks') return tourLandmarks
       return ({
         '../../utils/arrival-locations': locations,
+        '../../config': config,
         '../../utils/navigation-fade': navigationFade,
       })[module] || {}
     },
@@ -30,6 +31,7 @@ function loadTypeScript(file, globals = {}) {
   return exports
 }
 
+const config = loadTypeScript('config.ts')
 const locations = loadTypeScript('utils/arrival-locations.ts')
 const navigationFade = loadTypeScript('utils/navigation-fade.ts')
 const tourRoutes = loadTypeScript('packages/traffic-guide-2/tour-routes.ts')

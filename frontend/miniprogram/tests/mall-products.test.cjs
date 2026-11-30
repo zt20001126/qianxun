@@ -17,6 +17,7 @@ function setup(products) {
     Page: definition => { pageDefinition = definition },
     wx: { stopPullDownRefresh() {}, navigateTo() {} },
     require: moduleName => {
+      if (moduleName === '../../config') return { PAGE_PHOTOS: {} }
       if (moduleName === '../../utils/navigation-fade') return { fadeCustomNavigation() {} }
       if (moduleName !== '../../services/mall') throw new Error(`unexpected module: ${moduleName}`)
       return {

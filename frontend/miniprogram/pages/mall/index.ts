@@ -1,4 +1,5 @@
 /** 商城入口，展示全部已上架的芊浔好物。 */
+import { PAGE_PHOTOS } from '../../config'
 import { fadeCustomNavigation } from '../../utils/navigation-fade'
 import { listMallProducts, type MallProduct } from '../../services/mall'
 
@@ -8,7 +9,16 @@ const MALL_PRODUCT_PAGE_SIZE = 100
 Page({
   onPageScroll: fadeCustomNavigation,
 
-  data: { products: [] as MallProduct[], loading: false, error: '', statusBarHeight: 0, navigationHeight: 44, navigationBackgroundOpacity: 0 },
+  data: {
+    mallScene: PAGE_PHOTOS.mallScene,
+    profileFooter: PAGE_PHOTOS.profileFooter,
+    products: [] as MallProduct[],
+    loading: false,
+    error: '',
+    statusBarHeight: 0,
+    navigationHeight: 44,
+    navigationBackgroundOpacity: 0,
+  },
   onLoad() {
     // 以真实状态栏和胶囊位置确定标题栏高度。
     const statusBarHeight = wx.getSystemInfoSync().statusBarHeight || 0

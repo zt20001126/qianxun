@@ -1,4 +1,5 @@
 /** 小程序首页：展示水乡品牌视觉、行程选择和导览入口。 */
+import { PAGE_PHOTOS } from '../../config'
 import { fadeCustomNavigation } from '../../utils/navigation-fade'
 import { listRooms } from '../../services/rooms'
 import type { AppRoomSummary } from '../../types/room'
@@ -59,6 +60,7 @@ Page({
   onPageScroll: fadeCustomNavigation,
 
   data: {
+    baijianlouHero: PAGE_PHOTOS.baijianlouHero,
     statusBarHeight: 0,
     navigationHeight: 44,
     navigationBackgroundOpacity: 0,

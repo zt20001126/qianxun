@@ -132,7 +132,9 @@ test('个人信息保存头像和昵称后，返回我的页面立即显示已�
       return cached
     } }),
   })
-  const config = { DEFAULT_AVATAR_PATH: defaultAvatar }
+  const config = {}
+  run('config.ts', { exports: config })
+  config.DEFAULT_AVATAR_PATH = defaultAvatar
   const avatarUtils = {}
   run('utils/member-avatar.ts', { exports: avatarUtils, require: () => config })
   const modules = {

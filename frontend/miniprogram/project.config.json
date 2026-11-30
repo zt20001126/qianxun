@@ -38,22 +38,10 @@
     "ignore": [
       {
         "type": "file",
-        "value": "assets/nanxun-one-day-guide.jpg"
-      },
-      {
-        "type": "file",
-        "value": "assets/member-default-avatar.png"
-      },
-      {
-        "type": "file",
         "value": "assets/login-baijianlou-hero.webp"
       }
     ],
     "include": [
-      {
-        "type": "file",
-        "value": "assets/login-baijianlou-hero.jpg"
-      },
       {
         "type": "file",
         "value": "assets/login-card-crest.svg"
@@ -76,15 +64,7 @@
       },
       {
         "type": "file",
-        "value": "assets/decoration-baijianlou-houses.jpg"
-      },
-      {
-        "type": "file",
         "value": "assets/member-default-avatar.jpg"
-      },
-      {
-        "type": "file",
-        "value": "assets/profile/member-card-bg.jpg"
       },
       {
         "type": "file",

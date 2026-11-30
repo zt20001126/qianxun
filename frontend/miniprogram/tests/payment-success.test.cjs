@@ -17,6 +17,7 @@ test('商城付款结果查询失败后可重试，确认后打开对应订单�
     exports: {},
     Page: value => { definition = value },
     require: () => ({
+      PAGE_PHOTOS: {},
       async getMallPaymentStatus() {
         queries += 1
         if (queries === 1) throw new Error('network unavailable')

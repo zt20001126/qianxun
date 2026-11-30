@@ -5,7 +5,7 @@ import type { AppMember } from '../../types/member'
 import { callBusinessPhone } from '../../utils/business-contact'
 import { clearSession, getSavedMember, getValidToken } from '../../utils/session'
 import { clearPendingInvitation } from '../../utils/invitation'
-import { DEFAULT_AVATAR_PATH } from '../../config'
+import { DEFAULT_AVATAR_PATH, PAGE_PHOTOS } from '../../config'
 import { getMemberAvatar } from '../../utils/member-avatar'
 
 interface MyPageData {
@@ -64,6 +64,9 @@ Page({
   onPageScroll: fadeCustomNavigation,
 
   data: {
+    myScene: PAGE_PHOTOS.myScene,
+    profileFooter: PAGE_PHOTOS.profileFooter,
+    memberCard: PAGE_PHOTOS.memberCard,
     nickname: '',
     avatar: DEFAULT_AVATAR_PATH,
     maskedPhone: '',

@@ -1,4 +1,5 @@
 /** 芊浔民宿登录页：切换微信授权或手机号方式并保存登录令牌。 */
+import { PAGE_PHOTOS } from '../../config'
 import { fadeNativeNavigation } from '../../utils/navigation-fade'
 import { login, phoneLogin } from '../../services/auth'
 import { getValidToken, saveSession } from '../../utils/session'
@@ -17,6 +18,7 @@ Page({
   onPageScroll: fadeNativeNavigation,
 
   data: {
+    baijianlouHero: PAGE_PHOTOS.baijianlouHero,
     loading: false,
     errorMessage: '',
     agreedTerms: false,

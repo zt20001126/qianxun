@@ -11,7 +11,7 @@
   </view>
   <view wx:elif="{{confirmed}}">
     <view class="success-hero">
-      <image class="success-hero-image" src="../../assets/login-baijianlou-hero.jpg" mode="aspectFill" />
+      <image class="success-hero-image" src="{{baijianlouHero}}" mode="aspectFill" />
       <view class="success-hero-shade"></view>
     </view>
 

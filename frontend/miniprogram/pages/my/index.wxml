@@ -1,7 +1,7 @@
 <view class="my-page">
-  <image class="page-scene" src="/assets/profile/my-baijianlou-dusk.jpg" mode="aspectFill" />
+  <image class="page-scene" src="{{myScene}}" mode="aspectFill" />
   <view class="page-scene-fade" />
-  <view class="page-footer"><image class="footer-image" src="/assets/profile/header-bg.jpg" mode="aspectFill" /><view class="footer-fade" /></view>
+  <view class="page-footer"><image class="footer-image" src="{{profileFooter}}" mode="aspectFill" /><view class="footer-fade" /></view>
   <view style="height: {{statusBarHeight + navigationHeight}}px;" aria-hidden="true"></view>
   <view class="my-navigation qx-fixed-scroll-navigation" style="padding-top: {{statusBarHeight}}px; height: {{navigationHeight}}px;">
     <view class="qx-scroll-navigation-background" style="opacity: {{navigationBackgroundOpacity}};" aria-hidden="true"></view>
@@ -9,7 +9,7 @@
   </view>
   <view class="my-modules">
     <view class="profile-card member-card-shine" bindtap="onProfileTap" hover-class="profile-pressed" hover-start-time="0" hover-stay-time="100" aria-role="button" aria-label="进入会员中心">
-      <image class="card-bg" src="/assets/profile/member-card-bg.jpg" mode="scaleToFill" />
+      <image class="card-bg" src="{{memberCard}}" mode="scaleToFill" />
       <view class="card-heading"><text class="card-brand">芊浔民宿</text><text class="card-label">会员中心 ›</text></view>
       <view class="profile-main">
         <image class="profile-avatar" src="{{avatar}}" mode="aspectFill" binderror="onAvatarError" />

@@ -4,7 +4,7 @@
     <text class="qx-scroll-navigation-title">芊浔民宿</text>
   </view>
   <view class="home-hero" style="padding-top: {{statusBarHeight + navigationHeight}}px;">
-    <image class="home-hero-image" src="../../assets/login-baijianlou-hero.jpg" mode="aspectFill" />
+    <image class="home-hero-image" src="{{baijianlouHero}}" mode="aspectFill" />
     <view class="home-hero-shade"></view>
     <view class="home-brand">
       <view class="brand-title-row">
@@ -92,7 +92,7 @@
   </view>
 
   <view class="nanxun-banner" data-type="nanxun" bindtap="onGuideTap">
-    <image class="banner-image" src="../../assets/login-baijianlou-hero.jpg" mode="aspectFill" />
+    <image class="banner-image" src="{{baijianlouHero}}" mode="aspectFill" />
     <view class="banner-shade"></view>
     <view class="banner-copy">
       <text class="banner-title">走进南浔古镇</text>

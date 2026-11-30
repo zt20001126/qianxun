@@ -1,9 +1,10 @@
+import { PAGE_PHOTOS } from '../../config'
 import { fadeCustomNavigation } from '../../utils/navigation-fade'
 
 /** 按到店顺序展示巷口和民宿门口的两张实拍图。 */
 const photos = [
-  { title: '宝善街巷口', src: '/packages/traffic-guide-2/assets/inn-lane.jpg' },
-  { title: '芊浔民舍门口', src: '/packages/traffic-guide-2/assets/inn-entrance.jpg' },
+  { title: '宝善街巷口', src: PAGE_PHOTOS.innLane },
+  { title: '芊浔民舍门口', src: PAGE_PHOTOS.innEntrance },
 ]
 
 Page({

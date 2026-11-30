@@ -40,16 +40,17 @@
 
 | 图片 | 当前引用位置 | 当前呈现 |
 | --- | --- | --- |
-| `frontend/miniprogram/assets/login-baijianlou-hero.jpg` | 首页主视觉和南浔横幅、登录、邀请页、支付成功页、「我的」名片背景 | 多处使用 `aspectFill`；各页面的容器尺寸、位置、裁剪和遮罩都是现有视觉的一部分 |
-| `frontend/miniprogram/assets/inn-intro/entrance.jpg` | 民宿介绍页头图 | 门头实拍，`aspectFill`，使用渐变保证品牌文字可读 |
-| `frontend/miniprogram/assets/inn-intro/courtyard.jpg` | 民宿介绍页庭院卡片 | 公共庭院实拍，按 16:9 展示 |
-| `frontend/miniprogram/assets/decoration-baijianlou-houses.jpg` | 可订房间页顶部 | `aspectFill`，与房间卡片列表构成页面顶部区域 |
+| `PAGE_PHOTOS.baijianlouHero`（COS） | 首页主视觉和南浔横幅、登录、邀请页、支付成功页、「我的」名片背景 | 多处使用 `aspectFill`；各页面的容器尺寸、位置、裁剪和遮罩都是现有视觉的一部分 |
+| `PAGE_PHOTOS.innIntroEntrance`（COS） | 民宿介绍页头图 | 门头实拍，`aspectFill`，使用渐变保证品牌文字可读 |
+| `PAGE_PHOTOS.innIntroCourtyard`（COS） | 民宿介绍页庭院卡片 | 公共庭院实拍，按 16:9 展示 |
+| `PAGE_PHOTOS.roomsDecoration`（COS） | 可订房间页顶部 | `aspectFill`，与房间卡片列表构成页面顶部区域 |
 | `COS /miniprogram/guides/nanxun-one-day-guide-c4488be1bca5d538.png` | 周边游玩、坐船路线 | 周边游玩展示完整攻略，坐船路线聚焦蓝色航线 |
+| `PAGE_PHOTOS.innLane`、`PAGE_PHOTOS.innEntrance`（COS） | 民宿位置 | 两张到店实拍图，支持全屏查看 |
 | `COS /miniprogram/guides/boat-walk-*.jpg`、`parking-walk-*.jpg` | 坐船路线、停车场 | 进入对应详情时按需加载步行实拍，箭头使用本地 SVG |
-| `frontend/miniprogram/assets/profile/mall-guanghui-bridge.jpg` | 商城顶部 · 广惠桥晨市 | `310rpx` 高，`aspectFill`，保留底部不对称弧线和暖白渐隐 |
-| `frontend/miniprogram/assets/profile/member-xiaolianzhuang.jpg` | 会员中心顶部 · 小莲庄荷塘 | `460rpx` 高，通栏 `aspectFill`，暖米白渐隐 |
-| `frontend/miniprogram/assets/profile/my-baijianlou-dusk.jpg` | 「我的」顶部 · 百间楼暮归 | `460rpx` 高，通栏 `aspectFill`，暖米白渐隐 |
-| `frontend/miniprogram/assets/profile/header-bg.jpg` | 商城及「我的」底部装饰 | 沿用原水乡背景和底部遮罩 |
+| `PAGE_PHOTOS.mallScene`（COS） | 商城顶部 · 广惠桥晨市 | `310rpx` 高，`aspectFill`，保留底部不对称弧线和暖白渐隐 |
+| `PAGE_PHOTOS.memberScene`（COS） | 会员中心顶部 · 小莲庄荷塘 | `460rpx` 高，通栏 `aspectFill`，暖米白渐隐 |
+| `PAGE_PHOTOS.myScene`（COS） | 「我的」顶部 · 百间楼暮归 | `460rpx` 高，通栏 `aspectFill`，暖米白渐隐 |
+| `PAGE_PHOTOS.profileFooter`（COS） | 商城及「我的」底部装饰 | 沿用原水乡背景和底部遮罩 |
 
 图片及其展示位置、尺寸、裁剪、遮罩和叠放关系按本规范执行，调整须经用户确认。
 
@@ -60,7 +61,7 @@
 - 底部导航图标在 `app.json` 中配置，文件位于 `assets/tab-*.png`；现有四项为首页、商城、会员、我的。保留图标文件、顺序、标签和选中颜色。
 - 通用图标由 `components/icon/` 从 `assets/icons/` 读取本地图标；登录、订单、我的和会员中心也使用各自的本地 SVG。不要添加 CDN 图标、Emoji 图标或无用途的装饰图标。
 - `member-default-avatar.jpg` 是「我的」与「个人信息」共用的默认头像资源；会员上传头像后显示保存的图片。
-- `assets/profile/member-card-bg.jpg` 是「我的」与「会员中心」共用的会员卡卡面：左侧暖棕渐变、右侧水乡建筑与灯影，已按卡面比例合成并压暗，文字覆盖其上；两页会员卡保持同一张卡面与同一套标题、描边和圆角。
+- `PAGE_PHOTOS.memberCard`（COS） 是「我的」与「会员中心」共用的会员卡卡面：左侧暖棕渐变、右侧水乡建筑与灯影，已按卡面比例合成并压暗，文字覆盖其上；两页会员卡保持同一张卡面与同一套标题、描边和圆角。
 - 两页会员卡共用暖金描边动效。亮金光带从右上圆角顺时针滑动，约 7 秒一圈。保留 2rpx 铜棕底边，光带经过时向内缘延伸 7rpx，两端渐隐。启用减少动态效果时，光带停留在右上角。
 - 「我的」与「会员中心」按会员等级共用本地 SVG 徽记：普通为水纹圆章、银卡为石拱桥、金卡为暖金冠、钻石为青玉色切面钻石。会员权益矩阵和规则弹窗按行展示对应徽记。
 - 会员中心双栏积分卡使用浅杏圆底，成长积分使用茶棕色嫩芽与叠币图标，可用积分使用朱砂红钱包与勾号图标。
@@ -133,7 +134,7 @@
 
 「我的」与「会员中心」的顶部水乡图均通栏显示，高 `460rpx`，使用 `aspectFill` 裁剪及相同的暖米白渐隐。两页会员卡均从自定义导航栏下方 `120rpx` 开始，左右各留 `32rpx`。
 
-仅 `frontend/miniprogram/pages/my/` 使用页面背景 `#FAF7F2`、白色卡片、木棕 `#8B4D25`、正文 `#231F1D`、辅助文字 `#7A726B` 和皇冠色 `#FBE6C5`。会员卡使用深茶棕 `#4A2D1D` 卡面、`assets/profile/member-card-bg.jpg` 水乡建筑暗纹、`#EFCF9A` 暖金标题和 `#A7805D` 描边，圆角 `32rpx`；功能卡及退出按钮圆角 `32rpx`。按用户确认的水乡效果图使用顶部与底部水乡背景、深色会员卡和纵向功能入口；仅本页使用新增水乡背景，不改变全局主题。底部导航继续使用原生 TabBar。
+仅 `frontend/miniprogram/pages/my/` 使用页面背景 `#FAF7F2`、白色卡片、木棕 `#8B4D25`、正文 `#231F1D`、辅助文字 `#7A726B` 和皇冠色 `#FBE6C5`。会员卡使用深茶棕 `#4A2D1D` 卡面、`PAGE_PHOTOS.memberCard`（COS） 水乡建筑暗纹、`#EFCF9A` 暖金标题和 `#A7805D` 描边，圆角 `32rpx`；功能卡及退出按钮圆角 `32rpx`。按用户确认的水乡效果图使用顶部与底部水乡背景、深色会员卡和纵向功能入口；仅本页使用新增水乡背景，不改变全局主题。底部导航继续使用原生 TabBar。
 
 ### 商城页面
 
@@ -151,7 +152,7 @@
 
 ### 会员中心
 
-仅 `frontend/miniprogram/pages/member-center/` 使用页面背景 `#FAF7F2`；内容和区块间距按用户确认的会员模块效果图调整。按用户确认的会员模块效果图使用顶部水乡背景、深茶棕会员卡、双栏积分看板、两行积分入口、四档等级矩阵和可滚动的规则弹窗；积分明细使用浅色背景与低对比水乡装饰。会员卡使用 `#4A2D1D` 卡面、`assets/profile/member-card-bg.jpg` 水乡建筑暗纹、`#A7805D` 描边和 `#EFCF9A` 暖金标题，与「我的」页保持同一张卡面；双栏看板不增加兑换率栏，规则弹窗只在点击入口后显示。本页继续使用本地 SVG，不依赖 CDN。
+仅 `frontend/miniprogram/pages/member-center/` 使用页面背景 `#FAF7F2`；内容和区块间距按用户确认的会员模块效果图调整。按用户确认的会员模块效果图使用顶部水乡背景、深茶棕会员卡、双栏积分看板、两行积分入口、四档等级矩阵和可滚动的规则弹窗；积分明细使用浅色背景与低对比水乡装饰。会员卡使用 `#4A2D1D` 卡面、`PAGE_PHOTOS.memberCard`（COS） 水乡建筑暗纹、`#A7805D` 描边和 `#EFCF9A` 暖金标题，与「我的」页保持同一张卡面；双栏看板不增加兑换率栏，规则弹窗只在点击入口后显示。本页图标继续使用本地 SVG。
 
 ## UI 修改检查
 

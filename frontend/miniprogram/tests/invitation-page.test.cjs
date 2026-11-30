@@ -16,7 +16,11 @@ test('邀请页读取完成状态，模板保留文字和红绿标识且不显�
   vm.runInNewContext(js, {
     exports: {}, Page: value => { page = value },
     wx: { hideShareMenu() {}, showShareMenu() {} },
-    require: () => ({ getInvitationCode: async () => ({ invite_code: 'code' }), getInvitations: async () => ({ list: records, total: 2 }) }),
+    require: () => ({
+      PAGE_PHOTOS: {},
+      getInvitationCode: async () => ({ invite_code: 'code' }),
+      getInvitations: async () => ({ list: records, total: 2 }),
+    }),
   })
   page.setData = values => Object.assign(page.data, values)
   await page.load()

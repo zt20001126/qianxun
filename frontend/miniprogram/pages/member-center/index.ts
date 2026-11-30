@@ -1,4 +1,5 @@
 /** 会员中心：展示会员等级、积分数据、积分入口与等级规则。 */
+import { PAGE_PHOTOS } from '../../config'
 import { fadeCustomNavigation } from '../../utils/navigation-fade'
 import { getMemberTierIcon, getMyMember, normalizeTierName } from '../../services/member'
 import { getPointsRules } from '../../services/points'
@@ -78,6 +79,8 @@ Page({
   onPageScroll: fadeCustomNavigation,
 
   data: {
+    memberScene: PAGE_PHOTOS.memberScene,
+    memberCard: PAGE_PHOTOS.memberCard,
     member: null,
     rules: null,
     tierRows: [],

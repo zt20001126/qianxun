@@ -11,6 +11,7 @@ const room = { id: 1, price: '100.00', name: '测试房', images: [], facilities
 
 function createPage(name, roomService, wx = {}) {
   const modules = {
+    '../../config': { PAGE_PHOTOS: {} },
     '../../services/rooms': roomService,
     '../../utils/invitation': { consumePendingInvitation() {} },
     '../../utils/stay-date': {

@@ -1,4 +1,5 @@
 /** 支付成功页：兼容客房预订与商城购买，并再次向服务端确认支付结果。 */
+import { PAGE_PHOTOS } from '../../config'
 import { fadeNativeNavigation } from '../../utils/navigation-fade'
 import { getPaymentState } from '../../services/booking'
 import { getMallPaymentStatus } from '../../services/mall'
@@ -21,6 +22,7 @@ Page({
   onPageScroll: fadeNativeNavigation,
 
   data: {
+    baijianlouHero: PAGE_PHOTOS.baijianlouHero,
     orderId: 0,
     orderNo: '',
     paymentNo: '',
