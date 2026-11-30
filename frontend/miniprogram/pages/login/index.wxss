@@ -331,6 +331,11 @@
   line-height: 1.4;
 }
 
+/* 手机号登录入口使用卡片底色，保留原点击区域。 */
+.login-mode-link-subdued {
+  color: #fffcf8;
+}
+
 .scenery {
   position: relative;
   flex: 1;

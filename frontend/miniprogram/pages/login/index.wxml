@@ -58,7 +58,7 @@
         </view>
       </view>
 
-      <text class="login-mode-link" bindtap="onLoginModeToggle">{{loginMode === 'wechat' ? '手机号登录' : '微信授权登录'}}</text>
+      <text class="login-mode-link {{loginMode === 'wechat' ? 'login-mode-link-subdued' : ''}}" bindtap="onLoginModeToggle">{{loginMode === 'wechat' ? '手机号登录' : '微信授权登录'}}</text>
     </view>
 
     <image class="card-river-art" src="../../assets/login-card-river.svg" mode="scaleToFill" />
