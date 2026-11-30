@@ -611,6 +611,41 @@ class PaymentFlowApiIntegrationTest {
                 prepay.path("booking_id").asLong())).isEqualTo("PENDING");
     }
 
+    @Test
+    void expiredWechatTradeBlocksNewReservationsUntilProviderClosureIsConfirmed() throws Exception {
+        String request = prepayRequestBody();
+        JsonNode prepay = wechatPrepay();
+        String paymentNo = prepay.path("payment_no").asText();
+        long paymentId = expireWechatTrade(prepay);
+        doThrow(new IllegalStateException("close unavailable")).doNothing()
+                .when(wechatPayGateway).closePayment(paymentNo);
+        when(wechatPayGateway.queryPayment(paymentNo)).thenThrow(new IllegalStateException("query unavailable"));
+
+        paymentTimeoutService.closeExpiredPayment(paymentId);
+
+        // 使用另一名会员发起同房同日期预支付，避免原会员的积分预占影响房态判断。
+        jdbcTemplate.update("INSERT INTO members (phone, nickname, avatar, growth_points, points) "
+                + "VALUES ('13800000063', '0063', '/assets/default.png', 1000, 200)");
+        Long otherMemberId = jdbcTemplate.queryForObject(
+                "SELECT id FROM members WHERE phone = '13800000063'", Long.class);
+        String otherToken = bearer(jwtService.issueMemberToken(otherMemberId));
+        mockMvc.perform(post("/api/app/payments/prepay")
+                        .header("Authorization", otherToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value(409));
+
+        paymentTimeoutService.closeExpiredPayment(paymentId);
+
+        mockMvc.perform(post("/api/app/payments/prepay")
+                        .header("Authorization", otherToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.payment_no").isNotEmpty());
+    }
+
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
     void closeFailureFollowedByWechatSuccessQuerySettlesPaidOrderInsteadOfReleasingRoom(boolean expired) throws Exception {
