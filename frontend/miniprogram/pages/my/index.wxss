@@ -23,7 +23,7 @@
 .profile-name { max-width:310rpx; overflow:hidden; color:#fffaf1; font-size:40rpx; font-weight:600; line-height:1.22; text-overflow:ellipsis; white-space:nowrap; }
 .profile-phone { margin-top:4rpx; color:#e5c8a7; font-size:24rpx; }
 .profile-level { position:relative; z-index:1; display:flex; align-items:center; align-self:flex-start; gap:10rpx; margin-top:auto; padding:22rpx 0 0; border:0; color:#efcf9a; background:transparent; font-size:24rpx; font-weight:600; line-height:1; white-space:nowrap; }
-.crown-icon { width:26rpx; height:26rpx; flex:none; }
+.profile-level-icon { width:26rpx; height:26rpx; flex:none; }
 
 /* 每个入口有独立边界，按住时用暖底和方向反馈标明当前操作。 */
 .contact-list { display:flex; flex-direction:column; gap:12rpx; margin-top:32rpx; }

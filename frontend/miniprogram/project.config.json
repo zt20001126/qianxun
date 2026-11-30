@@ -88,6 +88,22 @@
       },
       {
         "type": "file",
+        "value": "assets/profile/member-normal.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/profile/member-silver.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/profile/member-gold.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/profile/member-diamond.svg"
+      },
+      {
+        "type": "file",
         "value": "assets/tab-home.png"
       },
       {

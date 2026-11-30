@@ -1,6 +1,6 @@
 /** 会员中心：展示会员等级、积分数据、积分入口与等级规则。 */
 import { fadeCustomNavigation } from '../../utils/navigation-fade'
-import { getMyMember } from '../../services/member'
+import { getMemberTierIcon, getMyMember, normalizeTierName } from '../../services/member'
 import { getPointsRules } from '../../services/points'
 import type { AppMember, PointsLevelRule, PointsRules } from '../../types/member'
 
@@ -11,6 +11,7 @@ interface TierDisplay extends PointsLevelRule {
   range_label: string
   modal_range_label: string
   is_current: boolean
+  icon: string
 }
 
 interface MemberCenterData {
@@ -22,6 +23,7 @@ interface MemberCenterData {
   growthPointsDisplay: string
   availablePointsDisplay: string
   currentTierName: string
+  currentTierIcon: string
   currentRate: number
   upgradeTitle: string
   upgradeHint: string
@@ -30,10 +32,6 @@ interface MemberCenterData {
   statusBarHeight: number
   navigationHeight: number
   showPointsRuleModal: boolean
-}
-
-function normalizeTierName(name: string): string {
-  return name.replace(/会员/g, '').replace(/卡/g, '')
 }
 
 function getTierBaseName(name: string): string {
@@ -68,6 +66,7 @@ function getTierRows(levels: PointsLevelRule[], currentLevel: string): TierDispl
       range_label: rangeLabel,
       modal_range_label: modalRangeLabel,
       is_current: normalizeTierName(level.name) === normalizeTierName(currentLevel),
+      icon: getMemberTierIcon(level.name),
     }
   })
 }
@@ -88,6 +87,7 @@ Page({
     growthPointsDisplay: '0',
     availablePointsDisplay: '0',
     currentTierName: '',
+    currentTierIcon: '',
     currentRate: 0,
     upgradeTitle: '',
     upgradeHint: '',
@@ -134,6 +134,7 @@ Page({
         growthPointsDisplay: formatPoints(member.growth_points),
         availablePointsDisplay: formatPoints(member.points),
         currentTierName: currentTier?.member_name || `${getTierBaseName(member.level)}会员`,
+        currentTierIcon: getMemberTierIcon(member.level),
         currentRate: currentTier?.points_per_yuan || 0,
         upgradeTitle: hasNextTier ? `升级至${nextTier?.member_name}` : '已达最高等级',
         upgradeHint: hasNextTier

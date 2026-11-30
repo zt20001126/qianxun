@@ -1,6 +1,6 @@
 /** 「我的」页面：展示会员名片、拨号入口和退出登录操作。 */
 import { fadeCustomNavigation } from '../../utils/navigation-fade'
-import { getMyMember } from '../../services/member'
+import { getMemberTierIcon, getMyMember } from '../../services/member'
 import type { AppMember } from '../../types/member'
 import { callBusinessPhone } from '../../utils/business-contact'
 import { clearSession, getSavedMember, getValidToken } from '../../utils/session'
@@ -10,6 +10,7 @@ interface MyPageData {
   nickname: string
   maskedPhone: string
   levelLabel: string
+  levelIcon: string
   statusBarHeight: number
   navigationHeight: number
   navigationBackgroundOpacity: number
@@ -38,18 +39,20 @@ function formatLevelLabel(level: string): string {
   return labelMap[level] || (level.endsWith('会员') ? level : `${level}会员`)
 }
 
-function formatCachedLevel(growthPoints: number): string {
-  if (growthPoints >= 1500) return '钻石会员'
-  if (growthPoints >= 1000) return '金卡会员'
-  if (growthPoints >= 500) return '银卡会员'
-  return '普通会员'
+/** 资料请求失败时沿用本地成长积分计算等级。 */
+function getCachedLevel(growthPoints: number): string {
+  if (growthPoints >= 1500) return '钻石'
+  if (growthPoints >= 1000) return '金'
+  if (growthPoints >= 500) return '银'
+  return '普通'
 }
 
-function toPageData(member: Pick<AppMember, 'phone' | 'level'>): Pick<MyPageData, 'nickname' | 'maskedPhone' | 'levelLabel'> {
+function toPageData(member: Pick<AppMember, 'phone' | 'level'>): Pick<MyPageData, 'nickname' | 'maskedPhone' | 'levelLabel' | 'levelIcon'> {
   return {
     nickname: `尾号 ${getPhoneSuffix(member.phone)}`,
     maskedPhone: maskPhone(member.phone),
     levelLabel: formatLevelLabel(member.level),
+    levelIcon: getMemberTierIcon(member.level),
   }
 }
 
@@ -60,6 +63,7 @@ Page({
     nickname: '',
     maskedPhone: '',
     levelLabel: '',
+    levelIcon: '',
     statusBarHeight: 0,
     navigationHeight: 44,
     navigationBackgroundOpacity: 0,
@@ -96,11 +100,10 @@ Page({
         wx.reLaunch({ url: '/pages/login/index' })
         return
       }
-      this.setData({
-        nickname: `尾号 ${getPhoneSuffix(savedMember.phone)}`,
-        maskedPhone: maskPhone(savedMember.phone),
-        levelLabel: formatCachedLevel(savedMember.growth_points),
-      })
+      this.setData(toPageData({
+        phone: savedMember.phone,
+        level: getCachedLevel(savedMember.growth_points),
+      }))
     }
   },
 

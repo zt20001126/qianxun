@@ -3,6 +3,22 @@ import { request } from './request'
 import type { AppOrderPage } from '../types/booking'
 import type { AppMember } from '../types/member'
 
+/** 统一会员资料与积分规则中的等级名称。 */
+export function normalizeTierName(name: string): string {
+  return name.replace(/会员/g, '').replace(/卡/g, '').trim()
+}
+
+/** 根据等级选择已确认的本地图标。 */
+export function getMemberTierIcon(name: string): string {
+  switch (normalizeTierName(name)) {
+    case '普通': return '/assets/profile/member-normal.svg'
+    case '银': return '/assets/profile/member-silver.svg'
+    case '金': return '/assets/profile/member-gold.svg'
+    case '钻石': return '/assets/profile/member-diamond.svg'
+    default: return ''
+  }
+}
+
 export function getMyMember(): Promise<AppMember> {
   return request<AppMember>({ url: '/api/app/members/me' })
 }

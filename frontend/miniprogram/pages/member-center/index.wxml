@@ -20,8 +20,8 @@
         <view class="card-heading"><text class="card-brand">芊浔民宿</text><text class="card-label">会员卡</text></view>
 
         <view class="member-header">
-          <view class="member-emblem">
-            <image class="member-emblem-icon" src="/assets/member-crown-gold.svg" mode="aspectFit" />
+          <view wx:if="{{currentTierIcon}}" class="member-emblem">
+            <image class="member-emblem-icon" src="{{currentTierIcon}}" mode="aspectFit" />
           </view>
           <view class="member-heading-copy">
             <view class="member-title-row">
@@ -103,7 +103,7 @@
 
         <view class="tier-grid">
           <view wx:for="{{tierRows}}" wx:key="min_points" class="tier-item tier-{{index}} {{item.is_current ? 'tier-current' : ''}}">
-            <image class="tier-crown" src="{{item.is_current ? '/assets/member-crown-gold.svg' : '/assets/member-crown-wood.svg'}}" mode="aspectFit" />
+            <image wx:if="{{item.icon}}" class="tier-icon" src="{{item.icon}}" mode="aspectFit" />
             <text class="tier-name">{{item.matrix_name}}</text>
             <text class="tier-threshold">{{item.range_label}}</text>
             <view class="tier-rate"><text>{{item.points_per_yuan}}积分抵¥1</text></view>
@@ -126,7 +126,7 @@
           <text>抵扣比例</text>
         </view>
         <view wx:for="{{tierRows}}" wx:key="min_points" class="points-modal-table-row">
-          <view class="modal-tier-name"><image class="modal-tier-icon" src="/assets/member-crown-wood.svg" mode="aspectFit" /><text>{{item.member_name}}</text></view>
+          <view class="modal-tier-name"><image wx:if="{{item.icon}}" class="modal-tier-icon" src="{{item.icon}}" mode="aspectFit" /><text>{{item.member_name}}</text></view>
           <text class="modal-tier-range">{{item.modal_range_label}}</text>
           <text class="modal-tier-rate">{{item.points_per_yuan}}积分抵¥1</text>
         </view>

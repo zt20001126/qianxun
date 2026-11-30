@@ -15,7 +15,7 @@
         <image class="profile-avatar" src="/assets/member-default-avatar.jpg" mode="aspectFill" />
         <view class="profile-copy"><text class="profile-name">{{nickname}}</text><text class="profile-phone">{{maskedPhone}}</text></view>
       </view>
-      <view class="profile-level"><image class="crown-icon" src="/assets/member-crown-gold.svg" mode="aspectFit" /><text>{{levelLabel}}</text></view>
+      <view class="profile-level"><image wx:if="{{levelIcon}}" class="profile-level-icon" src="{{levelIcon}}" mode="aspectFit" /><text>{{levelLabel}}</text></view>
     </view>
     <view class="contact-list">
       <view class="contact-card" bindtap="onRoomOrdersTap" hover-class="entry-pressed" hover-start-time="0" hover-stay-time="100" aria-role="button" aria-label="查看房间订单">
