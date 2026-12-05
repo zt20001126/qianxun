@@ -26,6 +26,8 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class WechatPaymentServiceImpl implements WechatPaymentService {
 
     private static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Shanghai");
+    private static final Logger LOGGER = LoggerFactory.getLogger(WechatPaymentServiceImpl.class);
 
     private final BookingLockMapper bookingLockMapper;
     private final PaymentMapper paymentMapper;
@@ -163,8 +166,16 @@ public class WechatPaymentServiceImpl implements WechatPaymentService {
         if (notification.getOutRefundNo() == null || notification.getOutRefundNo().isBlank()
                 || notification.getAmount() == null || notification.getAmount().getRefund() == null
                 || notification.getAmount().getTotal() == null || notification.getRefundId() == null
-                || !"CNY".equals(notification.getAmount().getCurrency())
+                || (notification.getAmount().getCurrency() != null
+                    && !"CNY".equals(notification.getAmount().getCurrency()))
                 || notification.getTransactionId() == null || notification.getOutTradeNo() == null) {
+            // 仅记录缺失字段标记，不记录通知正文、签名或用户信息。
+            LOGGER.warn("微信退款通知校验失败 refund_no_missing={} amount_missing={} refund_id_missing={} transaction_missing={} trade_no_missing={}",
+                    notification.getOutRefundNo() == null || notification.getOutRefundNo().isBlank(),
+                    notification.getAmount() == null || notification.getAmount().getRefund() == null
+                            || notification.getAmount().getTotal() == null,
+                    notification.getRefundId() == null, notification.getTransactionId() == null,
+                    notification.getOutTradeNo() == null);
             throw new BusinessException(HttpStatus.BAD_REQUEST, "微信退款通知金额无效");
         }
         if (notification.getOutRefundNo().startsWith("MR")) {

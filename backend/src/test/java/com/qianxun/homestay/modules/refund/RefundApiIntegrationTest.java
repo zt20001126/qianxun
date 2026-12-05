@@ -13,6 +13,14 @@ import com.qianxun.homestay.modules.auth.WechatLoginTestSupport;
 import com.qianxun.homestay.modules.auth.service.WechatIdentityService;
 import com.qianxun.homestay.modules.payment.provider.WechatPayGateway;
 import com.qianxun.homestay.modules.refund.service.WechatRefundTransactionService;
+import com.qianxun.homestay.modules.refund.service.WechatRefundReconciliationService;
+import com.qianxun.homestay.modules.availability.service.AvailabilityService;
+import com.qianxun.homestay.modules.calendar.service.CalendarQueryService;
+import com.qianxun.homestay.modules.calendar.enums.CalendarCellStatus;
+import com.wechat.pay.java.service.refund.model.Refund;
+import com.wechat.pay.java.service.refund.model.Amount;
+import com.wechat.pay.java.service.refund.model.Status;
+import java.time.YearMonth;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -65,6 +73,12 @@ class RefundApiIntegrationTest {
     private JwtService jwtService;
     @Autowired
     private WechatRefundTransactionService wechatRefundTransactionService;
+    @Autowired
+    private WechatRefundReconciliationService reconciliationService;
+    @Autowired
+    private AvailabilityService availabilityService;
+    @Autowired
+    private CalendarQueryService calendarQueryService;
     @MockitoBean
     private WechatPayGateway wechatPayGateway;
     @MockitoBean
@@ -124,6 +138,60 @@ class RefundApiIntegrationTest {
     @AfterEach
     void cleanupFailureConstraint() {
         removeFailureConstraint();
+    }
+
+    @Test
+    void lostNotificationIsReconciledAndRoomBecomesAvailable() {
+        jdbcTemplate.update("UPDATE payments SET payment_method = 'WECHAT', transaction_id = 'wx-order-tx' WHERE order_id = ?", orderId);
+        var command = wechatRefundTransactionService.prepare(memberId, orderId, "行程有变");
+        long roomId = jdbcTemplate.queryForObject("SELECT room_id FROM orders WHERE id = ?", Long.class, orderId);
+        LocalDate checkIn = LocalDate.now(BUSINESS_ZONE).plusDays(5);
+        assertThat(availabilityService.isAvailable(roomId, checkIn, checkIn.plusDays(2))).isFalse();
+        Refund remote = new Refund();
+        remote.setStatus(Status.SUCCESS); remote.setOutRefundNo(command.refundNo());
+        remote.setOutTradeNo("PAY-REFUND-TEST"); remote.setTransactionId("wx-order-tx"); remote.setRefundId("wx-refund-id");
+        Amount amount = new Amount(); amount.setRefund(9800L); amount.setTotal(9800L); amount.setCurrency("CNY");
+        remote.setAmount(amount);
+        org.mockito.Mockito.when(wechatPayGateway.queryRefund(command.refundNo())).thenReturn(remote);
+
+        reconciliationService.reconcile(command.refundNo());
+        reconciliationService.reconcile(command.refundNo());
+        assertThat(jdbcTemplate.queryForObject("SELECT status FROM orders WHERE id = ?", String.class, orderId)).isEqualTo("CANCELLED");
+        assertThat(jdbcTemplate.queryForObject("SELECT points FROM members WHERE id = ?", Integer.class, memberId)).isEqualTo(100);
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM points_log WHERE ref_no = ?", Integer.class,
+                "RETURN:ORDER:" + orderId)).isEqualTo(1);
+        assertThat(availabilityService.isAvailable(roomId, checkIn, checkIn.plusDays(2))).isTrue();
+        var day = calendarQueryService.findMonth(YearMonth.from(checkIn)).rooms().stream()
+                .filter(room -> room.roomId().equals(roomId)).findFirst().orElseThrow().days().stream()
+                .filter(cell -> cell.date().equals(checkIn)).findFirst().orElseThrow();
+        assertThat(day.status()).isEqualTo(CalendarCellStatus.AVAILABLE);
+    }
+
+    @Test
+    void reconciliationAndNotificationConcurrentlyReturnPointsOnce() throws Exception {
+        jdbcTemplate.update("UPDATE payments SET payment_method = 'WECHAT', transaction_id = 'wx-order-tx' WHERE order_id = ?", orderId);
+        var command = wechatRefundTransactionService.prepare(memberId, orderId, "行程有变");
+        Refund remote = new Refund();
+        remote.setStatus(Status.SUCCESS); remote.setOutRefundNo(command.refundNo());
+        remote.setOutTradeNo("PAY-REFUND-TEST"); remote.setTransactionId("wx-order-tx"); remote.setRefundId("wx-refund-id");
+        Amount amount = new Amount(); amount.setRefund(9800L); amount.setTotal(9800L); amount.setCurrency("CNY");
+        remote.setAmount(amount);
+        org.mockito.Mockito.when(wechatPayGateway.queryRefund(command.refundNo())).thenReturn(remote);
+        var executor = java.util.concurrent.Executors.newFixedThreadPool(2);
+        var start = new java.util.concurrent.CountDownLatch(1);
+        try {
+            var reconciliation = executor.submit(() -> { start.await(); reconciliationService.reconcile(command.refundNo()); return null; });
+            var notification = executor.submit(() -> { start.await(); wechatRefundTransactionService.complete(command.refundNo(),
+                    "PAY-REFUND-TEST", "wx-order-tx", new BigDecimal("98.00"), new BigDecimal("98.00"), "wx-refund-id"); return null; });
+            start.countDown();
+            reconciliation.get(); notification.get();
+        } finally {
+            executor.shutdownNow();
+        }
+        assertThat(jdbcTemplate.queryForObject("SELECT status FROM orders WHERE id = ?", String.class, orderId)).isEqualTo("CANCELLED");
+        assertThat(jdbcTemplate.queryForObject("SELECT points FROM members WHERE id = ?", Integer.class, memberId)).isEqualTo(100);
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM points_log WHERE ref_no = ?", Integer.class,
+                "RETURN:ORDER:" + orderId)).isEqualTo(1);
     }
 
     @Test

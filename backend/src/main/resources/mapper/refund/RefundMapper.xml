@@ -36,6 +36,16 @@
         FROM refunds WHERE refund_no = #{refundNo} FOR UPDATE
     </select>
 
+    <select id="findByRefundNo" resultMap="refundResultMap">
+        SELECT <include refid="refundColumns"/> FROM refunds WHERE refund_no = #{refundNo}
+    </select>
+
+    <select id="findPendingWechatAfter" resultMap="refundResultMap">
+        SELECT r.* FROM refunds r INNER JOIN payments p ON p.id = r.payment_id
+        WHERE r.status = 'PENDING' AND p.payment_method = 'WECHAT' AND r.id &gt; #{afterId}
+        ORDER BY r.id LIMIT #{size}
+    </select>
+
     <select id="findLatestByOrderId" resultMap="refundResultMap">
         SELECT <include refid="refundColumns"/>
         FROM refunds WHERE order_id = #{orderId} ORDER BY id DESC LIMIT 1

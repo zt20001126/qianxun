@@ -373,7 +373,6 @@ class WechatPaymentServiceImplTest {
         Amount amount = new Amount();
         amount.setRefund(12345L);
         amount.setTotal(12345L);
-        amount.setCurrency("CNY");
         notification.setAmount(amount);
         return notification;
     }

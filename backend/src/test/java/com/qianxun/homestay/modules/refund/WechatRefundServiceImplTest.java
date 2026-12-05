@@ -147,6 +147,12 @@ class WechatRefundServiceImplTest {
         refund.setStatus(status);
         refund.setRefundId("wx-refund-701");
         refund.setTransactionId("wx-transaction-701");
+        refund.setOutRefundNo(REFUND_NO);
+        refund.setOutTradeNo(PAYMENT_NO);
+        com.wechat.pay.java.service.refund.model.Amount amount = new com.wechat.pay.java.service.refund.model.Amount();
+        amount.setRefund(12345L);
+        amount.setTotal(12345L);
+        refund.setAmount(amount);
         return refund;
     }
 }

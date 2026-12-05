@@ -61,8 +61,18 @@ public class WechatRefundServiceImpl implements WechatRefundService {
     private RefundResultVO applyProviderResult(WechatRefundCommand command, Refund refund) {
         String status = refund == null || refund.getStatus() == null ? "" : refund.getStatus().name();
         if ("SUCCESS".equals(status)) {
-            return transactionService.complete(command.refundNo(), command.paymentNo(), refund.getTransactionId(),
-                    command.refundAmount(), command.paymentAmount(), refund.getRefundId());
+            // 必须使用微信实际返回的单号和金额，不能用本地请求参数代替渠道结果。
+            if (!command.refundNo().equals(refund.getOutRefundNo())
+                    || !command.paymentNo().equals(refund.getOutTradeNo())
+                    || refund.getTransactionId() == null || refund.getRefundId() == null
+                    || refund.getAmount() == null || refund.getAmount().getRefund() == null
+                    || refund.getAmount().getTotal() == null
+                    || (refund.getAmount().getCurrency() != null && !"CNY".equals(refund.getAmount().getCurrency()))) {
+                throw new IllegalStateException("微信退款结果信息不完整或不一致");
+            }
+            return transactionService.complete(refund.getOutRefundNo(), refund.getOutTradeNo(), refund.getTransactionId(),
+                    java.math.BigDecimal.valueOf(refund.getAmount().getRefund(), 2),
+                    java.math.BigDecimal.valueOf(refund.getAmount().getTotal(), 2), refund.getRefundId());
         }
         if ("CLOSED".equals(status) || "ABNORMAL".equals(status)) {
             transactionService.fail(command.refundNo(), "微信退款状态：" + status);

@@ -20,6 +20,12 @@ public interface RefundMapper {
     /** 按商户退款单号锁定微信退款流水。 */
     RefundEntity findByRefundNoForUpdate(@Param("refundNo") String refundNo);
 
+    /** 查询指定退款，供事务外微信对账使用。 */
+    RefundEntity findByRefundNo(@Param("refundNo") String refundNo);
+
+    /** 按主键扫描待对账的住宿微信退款，避免异常记录阻塞后续记录。 */
+    List<RefundEntity> findPendingWechatAfter(@Param("afterId") long afterId, @Param("size") int size);
+
     /** 查询订单最近一笔退款流水。 */
     RefundEntity findLatestByOrderId(@Param("orderId") Long orderId);
 
