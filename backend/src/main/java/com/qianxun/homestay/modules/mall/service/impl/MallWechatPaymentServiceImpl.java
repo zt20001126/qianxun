@@ -16,7 +16,7 @@ import java.time.ZoneId;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-/** 复用会员身份绑定与微信支付网关创建商城预支付。 */
+/** 获取付款微信身份并通过微信支付网关创建商城预支付。 */
 @Service
 public class MallWechatPaymentServiceImpl implements MallWechatPaymentService {
     private static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Shanghai");
@@ -39,7 +39,8 @@ public class MallWechatPaymentServiceImpl implements MallWechatPaymentService {
         if (!PaymentStatus.PENDING.name().equals(payment.getStatus()) || !payment.getExpiresAt().isAfter(LocalDateTime.now(BUSINESS_ZONE))) {
             throw new BusinessException(HttpStatus.CONFLICT, "支付交易已关闭或过期");
         }
-        String openid = identity.verifyAndBindOpenId(memberId, loginCode, phoneCode);
+        // 付款微信身份不改变商城支付记录所属会员。
+        String openid = identity.verifyLoginCredentials(loginCode, phoneCode).openid();
         // 先记录外部请求在途；超时扫描看到该标记时必须保留预占，直到渠道结果明确。
         if (payments.claimWechatPrepay(payment.getId(), LocalDateTime.now(BUSINESS_ZONE)) != 1) {
             throw new BusinessException(HttpStatus.CONFLICT, "微信预支付正在处理或交易已过期，请稍后查询");

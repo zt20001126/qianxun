@@ -19,6 +19,7 @@
     </view>
     <view class="contact-list">
       <view class="contact-card" bindtap="onPersonalInfoTap" hover-class="entry-pressed" hover-start-time="0" hover-stay-time="100" aria-role="button" aria-label="编辑个人信息">
+        <image class="contact-art" src="/assets/icons/user.svg" mode="aspectFit" />
         <view class="contact-main"><view class="contact-icon-box"><image class="contact-icon" src="/assets/icons/user.svg" mode="aspectFit" /></view><text class="contact-title">个人信息</text></view><view class="contact-arrow" />
       </view>
       <view class="contact-card" bindtap="onRoomOrdersTap" hover-class="entry-pressed" hover-start-time="0" hover-stay-time="100" aria-role="button" aria-label="查看房间订单">

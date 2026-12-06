@@ -26,7 +26,7 @@
 | AUTH-002 | Negative | 微信登录 code 错误或返回缺少 OpenID | errcode 或空 openid | 返回网关错误，不绑定 | 通过 |
 | AUTH-003 | Negative | 手机号授权接口失败或网络错误 | errcode、HTTP 5xx | 返回网关错误，不绑定 | 通过 |
 | AUTH-004 | Boundary | access_token 在多次调用间复用 | 连续两次身份验证 | 只请求一次 token，分别验证一次性 code | 通过 |
-| AUTH-005 | Negative | 授权手机号与会员手机号不一致 | 不同手机号 | 返回 403，不写入 OpenID | 通过 |
+| AUTH-005 | 回归 | 支付授权手机号与会员手机号不一致 | 不同手机号 | 允许微信预支付，不更改会员 OpenID；订单及积分归交易会员 | 待本次验证 |
 | AUTH-006 | Negative | OpenID 已属于其他会员或会员已有不同 OpenID | 唯一键冲突/不同绑定 | 返回 409，不覆盖关联 | 通过 |
 | AUTH-007 | Idempotency | 重复绑定相同 OpenID | 同一会员、同一手机号和 OpenID | 返回原 OpenID，不重复写入 | 通过 |
 | REF-001 | API/Happy Path | 微信退款请求经真实业务层进入待处理 | WECHAT 成功支付订单 | 返回 PENDING，订单与积分不变 | 通过 |

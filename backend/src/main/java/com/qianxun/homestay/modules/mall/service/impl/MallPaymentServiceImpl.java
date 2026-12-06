@@ -153,8 +153,9 @@ public class MallPaymentServiceImpl implements MallPaymentService {
             throw new BusinessException(HttpStatus.CONFLICT, "微信支付方式或金额不匹配");
         }
         MemberEntity member = memberMapper.findByIdForUpdate(payment.getMemberId());
-        if (member == null || !payerOpenid.equals(member.getOpenid())) {
-            throw new BusinessException(HttpStatus.CONFLICT, "微信付款人与会员不匹配");
+        // 付款微信可不同于会员绑定微信，商城交易始终归原会员。
+        if (member == null) {
+            throw new BusinessException(HttpStatus.CONFLICT, "支付会员不存在");
         }
         if (PaymentStatus.SUCCESS.name().equals(payment.getStatus())) {
             if (!transactionId.equals(payment.getTransactionId())) {

@@ -351,7 +351,7 @@ class MallPointsReservationIntegrationTest {
     }
 
     @Test
-    void wechatSettlementChecksPayerAndIsIdempotent() throws Exception {
+    void wechatSettlementKeepsOwnerWithDifferentPayerAndIsIdempotent() throws Exception {
         jdbc.update("INSERT INTO members (phone, openid, points) VALUES ('13800000985', 'mall-openid-test', 300)");
         long memberId = jdbc.queryForObject("SELECT id FROM members WHERE phone = '13800000985'", Long.class);
         long productId = jdbc.queryForObject("SELECT id FROM mall_product LIMIT 1", Long.class);
@@ -360,25 +360,26 @@ class MallPointsReservationIntegrationTest {
                 INSERT INTO mall_payment (payment_no, member_id, product_id, product_name, quantity,
                     total_amount, points_used, amount, recipient_name, recipient_phone, shipping_address,
                     payment_method, status, expires_at)
-                VALUES ('M-wechat-test', ?, ?, '商品', 1, 100, 0, 100, '收货人', '13800000985', '地址', 'WECHAT', 'PENDING', ?)
+                VALUES ('M-wechat-test', ?, ?, '商品', 1, 100, 30, 99, '收货人', '13800000985', '地址', 'WECHAT', 'PENDING', ?)
                 """, memberId, productId, now.plusMinutes(10));
         assertThatThrownBy(() -> mallPaymentService.settleWechat("M-wechat-test", "wx-transaction-1",
-                new BigDecimal("100.00"), now, "wrong-openid")).isInstanceOf(BusinessException.class);
+                new BigDecimal("99.00"), now, "")).isInstanceOf(BusinessException.class);
         assertThatThrownBy(() -> mallPaymentService.settleWechat("M-wechat-test", "wx-transaction-1",
                 new BigDecimal("99.99"), now, "mall-openid-test")).isInstanceOf(BusinessException.class);
         assertThatThrownBy(() -> mallPaymentService.settleWechat("M-wechat-test", "wx-transaction-1",
-                new BigDecimal("100.00"), now.plusMinutes(11), "mall-openid-test")).isInstanceOf(BusinessException.class);
+                new BigDecimal("99.00"), now.plusMinutes(11), "mall-openid-test")).isInstanceOf(BusinessException.class);
         try (var executor = Executors.newFixedThreadPool(2)) {
             CyclicBarrier start = new CyclicBarrier(2);
             var first = executor.submit(() -> { start.await(); return mallPaymentService.settleWechat("M-wechat-test",
-                    "wx-transaction-1", new BigDecimal("100.00"), now, "mall-openid-test"); });
+                    "wx-transaction-1", new BigDecimal("99.00"), now, "different-payer-openid"); });
             var second = executor.submit(() -> { start.await(); return mallPaymentService.settleWechat("M-wechat-test",
-                    "wx-transaction-1", new BigDecimal("100.00"), now, "mall-openid-test"); });
+                    "wx-transaction-1", new BigDecimal("99.00"), now, "different-payer-openid"); });
             assertThat(second.get(15, TimeUnit.SECONDS).orderId()).isEqualTo(first.get(15, TimeUnit.SECONDS).orderId());
         }
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM mall_order WHERE member_id = ?", Integer.class, memberId)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT points FROM members WHERE id = ?", Integer.class, memberId)).isEqualTo(270);
         assertThatThrownBy(() -> mallPaymentService.settleWechat("M-wechat-test", "wx-transaction-other",
-                new BigDecimal("100.00"), now, "mall-openid-test")).isInstanceOf(BusinessException.class);
+                new BigDecimal("99.00"), now, "mall-openid-test")).isInstanceOf(BusinessException.class);
     }
 
     @Test

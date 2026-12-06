@@ -39,8 +39,8 @@ class MallWechatPaymentServiceImplTest {
         when(mapper.findByPaymentNo("M123")).thenReturn(payment);
         assertThatThrownBy(() -> service.createPrepay(5L, "M123", "login", "phone"))
                 .isInstanceOf(BusinessException.class);
-        verify(identity, never()).verifyAndBindOpenId(5L, "login", "phone");
-        when(identity.verifyAndBindOpenId(4L, "login", "phone")).thenReturn("openid");
+        verify(identity, never()).verifyLoginCredentials("login", "phone");
+        when(identity.verifyLoginCredentials("login", "phone")).thenReturn(new com.qianxun.homestay.modules.auth.domain.VerifiedWechatIdentity("13900139000", "openid"));
         when(mapper.claimWechatPrepay(eq(8L), any())).thenReturn(1);
         PrepayWithRequestPaymentResponse response = new PrepayWithRequestPaymentResponse();
         response.setPackageVal("prepay_id=sample");

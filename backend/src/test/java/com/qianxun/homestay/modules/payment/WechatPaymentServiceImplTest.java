@@ -76,7 +76,7 @@ class WechatPaymentServiceImplTest {
         BookingLockEntity booking = pendingBooking(22L);
         when(paymentMapper.findByPaymentNoForUpdate(PAYMENT_NO)).thenReturn(payment);
         when(bookingLockMapper.findById(booking.getId())).thenReturn(booking);
-        when(identityService.verifyAndBindOpenId(22L, "login-code", "phone-code")).thenReturn("wx-openid-022");
+        when(identityService.verifyLoginCredentials("login-code", "phone-code")).thenReturn(new com.qianxun.homestay.modules.auth.domain.VerifiedWechatIdentity("13900139000", "wx-openid-022"));
         when(gateway.createPrepay(PAYMENT_NO, payment.getAmount(), "wx-openid-022", booking.getExpiresAt()))
                 .thenReturn(validPrepayResponse());
         when(paymentMapper.updateWechatPrepayId(payment.getId(), "prepay-001")).thenReturn(1);
@@ -101,7 +101,7 @@ class WechatPaymentServiceImplTest {
                 .extracting(exception -> ((BusinessException) exception).getStatus())
                 .isEqualTo(HttpStatus.NOT_FOUND);
 
-        verify(identityService, never()).verifyAndBindOpenId(any(), any(), any());
+        verify(identityService, never()).verifyLoginCredentials(any(), any());
         verify(gateway, never()).createPrepay(any(), any(), any(), any());
     }
 
@@ -119,7 +119,7 @@ class WechatPaymentServiceImplTest {
                 .extracting(exception -> ((BusinessException) exception).getStatus())
                 .isEqualTo(HttpStatus.CONFLICT);
 
-        verify(identityService, never()).verifyAndBindOpenId(any(), any(), any());
+        verify(identityService, never()).verifyLoginCredentials(any(), any());
         verify(gateway, never()).createPrepay(any(), any(), any(), any());
     }
 
@@ -132,7 +132,7 @@ class WechatPaymentServiceImplTest {
         invalidResponse.setPackageVal("wrong-package");
         when(paymentMapper.findByPaymentNoForUpdate(PAYMENT_NO)).thenReturn(payment);
         when(bookingLockMapper.findById(booking.getId())).thenReturn(booking);
-        when(identityService.verifyAndBindOpenId(22L, "login-code", "phone-code")).thenReturn("wx-openid-022");
+        when(identityService.verifyLoginCredentials("login-code", "phone-code")).thenReturn(new com.qianxun.homestay.modules.auth.domain.VerifiedWechatIdentity("13900139000", "wx-openid-022"));
         when(gateway.createPrepay(PAYMENT_NO, payment.getAmount(), "wx-openid-022", booking.getExpiresAt()))
                 .thenReturn(invalidResponse);
 

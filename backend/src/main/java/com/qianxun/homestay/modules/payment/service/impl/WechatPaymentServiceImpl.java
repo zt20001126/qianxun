@@ -88,7 +88,8 @@ public class WechatPaymentServiceImpl implements WechatPaymentService {
             throw new BusinessException(HttpStatus.CONFLICT, "支付锁房已关闭或过期，请重新预订");
         }
 
-        String openid = wechatIdentityService.verifyAndBindOpenId(memberId, loginCode, phoneCode);
+        // 付款微信身份只用于本次下单，订单和积分仍归锁房会员。
+        String openid = wechatIdentityService.verifyLoginCredentials(loginCode, phoneCode).openid();
         PrepayWithRequestPaymentResponse response = wechatPayGateway.createPrepay(
                 paymentNo, payment.getAmount(), openid, booking.getExpiresAt());
         String packageValue = response.getPackageVal();

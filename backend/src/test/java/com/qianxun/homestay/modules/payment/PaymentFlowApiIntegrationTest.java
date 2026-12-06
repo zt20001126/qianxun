@@ -290,7 +290,7 @@ class PaymentFlowApiIntegrationTest {
     }
 
     @Test
-    void verifiedWechatSettlementCreatesOneOrderAndChecksPayerAndAmount() throws Exception {
+    void verifiedWechatSettlementKeepsOwnerWithDifferentPayerAndChecksAmount() throws Exception {
         wechatPayProperties.setEnabled(true);
         try {
             JsonNode prepay = prepay();
@@ -302,17 +302,20 @@ class PaymentFlowApiIntegrationTest {
                     paymentNo, "wx-test-transaction", new BigDecimal("189.99"), paidAt, "wx-test-openid"))
                     .isInstanceOf(BusinessException.class);
             assertThatThrownBy(() -> paymentTransactionService.settleWechatPayment(
-                    paymentNo, "wx-test-transaction", new BigDecimal("190.00"), paidAt, "wrong-openid"))
+                    paymentNo, "wx-test-transaction", new BigDecimal("190.00"), paidAt, ""))
                     .isInstanceOf(BusinessException.class);
             assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM orders", Integer.class)).isZero();
 
             var first = paymentTransactionService.settleWechatPayment(
-                    paymentNo, "wx-test-transaction", new BigDecimal("190.00"), paidAt, "wx-test-openid");
+                    paymentNo, "wx-test-transaction", new BigDecimal("190.00"), paidAt, "different-payer-openid");
             var duplicate = paymentTransactionService.settleWechatPayment(
-                    paymentNo, "wx-test-transaction", new BigDecimal("190.00"), paidAt, "wx-test-openid");
+                    paymentNo, "wx-test-transaction", new BigDecimal("190.00"), paidAt, "different-payer-openid");
 
             assertThat(first.payment().orderId()).isEqualTo(duplicate.payment().orderId());
-            assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM orders", Integer.class)).isEqualTo(1);
+            assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM orders WHERE member_id = ?", Integer.class, memberId)).isEqualTo(1);
+            assertThat(jdbcTemplate.queryForObject("SELECT points FROM members WHERE id = ?", Integer.class, memberId)).isZero();
+            assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM points_log WHERE member_id = ? AND ref_no = ?",
+                    Integer.class, memberId, "REDEEM:ORDER:" + first.payment().orderId())).isEqualTo(1);
             assertThat(jdbcTemplate.queryForObject(
                     "SELECT transaction_id FROM payments WHERE payment_no = ?", String.class, paymentNo))
                     .isEqualTo("wx-test-transaction");

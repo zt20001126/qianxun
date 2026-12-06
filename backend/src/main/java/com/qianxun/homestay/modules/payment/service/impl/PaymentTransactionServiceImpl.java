@@ -108,7 +108,7 @@ public class PaymentTransactionServiceImpl implements PaymentTransactionService 
             closeExpired(payment, booking);
             return new PaymentAttemptResult(true, null);
         }
-        return settleLocked(payment, booking, memberId, null, paidAt, null);
+        return settleLocked(payment, booking, memberId, paidAt, null);
     }
 
     @Override
@@ -144,14 +144,13 @@ public class PaymentTransactionServiceImpl implements PaymentTransactionService 
         if (paidAt.isAfter(booking.getExpiresAt())) {
             throw new BusinessException(HttpStatus.CONFLICT, "微信支付时间晚于锁房截止时间");
         }
-        return settleLocked(payment, booking, booking.getMemberId(), payerOpenid, paidAt, transactionId);
+        return settleLocked(payment, booking, booking.getMemberId(), paidAt, transactionId);
     }
 
     private PaymentAttemptResult settleLocked(
             PaymentEntity payment,
             BookingLockEntity booking,
             Long memberId,
-            String expectedOpenid,
             LocalDateTime paidAt,
             String transactionId) {
         // 支付通知、模拟支付与超时处理都在支付行锁内串行执行，并沿用库存锁顺序。
@@ -184,9 +183,7 @@ public class PaymentTransactionServiceImpl implements PaymentTransactionService 
         if (member == null) {
             throw new BusinessException(HttpStatus.INTERNAL_SERVER_ERROR, "支付会员不存在");
         }
-        if (expectedOpenid != null && !expectedOpenid.equals(member.getOpenid())) {
-            throw new BusinessException(HttpStatus.CONFLICT, "微信付款人和会员绑定账号不一致");
-        }
+        // 付款微信可不同于会员绑定微信，订单和积分仍归锁房会员。
 
         OrderEntity order = createOrder(booking, memberId);
         if (orderMapper.insert(order) != 1) {
