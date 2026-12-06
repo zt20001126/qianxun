@@ -56,6 +56,6 @@
       <view wx:if="{{error}}" class="error">{{error}}</view>
     </view>
 
-    <button class="submit" disabled="{{submitting || previewLoading || !preview}}" bindtap="onSubmit">{{submitting ? '处理中…' : '提交并支付'}}</button>
+    <button class="submit" disabled="{{submitting || previewLoading || !preview}}" bindtap="onSubmit">{{submitting ? '处理中…' : '立即支付'}}</button>
   </view>
 </view>
