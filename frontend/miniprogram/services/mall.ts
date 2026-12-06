@@ -84,6 +84,11 @@ export function getMallPaymentStatus(paymentNo: string): Promise<MallPaymentResu
   return request({ url: `/api/app/mall/payments/${encodeURIComponent(paymentNo)}` })
 }
 
+/** 关闭本人尚未支付的商城交易。 */
+export function closeMallPayment(paymentNo: string): Promise<null> {
+  return request({ url: `/api/app/mall/payments/${encodeURIComponent(paymentNo)}/close`, method: 'POST' })
+}
+
 export function listMallOrders(page: number): Promise<MallOrderPage> {
   return request<MallOrderPage>({ url: `/api/app/mall/orders?page=${page}&size=20` })
 }

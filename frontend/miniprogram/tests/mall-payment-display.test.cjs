@@ -41,3 +41,32 @@ test('到期后查询到支付成功仍进入订单成功页', async () => {
   await page.onCheckPayment()
   assert.deepEqual(result, ['mall-1', 7, 'M7'])
 })
+
+test('退出待支付页面时关单，支付成功跳转时不关单', () => {
+  const closed = []
+  const page = loadPage({ async closeMallPayment(no) { closed.push(no) } })
+  page.data.pending = { payment_no: 'mall-1' }
+  page.onUnload()
+  assert.deepEqual(closed, ['mall-1'])
+  const paid = loadPage({ async closeMallPayment(no) { closed.push(no) } })
+  paid.data.pending = { payment_no: 'mall-2' }
+  paid.paymentSucceeded = true
+  paid.onUnload()
+  assert.deepEqual(closed, ['mall-1'])
+})
+
+test('预支付请求返回前退出时，取得支付单号后补发关单', async () => {
+  let resolvePrepay
+  const closed = []
+  const page = loadPage({
+    prepayMall() { return new Promise(resolve => { resolvePrepay = resolve }) },
+    async closeMallPayment(no) { closed.push(no) },
+  })
+  Object.assign(page.data, { product: { id: 1 }, preview: { points_used: 0 },
+    recipientName: '张', recipientPhone: '13800000000', address: '湖州' })
+  const submission = page.onSubmit()
+  page.onUnload()
+  resolvePrepay({ payment_no: 'mall-3' })
+  await submission
+  assert.deepEqual(closed, ['mall-3'])
+})

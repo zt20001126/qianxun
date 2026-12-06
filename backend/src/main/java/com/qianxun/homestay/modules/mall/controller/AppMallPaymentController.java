@@ -5,6 +5,7 @@ import com.qianxun.homestay.common.security.AuthPrincipal;
 import com.qianxun.homestay.modules.mall.dto.MallPrepayRequest;
 import com.qianxun.homestay.modules.mall.dto.MallPreviewRequest;
 import com.qianxun.homestay.modules.mall.service.MallPaymentService;
+import com.qianxun.homestay.modules.mall.service.MallPaymentTimeoutService;
 import com.qianxun.homestay.modules.mall.service.MallWechatPaymentService;
 import com.qianxun.homestay.modules.payment.dto.WechatPrepayRequest;
 import com.qianxun.homestay.modules.payment.vo.WechatPrepayVO;
@@ -27,8 +28,10 @@ import org.springframework.web.bind.annotation.RestController;
 public class AppMallPaymentController {
     private final MallPaymentService service;
     private final MallWechatPaymentService wechatService;
-    public AppMallPaymentController(MallPaymentService service, MallWechatPaymentService wechatService) {
-        this.service = service; this.wechatService = wechatService;
+    private final MallPaymentTimeoutService timeoutService;
+    public AppMallPaymentController(MallPaymentService service, MallWechatPaymentService wechatService,
+            MallPaymentTimeoutService timeoutService) {
+        this.service = service; this.wechatService = wechatService; this.timeoutService = timeoutService;
     }
     /** 校验会员身份后获取商城微信支付参数。 */
     @PostMapping("/{paymentNo}/wechat-prepay") public ApiResponse<WechatPrepayVO> wechatPrepay(
@@ -59,5 +62,11 @@ public class AppMallPaymentController {
     @PostMapping("/{paymentNo}/mock-pay") public ApiResponse<MallPaymentResultVO> mockPay(
             @AuthenticationPrincipal AuthPrincipal principal, @PathVariable String paymentNo) {
         return ApiResponse.success(service.mockPay(principal.id(), paymentNo));
+    }
+    /** 离开支付页面时关闭本人未支付的商城交易。 */
+    @PostMapping("/{paymentNo}/close") public ApiResponse<Void> close(
+            @AuthenticationPrincipal AuthPrincipal principal, @PathVariable String paymentNo) {
+        timeoutService.closeMyPayment(principal.id(), paymentNo);
+        return ApiResponse.success(null);
     }
 }

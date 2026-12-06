@@ -1,6 +1,6 @@
 /** 商城购买表单；商品价格和积分抵扣以后端试算及支付快照为准。 */
 import { fadeNativeNavigation } from '../../utils/navigation-fade'
-import { getMallProduct, getMallShipping, previewMall, prepayMall, mockPayMall, createMallWechatPrepay, getMallPaymentStatus,
+import { getMallProduct, getMallShipping, previewMall, prepayMall, mockPayMall, createMallWechatPrepay, getMallPaymentStatus, closeMallPayment,
   type MallProduct, type MallPreview, type MallPrepay } from '../../services/mall'
 
 Page({
@@ -10,8 +10,17 @@ Page({
     quantity: 1, recipientName: '', recipientPhone: '', address: '', usePoints: true,
     loading: true, previewLoading: false, submitting: false, error: '', countdown: '--:--', expired: false },
   timerId: 0,
+  hasUnloaded: false,
+  paymentSucceeded: false,
   onUnload() {
+    this.hasUnloaded = true
     if (this.timerId) clearInterval(this.timerId)
+    // 仅页面出栈时关单，微信收银台暂时遮挡页面不触发关单。
+    if (this.data.pending && !this.paymentSucceeded) this.closePending(this.data.pending.payment_no)
+  },
+  /** 关单结果不明时交给服务端超时任务继续对账。 */
+  closePending(paymentNo: string) {
+    void closeMallPayment(paymentNo).catch(() => {})
   },
   /** 根据服务端支付截止时间展示剩余时间，交易状态仍以服务端查询为准。 */
   updateCountdown() {
@@ -75,6 +84,7 @@ Page({
     this.setData({ submitting: true, error: '' })
     try {
       const state = await getMallPaymentStatus(pending.payment_no)
+      if (this.hasUnloaded) return
       if (state.status === 'SUCCESS' && state.order_id && state.order_no) {
         this.goToSuccess(pending.payment_no, state.order_id, state.order_no)
         return
@@ -101,6 +111,8 @@ Page({
         quantity: this.data.quantity, points_used: this.data.preview.points_used,
         recipient_name: this.data.recipientName.trim(), recipient_phone: this.data.recipientPhone,
         shipping_address: this.data.address.trim() })
+      // 页面退出时预支付仍在途，拿到交易号后补发关单。
+      if (this.hasUnloaded) { this.closePending(payment.payment_no); return }
       // 预支付重新核价后，用服务端锁定的金额更新页面，避免用户按过期试算确认支付。
       this.setData({ pending: payment, preview: { ...this.data.preview, total_amount: payment.total_amount,
         points_used: payment.points_used, discount_amount: payment.discount_amount, amount: payment.amount } })
@@ -114,9 +126,10 @@ Page({
       const confirmed = await new Promise<boolean>((resolve) => wx.showModal({ title: '确认模拟支付',
         content: `商品金额 ¥${payment.total_amount}，积分抵扣 ¥${payment.discount_amount}，应付 ¥${payment.amount}。`,
         confirmText: '确认支付', success: (result) => resolve(result.confirm), fail: () => resolve(false) }))
-      if (!confirmed) return
+      if (!confirmed || this.hasUnloaded) return
       if (payment.payment_method !== 'MOCK') throw new Error('该支付方式暂不可用')
       const result = await mockPayMall(payment.payment_no)
+      if (this.hasUnloaded) return
       if (result.status !== 'SUCCESS' || !result.order_id || !result.order_no) {
         throw new Error('支付结果正在确认中，请点击查询支付状态')
       }
@@ -134,13 +147,17 @@ Page({
         success: (result) => result.code ? resolve(result.code) : reject(new Error('获取微信登录凭证失败')),
         fail: () => reject(new Error('获取微信登录凭证失败')),
       }))
+      if (this.hasUnloaded) return
       const payment = await createMallWechatPrepay(pending.payment_no, loginCode, event.detail.code)
+      if (this.hasUnloaded) { this.closePending(pending.payment_no); return }
       await new Promise<void>((resolve, reject) => wx.requestPayment({ timeStamp: payment.time_stamp,
         nonceStr: payment.nonce_str, package: payment.package, signType: payment.sign_type as 'RSA',
         paySign: payment.pay_sign, success: () => resolve(),
         fail: (error) => reject(new Error(error.errMsg?.includes('cancel') ? '已取消支付' : '微信支付未完成')) }))
+      if (this.hasUnloaded) return
       for (let attempt = 0; attempt < 10; attempt += 1) {
         const state = await getMallPaymentStatus(pending.payment_no)
+        if (this.hasUnloaded) return
         if (state.status === 'SUCCESS' && state.order_id && state.order_no) {
           this.goToSuccess(pending.payment_no, state.order_id, state.order_no)
           return
@@ -150,6 +167,7 @@ Page({
       }
       this.setData({ error: '支付结果仍在确认中，请稍后查询订单。' })
     } catch (error) {
+      if (this.hasUnloaded) return
       // 客户端取消或网络错误也可能与服务端通知交错；先查询状态，避免误报已付款订单。
       try {
         const state = await getMallPaymentStatus(pending.payment_no)
@@ -163,6 +181,7 @@ Page({
     finally { this.setData({ submitting: false }) }
   },
   goToSuccess(paymentNo: string, orderId: number, orderNo: string) {
+    this.paymentSucceeded = true
     wx.redirectTo({
       url: '/pages/payment-success/index?source=mall&payment_no=' + encodeURIComponent(paymentNo)
         + '&order_id=' + orderId + '&order_no=' + encodeURIComponent(orderNo),

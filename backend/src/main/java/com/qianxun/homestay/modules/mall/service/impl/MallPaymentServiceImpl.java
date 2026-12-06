@@ -42,7 +42,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class MallPaymentServiceImpl implements MallPaymentService {
     private static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Shanghai");
-    private static final int PAYMENT_MINUTES = 10;
+    /** 商城待支付有效期与客房预支付一致。 */
+    private static final int PAYMENT_MINUTES = 5;
     private final MallProductMapper productMapper;
     private final MallPaymentMapper paymentMapper;
     private final MallOrderMapper orderMapper;

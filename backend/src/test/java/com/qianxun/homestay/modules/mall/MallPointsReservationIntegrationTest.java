@@ -88,6 +88,53 @@ class MallPointsReservationIntegrationTest {
     }
 
     @Test
+    void closeUnpaidPaymentReleasesPointsAndAllowsAnotherPurchase() throws Exception {
+        jdbc.update("INSERT INTO members (phone, points) VALUES ('13800000971', 300)");
+        long memberId = jdbc.queryForObject("SELECT id FROM members WHERE phone = '13800000971'", Long.class);
+        jdbc.update("INSERT INTO mall_product (name, description, images, price, status) VALUES ('关单商品', '描述', JSON_ARRAY(), 100, 'ON_SHELF')");
+        long productId = jdbc.queryForObject("SELECT id FROM mall_product WHERE name = '关单商品'", Long.class);
+        MallPrepayRequest request = new MallPrepayRequest(productId, 1, 200, "收货人", "13800000971", "收货地址");
+        var first = mallPaymentService.prepay(memberId, request);
+        String token = "Bearer " + jwtService.issueMemberToken(memberId);
+        mockMvc.perform(post("/api/app/mall/payments/{paymentNo}/close", first.paymentNo())
+                .header("Authorization", token)).andExpect(status().isOk());
+        mockMvc.perform(post("/api/app/mall/payments/{paymentNo}/close", first.paymentNo())
+                .header("Authorization", token)).andExpect(status().isOk());
+        assertThat(mallPaymentService.findStatus(memberId, first.paymentNo()).status()).isEqualTo("CLOSED");
+        assertThat(mallReservations.sumReservedPoints(memberId, LocalDateTime.now(BUSINESS_ZONE))).isZero();
+        var second = mallPaymentService.prepay(memberId, request);
+        assertThat(second.paymentNo()).isNotEqualTo(first.paymentNo());
+        assertThat(mallPaymentService.mockPay(memberId, second.paymentNo()).status()).isEqualTo("SUCCESS");
+    }
+
+    @Test
+    void concurrentCloseAndMockPaymentCannotCreateAClosedPaidTransaction() throws Exception {
+        jdbc.update("INSERT INTO members (phone, points) VALUES ('13800000972', 300)");
+        long memberId = jdbc.queryForObject("SELECT id FROM members WHERE phone = '13800000972'", Long.class);
+        jdbc.update("INSERT INTO mall_product (name, description, images, price, status) VALUES ('竞争关单商品', '描述', JSON_ARRAY(), 100, 'ON_SHELF')");
+        long productId = jdbc.queryForObject("SELECT id FROM mall_product WHERE name = '竞争关单商品'", Long.class);
+        var payment = mallPaymentService.prepay(memberId,
+                new MallPrepayRequest(productId, 1, 200, "收货人", "13800000972", "收货地址"));
+        CyclicBarrier start = new CyclicBarrier(2);
+        try (var executor = Executors.newFixedThreadPool(2)) {
+            var close = executor.submit(() -> { start.await(); mallTimeout.closeMyPayment(memberId, payment.paymentNo()); return true; });
+            var pay = executor.submit(() -> {
+                start.await();
+                try { mallPaymentService.mockPay(memberId, payment.paymentNo()); return true; }
+                catch (BusinessException exception) { return false; }
+            });
+            assertThat(close.get(15, TimeUnit.SECONDS)).isTrue();
+            boolean paid = pay.get(15, TimeUnit.SECONDS);
+            assertThat(mallPaymentService.findStatus(memberId, payment.paymentNo()).status())
+                    .isEqualTo(paid ? "SUCCESS" : "CLOSED");
+            assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM mall_order WHERE member_id = ?", Integer.class, memberId))
+                    .isEqualTo(paid ? 1 : 0);
+            assertThat(jdbc.queryForObject("SELECT points FROM members WHERE id = ?", Integer.class, memberId))
+                    .isEqualTo(paid ? 100 : 300);
+        }
+    }
+
+    @Test
     void expiredUnresolvedWechatTransactionsRetainReservedPoints() {
         jdbc.update("INSERT INTO members (phone) VALUES ('13800000981')");
         long memberId = jdbc.queryForObject("SELECT id FROM members WHERE phone = '13800000981'", Long.class);
@@ -198,6 +245,10 @@ class MallPointsReservationIntegrationTest {
         assertThat(mallPaymentService.shipping(memberId).shippingAddress()).isNull();
         var prepay = mallPaymentService.prepay(memberId,
                 new MallPrepayRequest(productId, 1, 200, "收货人", "13800000984", "收货地址"));
+        LocalDateTime deadline = jdbc.queryForObject("SELECT expires_at FROM mall_payment WHERE payment_no = ?",
+                LocalDateTime.class, prepay.paymentNo());
+        assertThat(deadline).isBetween(LocalDateTime.now(BUSINESS_ZONE).plusMinutes(4),
+                LocalDateTime.now(BUSINESS_ZONE).plusMinutes(5));
         assertThat(jdbc.queryForObject("SELECT points FROM members WHERE id = ?", Integer.class, memberId)).isEqualTo(300);
         CyclicBarrier start = new CyclicBarrier(2);
         try (var executor = Executors.newFixedThreadPool(2)) {
