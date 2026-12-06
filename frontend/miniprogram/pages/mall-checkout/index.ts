@@ -8,7 +8,28 @@ Page({
 
   data: { product: null as MallProduct | null, preview: null as MallPreview | null, pending: null as MallPrepay | null,
     quantity: 1, recipientName: '', recipientPhone: '', address: '', usePoints: true,
-    loading: true, previewLoading: false, submitting: false, error: '' },
+    loading: true, previewLoading: false, submitting: false, error: '', countdown: '--:--', expired: false },
+  timerId: 0,
+  onUnload() {
+    if (this.timerId) clearInterval(this.timerId)
+  },
+  /** 根据服务端支付截止时间展示剩余时间，交易状态仍以服务端查询为准。 */
+  updateCountdown() {
+    const pending = this.data.pending
+    if (!pending) return
+    const expiresAt = Date.parse(pending.expires_at)
+    if (!Number.isFinite(expiresAt)) {
+      this.setData({ countdown: '--:--' })
+      return
+    }
+    const seconds = Math.ceil(Math.max(0, expiresAt - Date.now()) / 1000)
+    this.setData({ countdown: `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`,
+      expired: seconds === 0 })
+    if (seconds === 0 && this.timerId) {
+      clearInterval(this.timerId)
+      this.timerId = 0
+    }
+  },
   async onLoad(options: Record<string, string | undefined>) {
     const id = Number(options.id)
     if (!Number.isInteger(id) || id <= 0) { this.setData({ loading: false, error: '商品信息无效' }); return }
@@ -59,7 +80,10 @@ Page({
         return
       }
       if (state.status === 'CLOSED' || state.status === 'FAILED') {
-        this.setData({ pending: null, error: '该交易已关闭，请重新提交订单。' })
+        if (this.timerId) clearInterval(this.timerId)
+        this.timerId = 0
+        wx.setNavigationBarTitle({ title: '购买商品' })
+        this.setData({ pending: null, expired: false, error: '该交易已关闭，请重新提交订单。' })
         return
       }
       this.setData({ error: '交易仍在处理中，请稍后再次查询。' })
@@ -80,7 +104,13 @@ Page({
       // 预支付重新核价后，用服务端锁定的金额更新页面，避免用户按过期试算确认支付。
       this.setData({ pending: payment, preview: { ...this.data.preview, total_amount: payment.total_amount,
         points_used: payment.points_used, discount_amount: payment.discount_amount, amount: payment.amount } })
-      if (payment.payment_method === 'WECHAT') return
+      if (!this.timerId) {
+        wx.setNavigationBarTitle({ title: payment.payment_method === 'WECHAT' ? '微信支付' : '模拟支付' })
+        wx.pageScrollTo({ scrollTop: 0, duration: 0 })
+        this.updateCountdown()
+        if (!this.data.expired) this.timerId = setInterval(() => this.updateCountdown(), 1000) as unknown as number
+      }
+      if (this.data.expired || payment.payment_method === 'WECHAT') return
       const confirmed = await new Promise<boolean>((resolve) => wx.showModal({ title: '确认模拟支付',
         content: `商品金额 ¥${payment.total_amount}，积分抵扣 ¥${payment.discount_amount}，应付 ¥${payment.amount}。`,
         confirmText: '确认支付', success: (result) => resolve(result.confirm), fail: () => resolve(false) }))
@@ -96,7 +126,7 @@ Page({
   },
   async onPhoneAuthorized(event: { detail: { code?: string } }) {
     const pending = this.data.pending
-    if (!pending || pending.payment_method !== 'WECHAT' || this.data.submitting) return
+    if (!pending || pending.payment_method !== 'WECHAT' || this.data.submitting || this.data.expired) return
     if (!event.detail.code) { wx.showToast({ title: '请先授权手机号', icon: 'none' }); return }
     this.setData({ submitting: true, error: '' })
     try {

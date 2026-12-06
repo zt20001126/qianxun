@@ -1,4 +1,22 @@
-<view class="checkout-page">
+<view wx:if="{{pending}}" class="payment-page">
+  <view class="payment-card">
+    <view class="payment-icon-wrap"><image class="payment-icon" src="/assets/payment-wallet.svg" mode="aspectFit" /></view>
+    <text class="payment-title">订单待支付</text>
+    <text wx:if="{{pending.payment_method === 'WECHAT'}}" class="payment-note">微信安全支付</text>
+    <view class="amount-main"><text>¥</text><text>{{pending.amount}}</text></view>
+    <view class="amount-detail">
+      <view><text>商品金额</text><text>¥{{pending.total_amount}}</text></view>
+      <view><text>积分抵扣（{{pending.points_used}} 分）</text><text>− ¥{{pending.discount_amount}}</text></view>
+    </view>
+    <view class="countdown-row"><text>订单剩余支付时间</text><text>{{countdown}}</text></view>
+    <view wx:if="{{expired}}" class="payment-message">支付时间已到，请查询支付状态。</view>
+    <view wx:if="{{error}}" class="payment-message">{{error}}</view>
+    <button wx:if="{{pending.payment_method === 'WECHAT'}}" class="pay-button" disabled="{{submitting || expired}}" open-type="getPhoneNumber" bindgetphonenumber="onPhoneAuthorized">{{submitting ? '处理中…' : '微信支付'}}</button>
+    <button wx:else class="pay-button" disabled="{{submitting || expired}}" bindtap="onSubmit">{{submitting ? '处理中…' : '立即支付'}}</button>
+    <button class="status-button" disabled="{{submitting}}" bindtap="onCheckPayment">{{submitting ? '处理中…' : '查询支付状态'}}</button>
+  </view>
+</view>
+<view wx:else class="checkout-page">
   <view wx:if="{{loading}}" class="state">正在加载商品…</view>
   <view wx:elif="{{!product}}" class="state">{{error}}</view>
   <view wx:else>
@@ -36,11 +54,8 @@
       </view>
       <view wx:if="{{preview}}" class="pay-total"><text>实付金额</text><text>¥{{preview.amount}}</text></view>
       <view wx:if="{{error}}" class="error">{{error}}</view>
-      <view wx:if="{{pending}}" class="hint">支付信息已锁定，请在有效期内完成支付。</view>
     </view>
 
-    <button wx:if="{{pending && pending.payment_method === 'WECHAT'}}" class="submit" disabled="{{submitting}}" open-type="getPhoneNumber" bindgetphonenumber="onPhoneAuthorized">{{submitting ? '处理中…' : '授权手机号并微信支付'}}</button>
-    <button wx:else class="submit" disabled="{{submitting || previewLoading || !preview}}" bindtap="onSubmit">{{submitting ? '处理中…' : (pending ? '继续模拟支付' : '提交并支付')}}</button>
-    <button wx:if="{{pending}}" class="check-payment" disabled="{{submitting}}" bindtap="onCheckPayment">查询支付状态</button>
+    <button class="submit" disabled="{{submitting || previewLoading || !preview}}" bindtap="onSubmit">{{submitting ? '处理中…' : '提交并支付'}}</button>
   </view>
 </view>
