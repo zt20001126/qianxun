@@ -266,7 +266,7 @@
   opacity: 0.86;
 }
 
-.wechat-icon {
+.login-phone-icon {
   width: 44rpx;
   height: 44rpx;
   flex-shrink: 0;

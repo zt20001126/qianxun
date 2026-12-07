@@ -39,8 +39,8 @@
       </view>
 
       <button wx:if="{{loginMode === 'wechat'}}" class="login-button" hover-class="login-button-hover" loading="{{loading}}" disabled="{{loading}}" open-type="getPhoneNumber" bindgetphonenumber="onPhoneAuthorized">
-        <image wx:if="{{!loading}}" class="wechat-icon" src="../../assets/login-wechat.svg" mode="aspectFit" />
-        <text>{{loading ? '正在登录…' : '微信授权登录'}}</text>
+        <image wx:if="{{!loading}}" class="login-phone-icon" src="../../assets/login-phone.svg" mode="aspectFit" />
+        <text>{{loading ? '正在登录…' : '手机号快捷登录'}}</text>
       </button>
       <button wx:else class="login-button phone-login-button" hover-class="login-button-hover" loading="{{loading}}" disabled="{{loading}}" bindtap="onPhoneLoginTap">
         <text>{{loading ? '正在登录…' : '手机号登录'}}</text>
