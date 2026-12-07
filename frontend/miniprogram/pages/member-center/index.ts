@@ -4,6 +4,7 @@ import { fadeCustomNavigation } from '../../utils/navigation-fade'
 import { getMemberTierIcon, getMyMember, normalizeTierName } from '../../services/member'
 import { getPointsRules } from '../../services/points'
 import type { AppMember, PointsLevelRule, PointsRules } from '../../types/member'
+import { getValidToken } from '../../utils/session'
 
 interface TierDisplay extends PointsLevelRule {
   min_points: number
@@ -110,6 +111,10 @@ Page({
   },
 
   onShow() {
+    if (!getValidToken()) {
+      wx.switchTab({ url: '/pages/home/index', success: () => wx.navigateTo({ url: '/pages/login/index' }) })
+      return
+    }
     void this.loadCenter()
   },
 

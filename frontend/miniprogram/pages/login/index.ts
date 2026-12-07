@@ -29,8 +29,14 @@ Page({
   onShow() {
     if (getValidToken()) {
       void consumePendingInvitation()
-      wx.switchTab({ url: '/pages/home/index' })
+      this.returnAfterLogin()
     }
+  },
+
+  /** 登录后回到浏览页面，缺少上一页时返回首页。 */
+  returnAfterLogin() {
+    if (getCurrentPages().length > 1) wx.navigateBack({ delta: 1 })
+    else wx.switchTab({ url: '/pages/home/index' })
   },
 
   onTermsToggle() {
@@ -61,7 +67,7 @@ Page({
       const result = await phoneLogin(this.data.phone)
       saveSession(result)
       void consumePendingInvitation()
-      wx.switchTab({ url: '/pages/home/index' })
+      this.returnAfterLogin()
     } catch (error) {
       this.setData({ errorMessage: error instanceof Error ? error.message : '登录失败，请稍后重试' })
     } finally {
@@ -101,7 +107,7 @@ Page({
       const result = await login(loginCode, phoneCode)
       saveSession(result)
       void consumePendingInvitation()
-      wx.switchTab({ url: '/pages/home/index' })
+      this.returnAfterLogin()
     } catch (error) {
       this.setData({ errorMessage: error instanceof Error ? error.message : '登录失败，请稍后重试' })
     } finally {

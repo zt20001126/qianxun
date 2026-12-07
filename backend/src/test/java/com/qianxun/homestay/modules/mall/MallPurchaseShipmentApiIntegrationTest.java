@@ -266,9 +266,10 @@ class MallPurchaseShipmentApiIntegrationTest {
                         .contentType("application/json").content(validProduct))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value(403));
-        mockMvc.perform(get("/api/app/mall/products").header("Authorization", adminToken))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.code").value(403));
+        mockMvc.perform(get("/api/app/mall/products"))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/app/mall/orders"))
+                .andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/app/mall/products").param("page", "0").header("Authorization", memberToken))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value(400));
@@ -279,6 +280,10 @@ class MallPurchaseShipmentApiIntegrationTest {
                 .andExpect(jsonPath("$.code").value(400));
 
         long productId = createOnShelfProduct("发货校验商品", "88.00");
+        mockMvc.perform(get("/api/app/mall/products/{id}", productId))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/app/mall/payments").contentType("application/json").content("{}"))
+                .andExpect(status().isUnauthorized());
         mockMvc.perform(post("/api/app/mall/payments").header("Authorization", memberToken)
                         .contentType("application/json").content("{\"product_id\":" + productId
                                 + ",\"quantity\":0,\"points_used\":0,\"recipient_name\":\"收货人\","

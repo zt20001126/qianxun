@@ -55,11 +55,11 @@ export interface MallPrepay { payment_no: string; payment_method: 'MOCK' | 'WECH
 export interface MallPaymentResult { status: string; order_id: number | null; order_no: string | null; amount: string }
 
 export function listMallProducts(page: number, size = 20): Promise<{ list: MallProduct[]; total: number; page: number; size: number }> {
-  return request({ url: `/api/app/mall/products?page=${page}&size=${size}` })
+  return request({ url: `/api/app/mall/products?page=${page}&size=${size}`, withAuth: false })
 }
 
 export function getMallProduct(id: number): Promise<MallProduct> {
-  return request({ url: `/api/app/mall/products/${id}` })
+  return request({ url: `/api/app/mall/products/${id}`, withAuth: false })
 }
 export function getMallShipping(): Promise<MallShipping> {
   return request({ url: '/api/app/mall/payments/shipping' })
