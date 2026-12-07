@@ -1,6 +1,7 @@
 /** 商城商品详情页，复用客房详情的图集和底部行动区交互。 */
 import { fadeNativeNavigation } from '../../utils/navigation-fade'
 import { getMallProduct, type MallProduct } from '../../services/mall'
+import { getValidToken } from '../../utils/session'
 
 interface MallDetailPageData {
   product: MallProduct | null
@@ -84,6 +85,10 @@ Page({
   /** 携带商品标识进入购买信息页。 */
   onBuyTap() {
     if (!this.data.product || this.data.buying) return
+    if (!getValidToken()) {
+      wx.navigateTo({ url: '/pages/login/index' })
+      return
+    }
     this.setData({ buying: true })
     wx.navigateTo({
       url: '/pages/mall-checkout/index?id=' + this.productId,

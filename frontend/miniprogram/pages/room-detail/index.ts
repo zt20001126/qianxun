@@ -3,6 +3,7 @@ import { fadeNativeNavigation } from '../../utils/navigation-fade'
 import { checkRoomAvailability, getRoomDetail } from '../../services/rooms'
 import type { AppAvailabilityCheck, AppRoomDetail } from '../../types/room'
 import { addDays, daysBetween, getBookingDateWindow } from '../../utils/stay-date'
+import { getValidToken } from '../../utils/session'
 
 /** 列表带入的封面与房名，仅用于首次载入时展示。 */
 interface RoomPreview {
@@ -180,6 +181,10 @@ Page({
     if (!this.data.room || this.data.bookingLoading || this.data.checkingAvailability) return
     if (this.data.availability && !this.data.availability.available) {
       this.onCalendarOpen()
+      return
+    }
+    if (!getValidToken()) {
+      wx.navigateTo({ url: '/pages/login/index' })
       return
     }
     const quoteSequence = this.quoteSequence

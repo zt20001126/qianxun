@@ -1,8 +1,8 @@
 {
   "pages": [
-    "pages/login/index",
-    "pages/agreement/index",
     "pages/home/index",
+    "pages/agreement/index",
+    "pages/login/index",
     "pages/nanxun-intro/index",
     "pages/inn-intro/index",
     "pages/around-guide/index",

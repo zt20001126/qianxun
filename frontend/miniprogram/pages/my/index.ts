@@ -92,7 +92,7 @@ Page({
   onShow() {
     this.openingPage = false
     if (!getValidToken()) {
-      wx.reLaunch({ url: '/pages/login/index' })
+      wx.switchTab({ url: '/pages/home/index', success: () => wx.navigateTo({ url: '/pages/login/index' }) })
       return
     }
     void this.loadMemberProfile()
@@ -164,6 +164,6 @@ Page({
   onLogoutTap() {
     clearPendingInvitation()
     clearSession()
-    wx.reLaunch({ url: '/pages/login/index' })
+    wx.switchTab({ url: '/pages/home/index' })
   },
 })
