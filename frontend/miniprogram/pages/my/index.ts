@@ -14,6 +14,8 @@ interface MyPageData {
   maskedPhone: string
   levelLabel: string
   levelIcon: string
+  profileRefreshFailed: boolean
+  profileRefreshing: boolean
   statusBarHeight: number
   navigationHeight: number
   navigationBackgroundOpacity: number
@@ -72,6 +74,8 @@ Page({
     maskedPhone: '',
     levelLabel: '',
     levelIcon: '',
+    profileRefreshFailed: false,
+    profileRefreshing: false,
     statusBarHeight: 0,
     navigationHeight: 44,
     navigationBackgroundOpacity: 0,
@@ -100,6 +104,7 @@ Page({
 
   async loadMemberProfile() {
     const profileRequest = ++this.profileRequest
+    this.setData({ profileRefreshing: true })
     // 返回个人信息页时，先显示刚保存的本地资料，再向服务端刷新。
     const savedMember = getSavedMember()
     if (savedMember) {
@@ -110,12 +115,23 @@ Page({
     }
     try {
       const member = await getMyMember()
-      if (profileRequest === this.profileRequest) this.setData(toPageData(member))
+      if (profileRequest === this.profileRequest) this.setData({ ...toPageData(member), profileRefreshFailed: false })
     } catch {
-      if (profileRequest !== this.profileRequest || getSavedMember()) return
+      if (profileRequest !== this.profileRequest) return
+      if (getSavedMember()) {
+        this.setData({ profileRefreshFailed: true })
+        return
+      }
       clearSession()
       wx.reLaunch({ url: '/pages/login/index' })
+    } finally {
+      if (profileRequest === this.profileRequest) this.setData({ profileRefreshing: false })
     }
+  },
+
+  /** 重试读取会员资料，避免重复提交刷新请求。 */
+  onProfileRetry() {
+    if (!this.data.profileRefreshing) void this.loadMemberProfile()
   },
 
   onAvatarError() {

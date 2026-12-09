@@ -8,7 +8,7 @@
     <text class="qx-scroll-navigation-title">我的</text>
   </view>
   <view class="my-modules">
-    <view class="profile-card member-card-shine" bindtap="onProfileTap" hover-class="profile-pressed" hover-start-time="0" hover-stay-time="100" aria-role="button" aria-label="进入会员中心">
+    <view class="profile-card member-card-shine" bindtap="onProfileTap" hover-class="profile-pressed" hover-start-time="0" hover-stay-time="100" aria-role="button" aria-label="{{nickname}}，手机号 {{maskedPhone}}，{{levelLabel}}，进入会员中心">
       <image class="card-bg" src="{{memberCard}}" mode="scaleToFill" />
       <view class="card-heading"><text class="card-brand">芊浔民宿</text><text class="card-label">会员中心 ›</text></view>
       <view class="profile-main">
@@ -16,6 +16,10 @@
         <view class="profile-copy"><text class="profile-name">{{nickname}}</text><text class="profile-phone">{{maskedPhone}}</text></view>
       </view>
       <view class="profile-level"><image wx:if="{{levelIcon}}" class="profile-level-icon" src="{{levelIcon}}" mode="aspectFit" /><text>{{levelLabel}}</text></view>
+    </view>
+    <view wx:if="{{profileRefreshFailed}}" class="profile-refresh" role="status">
+      <text>会员资料更新失败，当前显示已保存资料</text>
+      <button class="profile-retry" loading="{{profileRefreshing}}" disabled="{{profileRefreshing}}" bindtap="onProfileRetry">重试</button>
     </view>
     <view class="contact-list">
       <view class="contact-card" bindtap="onPersonalInfoTap" hover-class="entry-pressed" hover-start-time="0" hover-stay-time="100" aria-role="button" aria-label="编辑个人信息">
