@@ -6,7 +6,7 @@ package com.qianxun.homestay.modules.auth.vo;
 public record AppLoginVO(
         /** 会员 JWT。 */
         String token,
-        /** 会员 JWT 有效秒数，V3.1 固定为 30 天。 */
+        /** 会员 JWT 有效秒数，默认 90 天，以部署配置为准。 */
         Long expiresIn,
         /** 当前会员资料。 */
         MemberVO member) {
