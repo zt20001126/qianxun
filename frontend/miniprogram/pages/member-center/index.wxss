@@ -14,6 +14,12 @@
   gap: 28rpx;
 }
 
+/* 刷新失败时保留已展示的数据，并提供明确的恢复入口。 */
+.refresh-notice { display:flex; align-items:center; justify-content:space-between; gap:12rpx; color:#7a726b; font-size:24rpx; line-height:1.5; }
+.refresh-notice text { flex:1; min-width:0; }
+.refresh-retry { flex:none; min-height:44px; margin:0; padding:0 18rpx; color:#8b4d25; background:transparent; font-size:24rpx; line-height:44px; }
+.refresh-retry::after { border:0; }
+
 .page-state {
   display: grid;
   min-height: 240rpx;
@@ -156,14 +162,14 @@
 
 .upgrade-title {
   color: #fff3df;
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .upgrade-hint {
   color: #e5c8a7;
-  font-size: 22rpx;
+  font-size: 24rpx;
   text-align: right;
 }
 
@@ -246,7 +252,7 @@
 
 .points-label {
   color: #7a726b;
-  font-size: 22rpx;
+  font-size: 24rpx;
   white-space: nowrap;
 }
 
@@ -287,6 +293,8 @@
 .feature-row + .feature-row {
   border-top: 2rpx solid rgba(232, 224, 212, 0.6);
 }
+
+.feature-row-pressed { background:#f7efe8; }
 
 .feature-main,
 .feature-extra {
@@ -368,7 +376,7 @@
 .tier-heading-note {
   flex: 0 0 auto;
   color: #7a726b;
-  font-size: 20rpx;
+  font-size: 22rpx;
   white-space: nowrap;
 }
 
@@ -487,7 +495,8 @@
   margin-top: 24rpx;
   border: 2rpx solid #e8e0d4;
   border-radius: 24rpx;
-  font-size: 22rpx;
+  font-size: 24rpx;
+  line-height: 1.4;
 }
 
 .points-modal-table-header,
@@ -517,6 +526,7 @@
 
 .modal-tier-range {
   color: #7a726b;
+  font-variant-numeric: tabular-nums;
 }
 
 .modal-tier-rate {
@@ -530,7 +540,7 @@
   gap: 12rpx;
   margin-top: 28rpx;
   color: #7a726b;
-  font-size: 22rpx;
+  font-size: 24rpx;
   line-height: 1.6;
 }
 
@@ -555,6 +565,7 @@
 
 .points-modal-close {
   width: 100%;
+  min-height: 44px;
   margin: 40rpx 0 0;
   padding: 20rpx 0;
   border: 0;
@@ -580,20 +591,19 @@
 .tier-card { padding:24rpx 18rpx; }
 .tier-grid { gap:10rpx; }
 .tier-item { padding:16rpx 2rpx; }
-.tier-rate { font-size:18rpx; }
+.tier-rate { font-size:20rpx; line-height:1.3; white-space:normal; overflow-wrap:anywhere; }
 .points-modal-overlay { padding:24rpx; backdrop-filter:none; }
 .points-modal { max-height:calc(100vh - 80rpx); overflow-y:auto; padding:32rpx 36rpx; background:#fffbf6; }
-.modal-heading { display:flex; align-items:center; justify-content:space-between; }
+.modal-heading { display:flex; align-items:center; }
 .points-modal-title { color:#8b4d25; }
-.modal-x { padding:0 8rpx; color:#8b4d25; font-size:44rpx; line-height:1; }
 .points-modal-rules { gap:0; }
-.points-modal-rule { align-items:center; gap:20rpx; padding:14rpx 0; border-bottom:1rpx solid #eee1d5; }
+.points-modal-rule { align-items:center; gap:20rpx; padding:16rpx 0; border-bottom:1rpx solid #eee1d5; }
 .points-modal-rule image { width:44rpx; height:44rpx; flex:none; padding:14rpx; border-radius:50%; background:#f8eadb; }
 .points-modal-rule view { display:flex; min-width:0; flex-direction:column; }
-.points-modal-rule-title { font-size:25rpx; }
+.points-modal-rule-title { margin-bottom:4rpx; font-size:26rpx; }
 .points-modal-close { border-radius:999rpx; margin-top:24rpx; }
 
 .tier-0:not(.tier-current),.tier-2:not(.tier-current) { background:#f8ecdf; }
 .tier-1:not(.tier-current) { background:#f0ebe6; }
-.modal-tier-name { display:flex; justify-content:center; align-items:center; gap:5rpx; white-space:nowrap; }
+.modal-tier-name { display:flex; min-width:0; justify-content:center; align-items:center; gap:5rpx; }
 .modal-tier-icon { width:24rpx; height:24rpx; flex:none; }

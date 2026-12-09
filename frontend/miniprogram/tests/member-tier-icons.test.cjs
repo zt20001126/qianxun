@@ -127,6 +127,27 @@ test('我的页面刷新失败保留缓存，重试成功后更新资料并清�
   assert.equal(my.data.profileRefreshing, false)
 })
 
+test('会员中心刷新失败时保留上次数据，重试成功后清除错误', async () => {
+  let fail = false
+  let points = 260
+  const center = loadPage('member-center', async () => {
+    if (fail) throw new Error('网络异常')
+    return { phone: '138****1234', level: '普通', points, growth_points: points, progress_percent: 52 }
+  })
+
+  await center.loadCenter()
+  assert.equal(center.data.availablePointsDisplay, '260')
+  fail = true
+  await center.loadCenter()
+  assert.equal(center.data.availablePointsDisplay, '260')
+  assert.ok(center.data.errorMessage)
+  fail = false
+  points = 300
+  await center.loadCenter()
+  assert.equal(center.data.availablePointsDisplay, '300')
+  assert.equal(center.data.errorMessage, '')
+})
+
 test('动态引用的四个徽记均显式纳入微信小程序包', () => {
   const { packOptions } = JSON.parse(read('project.config.json'))
   for (const tier of tiers) {
