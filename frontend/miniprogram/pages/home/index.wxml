@@ -60,7 +60,7 @@
       <view class="quick-icon"><qx-icon name="landmark" size="40" /></view>
       <text>民宿介绍</text>
     </button>
-    <button class="quick-entry" bindtap="onSearchTap">
+    <button class="quick-entry" aria-label="房型一览，查看所选日期的可订房间" bindtap="onSearchTap">
       <view class="quick-icon"><qx-icon name="bed-double" size="40" /></view>
       <text>房型一览</text>
     </button>
@@ -68,7 +68,7 @@
       <view class="quick-icon"><qx-icon name="sprout" size="40" /></view>
       <text>周边游玩</text>
     </button>
-    <navigator class="quick-entry" url="/packages/traffic-guide-2/index" hover-class="quick-entry-pressed">
+    <navigator class="quick-entry" url="/packages/traffic-guide-2/index" aria-label="交通指引，查看古镇游览地图" hover-class="quick-entry-pressed">
       <view class="quick-icon"><qx-icon name="map-pin" size="40" /></view>
       <text>交通指引</text>
     </navigator>
@@ -91,7 +91,7 @@
     </navigator>
   </view>
 
-  <view class="nanxun-banner" data-type="nanxun" bindtap="onGuideTap">
+  <view class="nanxun-banner" role="button" aria-label="了解南浔古镇" hover-class="nanxun-banner-pressed" data-type="nanxun" bindtap="onGuideTap">
     <image class="banner-image" src="{{baijianlouHero}}" mode="aspectFill" />
     <view class="banner-shade"></view>
     <view class="banner-copy">

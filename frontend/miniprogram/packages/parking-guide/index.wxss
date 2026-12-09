@@ -3,6 +3,7 @@
 /* 实拍标题与位置卡采用相同的左侧标记。 */
 .section-title { padding-left: 16rpx; border-left: 5rpx solid #8b4d25; color: #512a18; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 34rpx; line-height: 1.2; font-weight: 700; }
 .section-hint, .step-description { color: #6f645a; font-size: 24rpx; line-height: 1.5; }
+.route-direction { display: block; margin-bottom: 18rpx; color: #6f645a; font-size: 24rpx; line-height: 1.5; }
 .walk-card { padding: 18rpx; border: 1rpx solid #e8e0d4; border-radius: 26rpx; background: #fffcf9; }
 .walk-card + .walk-card { margin-top: 20rpx; }
 .step-copy { display: flex; align-items: flex-start; gap: 16rpx; margin-bottom: 14rpx; }

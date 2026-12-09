@@ -2,5 +2,6 @@
 .around-intro { display: flex; flex-direction: column; padding: 10rpx 8rpx 28rpx; }
 .around-kicker { color: #9a5a2e; font-size: 18rpx; font-weight: 600; letter-spacing: 4rpx; }
 .around-title { margin-top: 12rpx; color: #512a18; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 38rpx; font-weight: 700; letter-spacing: 2rpx; }
+.around-hint { margin-top: 12rpx; color: #7a726b; font-size: 24rpx; line-height: 1.5; }
 .guide-card { overflow: hidden; border: 1rpx solid #eadccf; border-radius: 28rpx; background: #fffcf8; box-shadow: 0 10rpx 30rpx rgba(95, 60, 36, .07); }
 .guide-image { display: block; width: 100%; height: auto; }

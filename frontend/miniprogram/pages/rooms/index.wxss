@@ -8,7 +8,10 @@
 .weekday { color: #7a726b; font-size: 24rpx; font-weight: 400; }
 .stay-arrow { color: #8b4d25; font-weight: 400; }
 .stay-nights { flex: none; padding: 8rpx 20rpx; border-radius: 999rpx; color: #8b4d25; background: #f7efe8; font-size: 21rpx; font-weight: 600; }
-.rooms-title-row { display: flex; align-items: center; margin: 40rpx 0 24rpx; }
+.stay-summary-action { display: flex; flex: none; flex-direction: column; align-items: center; gap: 6rpx; }
+.stay-change { color: #8b4d25; font-size: 22rpx; }
+.rooms-title-row { display: flex; align-items: center; margin: 40rpx 0 8rpx; }
+.rooms-date-hint { display: block; margin-bottom: 24rpx; color: #7a726b; font-size: 24rpx; line-height: 1.5; }
 .rooms-title-left { display: flex; align-items: center; gap: 16rpx; }
 .title-rail { width: 8rpx; height: 34rpx; border-radius: 6rpx; background: #8b4d25; }
 .rooms-title { color: #6f3b1a; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 32rpx; font-weight: 700; }
@@ -20,7 +23,7 @@
 .room-cover-empty { display: flex; align-items: center; justify-content: center; color: #8b4d25; font-family: "Songti SC", serif; font-size: 22rpx; }
 .room-info { display: flex; flex: 1; flex-direction: column; justify-content: space-between; min-width: 0; padding: 4rpx 0; }
 .room-name { overflow: hidden; color: #231f1d; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 32rpx; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.room-facts { display: flex; align-items: center; justify-content: flex-start; gap: 16rpx; margin-top: 12rpx; color: #7a726b; font-size: 22rpx; }
+.room-facts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8rpx 16rpx; margin-top: 12rpx; color: #7a726b; font-size: 22rpx; }
 .room-facts view { display: flex; align-items: center; gap: 4rpx; min-width: 0; }
 .room-facts text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .room-card-bottom { display: flex; width: 100%; min-width: 0; align-items: center; justify-content: space-between; gap: 8rpx; box-sizing: border-box; margin-top: 20rpx; }

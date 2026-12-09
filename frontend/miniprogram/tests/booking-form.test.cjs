@@ -32,6 +32,19 @@ function deferred() {
   return { promise, resolve }
 }
 
+test('预订人姓名为空时保留字段错误并定位，输入姓名后清除', async () => {
+  const scroll = []
+  const page = pageWith({ previewPoints: async () => quote, checkRoomAvailability: async () => ({ available: true }) },
+    { pageScrollTo: ({ selector }) => scroll.push(selector) })
+  await page.onLoad(stay)
+  await page.onPayTap()
+  assert.equal(page.data.guestNameError, '请填写预订人姓名')
+  assert.equal(page.data.guestNameFocus, true)
+  assert.deepEqual(scroll, ['#booking-guest-name'])
+  page.onGuestNameInput({ detail: { value: '旅客' } })
+  assert.equal(page.data.guestNameError, '')
+})
+
 test('表单先显示；试算与房态并行，校验完成后提交，手机号错误定位到输入框', async () => {
   const fee = deferred()
   const inventory = deferred()

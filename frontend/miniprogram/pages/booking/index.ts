@@ -25,6 +25,8 @@ interface BookingPageData {
   availablePointsLabel: string
   pointsUsedLabel: string
   guestName: string
+  guestNameError: string
+  guestNameFocus: boolean
   phone: string
   phoneError: string
   phoneFocus: boolean
@@ -64,6 +66,8 @@ Page({
     availablePointsLabel: '0',
     pointsUsedLabel: '0',
     guestName: '',
+    guestNameError: '',
+    guestNameFocus: false,
     phone: '',
     phoneError: '',
     phoneFocus: false,
@@ -121,7 +125,11 @@ Page({
   },
 
   onGuestNameInput(event: WechatMiniprogram.Input) {
-    this.setData({ guestName: event.detail.value })
+    this.setData({ guestName: event.detail.value, guestNameError: event.detail.value.trim() ? '' : this.data.guestNameError })
+  },
+
+  onGuestNameBlur() {
+    this.setData({ guestNameFocus: false })
   },
 
   onPhoneInput(event: WechatMiniprogram.Input) {
@@ -274,7 +282,10 @@ Page({
     }
     if (!this.data.availabilityVerified || !this.data.availability?.available) return
     if (!this.data.guestName.trim()) {
-      wx.showToast({ title: '请填写预订人姓名', icon: 'none' })
+      // 保留字段错误并定位输入框，方便用户直接修正。
+      this.setData({ guestNameError: '请填写预订人姓名', guestNameFocus: true }, () => {
+        wx.pageScrollTo({ selector: '#booking-guest-name', duration: 0 })
+      })
       return
     }
     if (!isValidMainlandPhone(this.data.phone.trim())) {
