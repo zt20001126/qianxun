@@ -39,3 +39,6 @@
 .product-description { margin-top:8rpx; }
 .product-card-bottom { flex-wrap:wrap; margin-top:12rpx; }
 .product-card-bottom .detail-button { border-radius:999rpx; }
+/* 增大操作区域并保留卡片原有色彩和结构。 */
+.product-card-bottom .detail-button { min-height:44px; }
+.product-card-pressed { background:#f7efe8; }

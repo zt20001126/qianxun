@@ -6,6 +6,7 @@
 .overview-button { bottom: 44rpx; }
 .locate-button { bottom: 144rpx; }
 .map-meta { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8rpx 16rpx; padding: 10rpx 24rpx calc(10rpx + env(safe-area-inset-bottom)); color: #6f645a; }
+.map-hint { flex: 0 0 100%; font-size: 22rpx; line-height: 1.5; }
 .map-legend, .legend-item { display: flex; align-items: center; gap: 10rpx; }
 .map-legend { gap: 18rpx; font-size: 22rpx; }
 .legend-line { width: 28rpx; border-top: 4rpx dashed; }

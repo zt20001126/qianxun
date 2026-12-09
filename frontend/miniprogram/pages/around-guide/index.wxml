@@ -2,6 +2,7 @@
   <view class="around-intro">
     <text class="around-kicker">NANXUN WALKING GUIDE</text>
     <text class="around-title">南浔古镇一日游攻略</text>
+    <text class="around-hint">点击图片可放大查看路线</text>
   </view>
 
   <view class="guide-card">
@@ -10,6 +11,8 @@
       src="{{guideImage}}"
       mode="widthFix"
       show-menu-by-longpress="true"
+      role="button"
+      aria-label="放大查看南浔古镇一日游攻略地图"
       bindtap="onPreviewGuide" />
   </view>
 </view>

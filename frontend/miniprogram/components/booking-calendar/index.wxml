@@ -1,9 +1,10 @@
 <view wx:if="{{visible}}" class="calendar-mask" catchtouchmove="noop">
   <view class="calendar-sheet">
     <view class="calendar-header">
-      <button class="calendar-close" bindtap="onCloseTap"><text class="calendar-close-glyph">×</text></button>
+      <button class="calendar-close" aria-label="关闭日历" bindtap="onCloseTap"><text class="calendar-close-glyph">×</text></button>
       <view class="calendar-heading">
         <text class="calendar-title">选择入住与退房日期</text>
+        <text class="calendar-step">{{selectingStep === 'checkout' ? '请选择退房日期' : '点击日期修改入住'}}</text>
       </view>
       <view class="nights-badge"><qx-icon name="moon" size="24" /><text wx:if="{{nights > 0}}">共 {{nights}} 晚</text><text wx:else>待选退房</text></view>
     </view>
@@ -35,6 +36,7 @@
             wx:key="key"
             class="calendar-day {{day.empty ? 'is-empty' : ''}} {{day.unavailable ? 'is-unavailable' : ''}} {{day.disabled ? 'is-disabled' : ''}} {{day.selected ? 'is-selected' : ''}} {{day.inRange ? 'is-in-range' : ''}}"
             disabled="{{day.disabled || item.loading}}"
+            aria-label="{{day.date}} {{day.isCheckIn ? '入住' : day.isCheckOut ? '退房' : day.inRange ? '已选区间' : day.unavailable ? '已满' : day.disabled ? '不可选择' : day.priceLabel}}"
             data-date="{{day.date}}"
             data-month="{{item.month}}"
             bindtap="onDayTap">

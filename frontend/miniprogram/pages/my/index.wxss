@@ -16,31 +16,37 @@
 .card-bg { position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; }
 .card-heading { position:relative; z-index:1; display:flex; justify-content:space-between; align-items:center; line-height:1.1; color:#efcf9a; }
 .card-brand { font-family:"Songti SC",serif; font-size:38rpx; font-weight:700; letter-spacing:4rpx; }
-.card-label { padding:8rpx 18rpx; border:1rpx solid rgba(239,207,154,.65); border-radius:999rpx; font-size:22rpx; letter-spacing:1rpx; }
+.card-label { padding:8rpx 18rpx; border:1rpx solid rgba(239,207,154,.65); border-radius:999rpx; font-size:24rpx; letter-spacing:1rpx; }
 .profile-main { position:relative; z-index:1; display:flex; align-items:center; min-width:0; gap:12rpx; margin-top:34rpx; }
 .profile-avatar { width:84rpx; height:84rpx; flex:none; border:2rpx solid rgba(224,186,130,.64); border-radius:50%; background:#f3ede2; }
-.profile-copy { display:flex; min-width:0; flex-direction:column; align-items:flex-start; }
-.profile-name { max-width:310rpx; overflow:hidden; color:#fffaf1; font-size:40rpx; font-weight:600; line-height:1.22; text-overflow:ellipsis; white-space:nowrap; }
-.profile-phone { margin-top:4rpx; color:#e5c8a7; font-size:24rpx; }
-.profile-level { position:relative; z-index:1; display:flex; align-items:center; align-self:flex-start; gap:10rpx; margin-top:auto; padding:22rpx 0 0; border:0; color:#efcf9a; background:transparent; font-size:24rpx; font-weight:600; line-height:1; white-space:nowrap; }
+.profile-copy { display:flex; flex:1; min-width:0; flex-direction:column; align-items:flex-start; }
+.profile-name { max-width:100%; overflow:hidden; color:#fffaf1; font-size:40rpx; font-weight:600; line-height:1.22; text-overflow:ellipsis; white-space:nowrap; }
+.profile-phone { margin-top:4rpx; color:#e5c8a7; font-size:26rpx; }
+.profile-level { position:relative; z-index:1; display:flex; align-items:center; align-self:flex-start; gap:10rpx; margin-top:auto; padding:22rpx 0 0; border:0; color:#efcf9a; background:transparent; font-size:26rpx; font-weight:600; line-height:1; white-space:nowrap; }
 .profile-level-icon { width:26rpx; height:26rpx; flex:none; }
+/* 仅在刷新失败时显示，保留会员资料并提供重试。 */
+.profile-refresh { display:flex; align-items:center; justify-content:space-between; gap:12rpx; margin-top:16rpx; color:#7a726b; font-size:24rpx; line-height:1.5; }
+.profile-refresh text { flex:1; min-width:0; }
+.profile-retry { flex:none; min-height:44px; margin:0; padding:0 18rpx; color:#8b4d25; background:transparent; font-size:24rpx; line-height:44px; }
+.profile-retry::after { border:0; }
 
 /* 每个入口有独立边界，按住时用暖底和方向反馈标明当前操作。 */
 .contact-list { display:flex; flex-direction:column; gap:12rpx; margin-top:32rpx; }
 .contact-card { position:relative; display:flex; min-height:100rpx; box-sizing:border-box; align-items:center; justify-content:space-between; overflow:hidden; padding:12rpx 28rpx; border:1rpx solid #e8e0d4; border-radius:32rpx; background:#fff; box-shadow:0 4rpx 14rpx rgba(93,56,31,.05); }
 .contact-card.entry-pressed { border-color:#c7a78d; background:#f7efe8; }
+.profile-card.profile-pressed { opacity:.88; }
 .profile-pressed .card-label { background:rgba(239,207,154,.24); }
 .contact-main { position:relative; z-index:1; display:flex; flex:1; min-width:0; align-items:center; gap:26rpx; }
 .contact-icon-box { display:flex; width:72rpx; height:72rpx; flex:none; align-items:center; justify-content:center; border-radius:50%; background:#f8e9dc; }
 .contact-icon { width:40rpx; height:40rpx; }
 .contact-title { color:#231f1d; font-size:31rpx; font-weight:600; }
-.contact-art { position:absolute; right:74rpx; bottom:4rpx; width:112rpx; height:92rpx; opacity:.06; }
-.bamboo-art { width:128rpx; height:100rpx; opacity:.1; }
+.contact-art { position:absolute; right:74rpx; bottom:4rpx; width:112rpx; height:92rpx; opacity:.04; }
+.bamboo-art { width:128rpx; height:100rpx; opacity:.04; }
 .contact-arrow { z-index:1; width:16rpx; height:16rpx; flex:none; margin-left:8rpx; border-top:3rpx solid #8b4d25; border-right:3rpx solid #8b4d25; transform:rotate(45deg); }
 .contact-arrow { transition:transform .12s ease-out; }
 .entry-pressed .contact-arrow { transform:translateX(4rpx) rotate(45deg); }
 .entry-pressed .contact-icon-box { background:#f5e5d6; }
-.logout-button { display:flex; width:100%; align-items:center; justify-content:center; gap:12rpx; margin:52rpx auto 0; padding:12rpx 0; border:0; color:#8b5b3d; background:transparent; font-size:28rpx; line-height:1.5; }
+.logout-button { display:flex; width:100%; min-height:44px; align-items:center; justify-content:center; gap:12rpx; margin:52rpx auto 0; padding:12rpx 0; border:0; color:#8b5b3d; background:transparent; font-size:28rpx; line-height:1.5; }
 /* 文字保持单行，空间不足时由两侧装饰线收缩。 */
 .logout-button text { flex:none; white-space:nowrap; }
 .logout-line { width:110rpx; min-width:0; height:1rpx; margin-right:34rpx; background:linear-gradient(to right,transparent,#c89167); }

@@ -19,6 +19,8 @@
 
 默认端口：管理后台 `8081`、局域网可访问的后端 `8080`、仅本机可访问的 MySQL `3307`。小程序本机联调时，需将 `frontend/miniprogram/config.ts` 中的 API 地址设为开发电脑当前 Wi‑Fi IPv4 地址；正式环境应使用 HTTPS 合法域名。发生端口冲突时，可在 `deploy/.env` 追加 `ADMIN_HTTP_PORT`、`BACKEND_HOST_PORT` 或 `MYSQL_HOST_PORT` 覆盖映射。
 
+会员和管理员 JWT 默认有效期均为 90 天（7776000 秒）。部署环境若向后端传入 `APP_JWT_EXPIRATION_SECONDS` 或 `ADMIN_JWT_EXPIRATION_SECONDS`，对应配置会覆盖默认值；已签发的令牌保留原到期时间。
+
 ## HTTPS 与上线边界
 
 ### 宿主机 Nginx 接入 HTTPS（测试环境）

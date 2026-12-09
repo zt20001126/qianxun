@@ -33,8 +33,9 @@
       <text wx:if="{{errorMessage}}" class="error-message">{{errorMessage}}</text>
       <view wx:if="{{loginMode === 'phone'}}" class="phone-field">
         <qx-icon name="smartphone" size="32" />
+        <text class="phone-label">手机号</text>
         <input class="phone-input" type="number" maxlength="11" value="{{phone}}" placeholder="请输入手机号"
-          placeholder-class="phone-placeholder" bindinput="onPhoneInput" confirm-type="done" bindconfirm="onPhoneLoginTap" />
+          aria-label="手机号" placeholder-class="phone-placeholder" bindinput="onPhoneInput" confirm-type="done" bindconfirm="onPhoneLoginTap" />
       </view>
 
       <button wx:if="{{loginMode === 'wechat'}}" class="login-button" hover-class="login-button-hover" loading="{{loading}}" disabled="{{loading}}" open-type="getPhoneNumber" bindgetphonenumber="onPhoneAuthorized">
@@ -46,8 +47,10 @@
       </button>
 
       <view class="terms-row">
-        <view class="terms-checkbox {{agreedTerms ? 'terms-checkbox-checked' : ''}}" bindtap="onTermsToggle">
-          <text wx:if="{{agreedTerms}}" class="terms-check">✓</text>
+        <view class="terms-checkbox-target" role="checkbox" aria-label="同意用户协议与隐私协议" aria-checked="{{agreedTerms}}" bindtap="onTermsToggle">
+          <view class="terms-checkbox {{agreedTerms ? 'terms-checkbox-checked' : ''}}">
+            <text wx:if="{{agreedTerms}}" class="terms-check">✓</text>
+          </view>
         </view>
         <view class="terms-copy" bindtap="onTermsToggle">
           <text>我已阅读并同意</text>
@@ -60,7 +63,7 @@
       <text class="login-mode-link {{loginMode === 'wechat' ? 'login-mode-link-subdued' : ''}}" bindtap="onLoginModeToggle">{{loginMode === 'wechat' ? '手机号登录' : '微信授权登录'}}</text>
     </view>
 
-    <image class="card-river-art" src="../../assets/login-card-water-town.webp" mode="aspectFill" />
+    <image class="card-river-art" src="../../assets/login-card-water-town.png" mode="aspectFill" />
   </view>
 
   <view class="scenery">

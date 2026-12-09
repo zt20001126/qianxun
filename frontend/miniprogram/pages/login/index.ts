@@ -88,13 +88,8 @@ Page({
 
     const phoneCode = event.detail.code
     if (!phoneCode) {
-      const platformMessage = event.detail.errMsg || '微信没有返回授权结果'
-      const errorNumber = event.detail.errno ? `（错误码 ${event.detail.errno}）` : ''
-      const permissionIssue = /permission|not auth|unsupported|api.*disabled/i.test(platformMessage)
-      const hint = permissionIssue
-        ? '请在微信公众平台确认小程序已完成认证并开通手机号快速验证能力。'
-        : '请确认已在微信授权弹窗中同意手机号授权后重试。'
-      this.setData({ errorMessage: `手机号授权失败：${platformMessage}${errorNumber}。${hint}` })
+      // 顾客只需看到可执行的恢复提示，避免展示平台内部错误信息。
+      this.setData({ errorMessage: '手机号授权未完成，请重试或联系民宿。' })
       return
     }
 

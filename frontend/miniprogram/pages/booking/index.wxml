@@ -11,23 +11,26 @@
         <text class="summary-room-meta">{{room.bed_info || '雅致客房'}} · 可住{{room.capacity}}人 · {{room.area || '—'}}㎡</text>
         </view>
       </view>
-      <view class="summary-stay-row {{stayHighlighted ? 'stay-updated' : ''}}" bindtap="onCalendarOpen">
+      <view class="summary-stay-row {{stayHighlighted ? 'stay-updated' : ''}}" role="button" aria-label="入住 {{checkInLabel}}，退房 {{checkOutLabel}}，共 {{nights}} 晚，修改日期" bindtap="onCalendarOpen">
         <view class="summary-stay-dates">
           <qx-icon name="calendar" size="28" />
           <view><text class="summary-date-label">入住：</text><text class="summary-date-value">{{checkInLabel}}</text><text class="summary-date-week"> {{checkInWeek}}</text></view>
           <text class="summary-stay-arrow">→</text>
           <view><text class="summary-date-label">退房：</text><text class="summary-date-value">{{checkOutLabel}}</text><text class="summary-date-week"> {{checkOutWeek}}</text></view>
         </view>
-        <text class="summary-nights">共{{nights}}晚</text>
+        <view class="summary-stay-action"><text class="summary-nights">共{{nights}}晚</text><text class="summary-change">修改日期</text></view>
       </view>
     </view>
 
     <view class="booking-card form-card">
       <view class="section-heading"><view class="section-rail"></view><text>预订信息</text></view>
       <view class="form-fields">
-        <view class="form-row">
-          <label><qx-icon name="user" size="28" />预订人 <text class="required">*</text></label>
-          <input maxlength="80" placeholder="请输入预订人姓名" value="{{guestName}}" bindinput="onGuestNameInput" />
+        <view id="booking-guest-name">
+          <view class="form-row">
+            <label for="guest-name"><qx-icon name="user" size="28" />预订人 <text class="required">*</text></label>
+            <input id="guest-name" focus="{{guestNameFocus}}" cursor-spacing="44" maxlength="80" placeholder="请输入预订人姓名" value="{{guestName}}" bindinput="onGuestNameInput" bindblur="onGuestNameBlur" />
+          </view>
+          <text wx:if="{{guestNameError}}" class="form-error">{{guestNameError}}</text>
         </view>
         <view id="booking-phone">
           <view class="form-row">
@@ -39,9 +42,9 @@
         <view class="form-row">
           <label><qx-icon name="users" size="28" />入住人数 <text class="required">*</text></label>
           <view class="guest-counter">
-            <button data-delta="-1" disabled="{{guestCount <= 1}}" bindtap="onGuestCountStep">—</button>
+            <button aria-label="减少入住人数" data-delta="-1" disabled="{{guestCount <= 1}}" bindtap="onGuestCountStep">—</button>
             <text>{{guestCount}}</text>
-            <button data-delta="1" disabled="{{guestCount >= room.capacity}}" bindtap="onGuestCountStep">+</button>
+            <button aria-label="增加入住人数" data-delta="1" disabled="{{guestCount >= room.capacity}}" bindtap="onGuestCountStep">+</button>
           </view>
         </view>
         <view class="form-row">
@@ -54,7 +57,7 @@
     <view class="booking-card fee-card">
       <view class="section-heading"><view class="section-rail"></view><text>费用明细</text></view>
       <view wx:if="{{preview}}" class="fee-line">
-        <text>房费</text>
+        <text>房费合计</text>
         <text class="fee-equation">共 {{nights}} 晚</text>
         <text class="fee-value">¥{{roomAmountLabel}}</text>
       </view>
@@ -64,7 +67,7 @@
         <view class="points-description">
           <view class="points-title-row">
             <text class="points-title">积分抵扣</text>
-            <view class="points-help" bindtap="onPointsRuleOpen"><qx-icon name="info" size="27" /></view>
+            <view class="points-help" role="button" aria-label="查看积分抵扣规则" bindtap="onPointsRuleOpen"><qx-icon name="info" size="27" /></view>
           </view>
           <text class="points-available">当前可用积分：{{preview ? availablePointsLabel : '—'}}</text>
         </view>
@@ -72,7 +75,7 @@
           <view wx:if="{{usePoints && preview.points_used > 0}}" class="points-used">－ {{pointsUsedLabel}} 积分</view>
           <text wx:if="{{usePoints && preview.discount_amount !== '0.00'}}" class="discount-amount">−¥{{discountAmountLabel}}</text>
           <text wx:else class="no-points">不使用积分</text>
-          <view class="points-toggle {{usePoints ? 'is-on' : ''}} {{!preview || preview.max_points_usable === 0 || previewLoading ? 'is-disabled' : ''}}" bindtap="onPointsToggle">
+          <view class="points-toggle {{usePoints ? 'is-on' : ''}} {{!preview || preview.max_points_usable === 0 || previewLoading ? 'is-disabled' : ''}}" role="button" aria-label="积分抵扣，{{usePoints ? '已开启' : '已关闭'}}{{!preview || previewLoading ? '，费用试算中或不可用' : preview.max_points_usable === 0 ? '，暂无可抵扣积分' : ''}}" bindtap="onPointsToggle">
             <view class="toggle-thumb"></view>
           </view>
         </view>

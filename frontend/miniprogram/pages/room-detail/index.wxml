@@ -20,8 +20,8 @@
         </swiper-item>
       </swiper>
       <view class="gallery-gradient"></view>
-      <view class="gallery-control gallery-previous" data-delta="-1" bindtap="onGalleryStep"><qx-icon name="chevron-left-white" size="32" /></view>
-      <view class="gallery-control gallery-next" data-delta="1" bindtap="onGalleryStep"><qx-icon name="chevron-right-white" size="32" /></view>
+      <view class="gallery-control gallery-previous" role="button" aria-label="上一张房间图片" data-delta="-1" bindtap="onGalleryStep"><qx-icon name="chevron-left-white" size="32" /></view>
+      <view class="gallery-control gallery-next" role="button" aria-label="下一张房间图片" data-delta="1" bindtap="onGalleryStep"><qx-icon name="chevron-right-white" size="32" /></view>
       <view class="gallery-count">{{imageIndex + 1}} / {{imageCount}}</view>
     </view>
     <view wx:else class="gallery-empty"><text>暂无客房图片</text></view>
@@ -66,7 +66,7 @@
         </view>
       </view>
 
-      <view class="selected-stay" bindtap="onCalendarOpen">
+      <view class="selected-stay" role="button" aria-label="已选入住 {{checkInLabel}}，退房 {{checkOutLabel}}，修改日期" bindtap="onCalendarOpen">
         <view><text class="stay-hint">已选行程：</text><text class="stay-value">{{checkInLabel}} - {{checkOutLabel}}</text></view>
         <text class="change-dates">修改日期 <qx-icon name="chevron-right" size="24" /></text>
       </view>
@@ -80,7 +80,7 @@
 
   <view wx:if="{{room && !loading && !errorMessage}}" class="detail-footer">
     <view wx:if="{{availability && availability.available}}" class="footer-price">
-      <text class="currency">¥</text><text class="price-number">{{availability.room_amount}}</text><text class="price-caption">所选{{nights}}晚</text>
+      <text class="currency">¥</text><text class="price-number">{{availability.room_amount}}</text><text class="price-caption">共{{nights}}晚房费</text>
     </view>
     <text wx:else class="price-caption">{{checkingAvailability ? '正在查询房费…' : '房费待确认'}}</text>
     <button class="book-button" loading="{{bookingLoading}}" disabled="{{bookingLoading || checkingAvailability}}" bindtap="onBookTap">{{availability && !availability.available ? '选择其他日期' : '立即预订'}}</button>

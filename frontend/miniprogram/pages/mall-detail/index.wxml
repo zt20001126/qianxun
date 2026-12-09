@@ -12,8 +12,8 @@
         </swiper-item>
       </swiper>
       <view class="gallery-gradient"></view>
-      <view wx:if="{{imageCount > 1}}" class="gallery-control gallery-previous" data-delta="-1" bindtap="onGalleryStep"><qx-icon name="chevron-left-white" size="32" /></view>
-      <view wx:if="{{imageCount > 1}}" class="gallery-control gallery-next" data-delta="1" bindtap="onGalleryStep"><qx-icon name="chevron-right-white" size="32" /></view>
+      <view wx:if="{{imageCount > 1}}" class="gallery-control gallery-previous" aria-role="button" aria-label="上一张商品图片" data-delta="-1" bindtap="onGalleryStep"><qx-icon name="chevron-left-white" size="32" /></view>
+      <view wx:if="{{imageCount > 1}}" class="gallery-control gallery-next" aria-role="button" aria-label="下一张商品图片" data-delta="1" bindtap="onGalleryStep"><qx-icon name="chevron-right-white" size="32" /></view>
       <view wx:if="{{imageCount > 1}}" class="gallery-count">{{imageIndex + 1}} / {{imageCount}}</view>
     </view>
     <view wx:else class="gallery-empty"><text>芊浔好物</text></view>

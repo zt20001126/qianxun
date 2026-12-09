@@ -102,6 +102,52 @@ test('我的页面请求失败时按缓存成长积分显示对应徽记', async
   }
 })
 
+test('我的页面刷新失败保留缓存，重试成功后更新资料并清除提示', async () => {
+  const cached = { phone: '138****1234', nickname: '原昵称', growth_points: 0 }
+  let fail = true
+  let calls = 0
+  const my = loadPage('my', async () => {
+    calls++
+    if (fail) throw new Error('网络异常')
+    return { phone: '138****1234', nickname: '新昵称', level: '银' }
+  }, cached)
+
+  await my.loadMemberProfile()
+  assert.equal(my.data.nickname, '原昵称')
+  assert.equal(my.data.profileRefreshFailed, true)
+  assert.equal(my.data.profileRefreshing, false)
+
+  fail = false
+  my.onProfileRetry()
+  my.onProfileRetry()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(calls, 2)
+  assert.equal(my.data.nickname, '新昵称')
+  assert.equal(my.data.profileRefreshFailed, false)
+  assert.equal(my.data.profileRefreshing, false)
+})
+
+test('会员中心刷新失败时保留上次数据，重试成功后清除错误', async () => {
+  let fail = false
+  let points = 260
+  const center = loadPage('member-center', async () => {
+    if (fail) throw new Error('网络异常')
+    return { phone: '138****1234', level: '普通', points, growth_points: points, progress_percent: 52 }
+  })
+
+  await center.loadCenter()
+  assert.equal(center.data.availablePointsDisplay, '260')
+  fail = true
+  await center.loadCenter()
+  assert.equal(center.data.availablePointsDisplay, '260')
+  assert.ok(center.data.errorMessage)
+  fail = false
+  points = 300
+  await center.loadCenter()
+  assert.equal(center.data.availablePointsDisplay, '300')
+  assert.equal(center.data.errorMessage, '')
+})
+
 test('动态引用的四个徽记均显式纳入微信小程序包', () => {
   const { packOptions } = JSON.parse(read('project.config.json'))
   for (const tier of tiers) {

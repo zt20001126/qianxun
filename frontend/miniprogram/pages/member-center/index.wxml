@@ -15,6 +15,10 @@
 
   <block wx:if="{{member && rules}}">
     <view class="member-content">
+      <view wx:if="{{errorMessage}}" class="refresh-notice">
+        <text>会员资料更新失败，当前显示上次的数据</text>
+        <button class="refresh-retry" loading="{{loading}}" disabled="{{loading}}" bindtap="loadCenter">重试</button>
+      </view>
       <view class="member-card member-card-shine">
         <image class="card-bg" src="{{memberCard}}" mode="scaleToFill" />
         <view class="card-heading"><text class="card-brand">芊浔民宿</text><text class="card-label">会员卡</text></view>
@@ -66,7 +70,7 @@
       </view>
 
       <view class="feature-card">
-        <view class="feature-row" bindtap="onPointsLogsTap">
+        <view class="feature-row" bindtap="onPointsLogsTap" hover-class="feature-row-pressed" aria-role="button" aria-label="查看积分明细">
           <view class="feature-main">
             <view class="feature-icon-box">
               <image src="/assets/member-coins.svg" mode="aspectFit" />
@@ -78,7 +82,7 @@
           </view>
         </view>
 
-        <view class="feature-row" bindtap="onPointsRuleTap">
+        <view class="feature-row" bindtap="onPointsRuleTap" hover-class="feature-row-pressed" aria-role="button" aria-label="查看积分规则">
           <view class="feature-main">
             <view class="feature-icon-box">
               <image src="/assets/member-book-open.svg" mode="aspectFit" />
@@ -101,7 +105,7 @@
         </view>
 
         <view class="tier-grid">
-          <view wx:for="{{tierRows}}" wx:key="min_points" class="tier-item tier-{{index}} {{item.is_current ? 'tier-current' : ''}}">
+          <view wx:for="{{tierRows}}" wx:key="min_points" class="tier-item tier-{{index}} {{item.is_current ? 'tier-current' : ''}}" aria-label="{{item.member_name}}，成长积分 {{item.range_label}}，{{item.points_per_yuan}} 积分抵 1 元{{item.is_current ? '，当前等级' : ''}}">
             <image wx:if="{{item.icon}}" class="tier-icon" src="{{item.icon}}" mode="aspectFit" />
             <text class="tier-name">{{item.matrix_name}}</text>
             <text class="tier-threshold">{{item.range_label}}</text>
@@ -116,7 +120,7 @@
 
   <view wx:if="{{showPointsRuleModal}}" class="points-modal-overlay">
     <view class="points-modal">
-      <view class="modal-heading"><text class="points-modal-title">会员与积分规则</text><view class="modal-x" bindtap="onPointsRuleClose">×</view></view>
+      <view class="modal-heading"><text class="points-modal-title">会员与积分规则</text></view>
 
       <view class="points-modal-table">
         <view class="points-modal-table-header">

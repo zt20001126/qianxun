@@ -215,8 +215,15 @@
   font-size: 28rpx;
 }
 
+.phone-label {
+  margin: 0 16rpx;
+  color: #292522;
+  font-size: 26rpx;
+  flex-shrink: 0;
+}
+
 .phone-placeholder {
-  color: #a69a8f;
+  color: #7a726b;
 }
 
 .login-card .login-button {
@@ -263,11 +270,20 @@
 
 .terms-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  gap: 14rpx;
+  gap: 4rpx;
   margin-top: 58rpx;
   min-height: 42rpx;
+}
+
+.terms-checkbox-target {
+  display: flex;
+  width: 88rpx;
+  height: 88rpx;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
 }
 
 .terms-checkbox {
@@ -277,7 +293,6 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  margin-top: 4rpx;
   border: 2rpx solid rgba(122, 114, 107, 0.58);
   border-radius: 50%;
   background: #ffffff;
@@ -302,8 +317,8 @@
   min-width: 0;
   flex-wrap: wrap;
   align-items: center;
-  color: #88817a;
-  font-size: 22rpx;
+  color: #7a726b;
+  font-size: 24rpx;
   line-height: 1.5;
 }
 

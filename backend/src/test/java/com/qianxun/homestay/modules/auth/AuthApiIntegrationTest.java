@@ -56,8 +56,8 @@ import java.util.Date;
 @Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest(properties = {
         "app.jwt.secret=MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
-        "app.jwt.member-expiration-seconds=2592000",
-        "app.jwt.admin-expiration-seconds=2592000",
+        "app.jwt.member-expiration-seconds=7776000",
+        "app.jwt.admin-expiration-seconds=7776000",
         "app.auth.default-avatar=/assets/avatar-default.png"
 })
 @AutoConfigureMockMvc
@@ -114,7 +114,7 @@ class AuthApiIntegrationTest {
                         .content(loginRequest(MEMBER_PHONE)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200))
-                .andExpect(jsonPath("$.data.expires_in").value(2592000))
+                .andExpect(jsonPath("$.data.expires_in").value(7776000))
                 .andExpect(jsonPath("$.data.member.phone").value(MEMBER_PHONE))
                 .andExpect(jsonPath("$.data.member.nickname").value("0000"))
                 .andExpect(jsonPath("$.data.member.avatar").value("/assets/avatar-default.png"))
@@ -289,6 +289,7 @@ class AuthApiIntegrationTest {
                         .contentType("application/json")
                         .content("{\"phone\":\"" + MEMBER_PHONE + "\"}"))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.expires_in").value(7776000))
                 .andExpect(jsonPath("$.data.member.phone").value(MEMBER_PHONE))
                 .andExpect(jsonPath("$.data.member.nickname").value("0000"))
                 .andReturn().getResponse().getContentAsString();

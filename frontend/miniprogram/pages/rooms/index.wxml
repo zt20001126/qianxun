@@ -5,19 +5,20 @@
   </view>
 
   <view class="rooms-content">
-    <view class="stay-summary" bindtap="onCalendarOpen">
+    <view class="stay-summary" role="button" aria-label="入住 {{checkInLabel}}，退房 {{checkOutLabel}}，共 {{nights}} 晚，修改日期" bindtap="onCalendarOpen">
       <qx-icon name="calendar" size="32" />
       <view class="stay-summary-dates">
         <text>{{checkInLabel}} <text class="weekday">{{checkInWeek}}</text></text>
         <text class="stay-arrow">→</text>
         <text>{{checkOutLabel}} <text class="weekday">{{checkOutWeek}}</text></text>
       </view>
-      <text class="stay-nights">共{{nights}}晚</text>
+      <view class="stay-summary-action"><text class="stay-nights">共{{nights}}晚</text><text class="stay-change">修改日期</text></view>
     </view>
 
     <view class="rooms-title-row">
       <view class="rooms-title-left"><view class="title-rail"></view><text class="rooms-title">可订房间<text wx:if="{{!loading && !errorMessage}}">（{{rooms.length}}/6间）</text></text></view>
     </view>
+    <text class="rooms-date-hint">显示所选入住至退房日期可订的房间</text>
 
     <view wx:if="{{loading}}" class="rooms-state">正在为你寻一间雅室…</view>
     <view wx:elif="{{errorMessage}}" class="rooms-state rooms-error">

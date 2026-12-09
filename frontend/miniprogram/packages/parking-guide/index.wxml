@@ -17,6 +17,7 @@
     <text class="section-title">从民宿走到停车场</text>
     <text class="section-hint">点图可放大</text>
   </view>
+  <text class="route-direction">以下实拍路线以民宿为起点，步行前往停车场。</text>
   <view wx:for="{{walkSteps}}" wx:key="photo" class="walk-card">
     <view class="step-copy">
       <text class="step-number">0{{index + 1}}</text>

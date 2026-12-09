@@ -8,6 +8,7 @@
   </map>
 
   <view class="map-meta">
+    <text class="map-hint">古镇游览地图 · 点击民宿、停车场或乘船位置查看详情</text>
     <view class="map-legend">
       <view wx:for="{{tourRoutes}}" wx:key="name" class="legend-item">
         <view class="legend-line" style="color: {{item.color}};"></view>

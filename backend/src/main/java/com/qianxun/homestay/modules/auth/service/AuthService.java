@@ -9,7 +9,7 @@ import com.qianxun.homestay.modules.auth.vo.MemberVO;
 public interface AuthService {
 
     /**
-     * 验证微信手机号与 OpenID，创建或复用会员并签发 30 天 JWT。
+     * 验证微信手机号与 OpenID，创建或复用会员并签发 90 天 JWT。
      *
      * @param loginCode wx.login 返回的一次性登录凭证
      * @param phoneCode 微信手机号授权的一次性凭证
