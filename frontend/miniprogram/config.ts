@@ -9,7 +9,7 @@ export const STORE_CONTACT_PHONE = '18557531002'
 export const STORE_CONTACT_PHONE_LABEL = '185-5753 1002'
 /** 公开导览素材统一从 COS 加载，文件名包含内容版本。 */
 export const GUIDE_IMAGE_BASE_URL = 'https://qianxun-1536638067.cos.ap-shanghai.myqcloud.com/miniprogram/guides/'
-export const NANXUN_GUIDE_IMAGE = GUIDE_IMAGE_BASE_URL + 'nanxun-guide-map-f5d6b777e95941cb.webp'
+export const NANXUN_GUIDE_IMAGE = GUIDE_IMAGE_BASE_URL + 'nanxun-guide-map-051fc0e351a50afa.webp'
 
 /** 页面共用的实拍图和装饰图地址，文件名随图片内容更新。 */
 export const PAGE_PHOTOS = {

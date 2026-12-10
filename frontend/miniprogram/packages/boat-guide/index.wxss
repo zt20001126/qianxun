@@ -29,8 +29,9 @@
 .marker-3 .walk-marker { top: 18%; left: 16%; }
 .image-action { right: 12rpx; bottom: 12rpx; padding: 7rpx 12rpx; border-radius: 12rpx; background: rgba(35, 31, 29, .91); }
 
-.map-frame { aspect-ratio: 1730 / 690; }
-.route-map { position: absolute; top: 0; left: -40.46%; display: block; width: 159.08%; transform: translateY(-17.7%); }
+.map-frame { aspect-ratio: 1650 / 800; }
+/* 聚焦新导览图中从乘船位置到丝绸码头的蓝色航线。 */
+.route-map { position: absolute; top: 0; left: -39.39%; display: block; width: 181.82%; transform: translateY(-19.55%); }
 .map-legend { display: flex; align-items: center; gap: 12rpx; margin: 14rpx 4rpx 8rpx; color: #1c6a89; font-size: 24rpx; }
 .legend-line { width: 44rpx; border-top: 4rpx dashed #1c6a89; }
 .route-stops, .route-end { display: block; margin: 4rpx; }

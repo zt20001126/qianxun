@@ -1,18 +1,71 @@
-<view class="around-page">
-  <view class="around-intro">
-    <text class="around-kicker">NANXUN WALKING GUIDE</text>
-    <text class="around-title">南浔古镇一日游攻略</text>
-    <text class="around-hint">点击图片可放大查看路线</text>
+<view class="around-page" bindtouchstart="onPageTouchStart" bindtouchend="onPageTouchEnd">
+  <block wx:if="{{mapExpanded}}">
+    <view class="guide-card">
+      <image class="guide-image" src="{{guideImage}}" mode="widthFix" show-menu-by-longpress="true" role="button" aria-label="放大查看南浔古镇一日游攻略地图" bindtap="onPreviewGuide" />
+    </view>
+    <view class="map-collapse" bindtap="onCollapseMap" role="button" aria-label="收起地图"><text>收起地图</text><view class="map-chevron map-chevron-up"></view></view>
+  </block>
+  <view wx:else class="map-summary" bindtap="onExpandMap" role="button" aria-label="展开南浔古镇导览地图">
+    <image class="map-thumbnail" src="{{guideImage}}" mode="aspectFill" aria-hidden="true" />
+    <view class="map-summary-copy"><text class="map-summary-title">南浔古镇导览地图</text><text class="map-summary-hint">点击展开地图</text></view>
+    <view class="map-chevron"></view>
   </view>
 
-  <view class="guide-card">
-    <image
-      class="guide-image"
-      src="{{guideImage}}"
-      mode="widthFix"
-      show-menu-by-longpress="true"
-      role="button"
-      aria-label="放大查看南浔古镇一日游攻略地图"
-      bindtap="onPreviewGuide" />
+  <view class="guide-content">
+    <view class="content-heading"><text class="content-title">漫游南浔</text><view class="heading-line"></view></view>
+    <view class="category-bar">
+      <view class="category-tabs" role="tablist">
+        <view wx:for="{{categories}}" wx:key="id" class="category-tab {{categoryIndex === index ? 'category-tab-active' : ''}}" role="tab" aria-selected="{{categoryIndex === index}}" data-id="{{item.id}}" bindtap="onSelectCategory">{{item.name}}</view>
+      </view>
+      <button class="directory-button" bindtap="onOpenDirectory" aria-label="打开全部目录"><view class="directory-icon"><view></view><view></view><view></view></view><text>目录</text></button>
+    </view>
+
+    <!-- 隐藏的同宽内容用于测量全分类最长卡片，不加载图片或音频。 -->
+    <view class="card-measure" aria-hidden="true">
+      <block wx:for="{{categories}}" wx:key="id" wx:for-item="category">
+        <view wx:for="{{category.items}}" wx:key="id" wx:for-item="entry" class="card-wrap">
+          <view class="guide-entry measure-entry">
+            <view class="entry-image-wrap"></view>
+            <view class="entry-heading"><text class="entry-title">{{entry.title}}</text><text class="entry-counter">00 / 00</text></view>
+            <text class="entry-description">{{entry.description}}</text>
+            <button class="audio-button"><view class="audio-symbol-wrap"></view><view class="audio-copy"><text class="audio-title">中文语音讲解</text><text class="audio-status">聆听南浔故事</text></view><text class="audio-action">播放</text></button>
+          </view>
+        </view>
+      </block>
+    </view>
+    <swiper class="card-swiper" style="height: {{cardHeight ? cardHeight + 'px' : '1200rpx'}}" current="{{currentIndex}}" bindchange="onCardChange" bindtouchstart="onCardTouchStart" bindtouchend="onCardTouchEnd" next-margin="32rpx" duration="250">
+      <swiper-item wx:for="{{categories[categoryIndex].items}}" wx:key="id" wx:for-item="entry" wx:for-index="entryIndex">
+        <view class="card-wrap">
+          <view id="guide-entry-{{entryIndex}}" class="guide-entry">
+            <view class="entry-image-wrap" role="button" aria-label="查看{{entry.title}}的图片" data-id="{{entry.id}}" bindtap="onPreviewEntry" hover-class="entry-image-pressed">
+              <image wx:if="{{!failedImages[entry.id]}}" class="entry-image" src="{{entry.imageUrl}}" mode="aspectFill" lazy-load="{{true}}" data-id="{{entry.id}}" binderror="onImageError" aria-label="{{entry.title}}的{{entry.imageLabel}}" />
+              <view wx:else class="image-error">图片暂时无法加载</view>
+            </view>
+            <view class="entry-heading"><text class="entry-title">{{entry.title}}</text><text class="entry-counter">{{entryIndex + 1 < 10 ? '0' : ''}}{{entryIndex + 1}} / {{categories[categoryIndex].items.length < 10 ? '0' : ''}}{{categories[categoryIndex].items.length}}</text></view>
+            <text class="entry-description">{{entry.description}}</text>
+            <button class="audio-button {{activeId === entry.id && audioState === 'playing' ? 'audio-button-playing' : ''}}" data-id="{{entry.id}}" bindtap="onToggleAudio" hover-class="audio-button-pressed" aria-label="{{entry.title}}：{{activeId === entry.id && audioState === 'playing' ? '暂停讲解' : '播放中文讲解'}}">
+              <view class="audio-symbol-wrap"><view class="audio-symbol {{activeId === entry.id && audioState === 'playing' ? 'audio-symbol-pause' : ''}}"></view></view>
+              <view class="audio-copy"><text class="audio-title">中文语音讲解</text><text class="audio-status">{{activeId === entry.id ? (audioState === 'loading' ? '正在加载' : (audioState === 'playing' ? '正在播放' : '已暂停')) : '聆听南浔故事'}}</text></view>
+              <text class="audio-action">{{activeId === entry.id ? (audioState === 'loading' ? '加载中' : (audioState === 'playing' ? '暂停' : '继续')) : '播放'}}</text>
+            </button>
+          </view>
+        </view>
+      </swiper-item>
+    </swiper>
+    <view class="card-dots"><view wx:for="{{categories[categoryIndex].items}}" wx:key="id" class="card-dot {{currentIndex === index ? 'card-dot-active' : ''}}"></view></view>
+  </view>
+</view>
+
+<view wx:if="{{directoryOpen}}" class="directory-overlay" catchtouchmove="onDirectoryTap" bindtap="onCloseDirectory">
+  <view class="directory-sheet" catchtap="onDirectoryTap" catchtouchmove="onDirectoryTap" role="dialog" aria-label="全部目录">
+    <view class="directory-header"><text class="directory-title">全部目录</text><view class="directory-close" bindtap="onCloseDirectory" role="button" aria-label="关闭目录"><view></view></view></view>
+    <scroll-view class="directory-list" scroll-y enhanced show-scrollbar="{{false}}" catchtouchmove="onDirectoryTap">
+      <view wx:for="{{categories}}" wx:key="id" wx:for-item="category" wx:for-index="groupIndex">
+        <view class="directory-group-title">{{category.name}}</view>
+        <view wx:for="{{category.items}}" wx:key="id" wx:for-item="entry" wx:for-index="entryIndex" class="directory-row {{categoryIndex === groupIndex && currentIndex === entryIndex ? 'directory-row-active' : ''}}" data-category-index="{{groupIndex}}" data-index="{{entryIndex}}" bindtap="onSelectEntry" role="button" aria-label="{{category.name}}，{{entry.title}}{{categoryIndex === groupIndex && currentIndex === entryIndex ? '，当前选中' : ''}}">
+          <text class="directory-number">{{entryIndex + 1 < 10 ? '0' : ''}}{{entryIndex + 1}}</text><text class="directory-name">{{entry.title}}</text><view class="directory-chevron"></view>
+        </view>
+      </view>
+    </scroll-view>
   </view>
 </view>
