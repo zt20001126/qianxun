@@ -1,7 +1,63 @@
-.around-page { min-height: 100vh; padding: 36rpx 28rpx calc(56rpx + env(safe-area-inset-bottom)); box-sizing: border-box; color: #292522; background: #faf7f2; }
-.around-intro { display: flex; flex-direction: column; padding: 10rpx 8rpx 28rpx; }
-.around-kicker { color: #9a5a2e; font-size: 18rpx; font-weight: 600; letter-spacing: 4rpx; }
-.around-title { margin-top: 12rpx; color: #512a18; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 38rpx; font-weight: 700; letter-spacing: 2rpx; }
-.around-hint { margin-top: 12rpx; color: #7a726b; font-size: 24rpx; line-height: 1.5; }
+.around-page { min-height: 100vh; box-sizing: border-box; padding: 28rpx 28rpx calc(56rpx + env(safe-area-inset-bottom)); color: #292522; background: #faf7f2; }
 .guide-card { overflow: hidden; border: 1rpx solid #eadccf; border-radius: 28rpx; background: #fffcf8; box-shadow: 0 10rpx 30rpx rgba(95, 60, 36, .07); }
 .guide-image { display: block; width: 100%; height: auto; }
+.map-collapse { display: flex; align-items: center; justify-content: center; gap: 12rpx; min-height: 88rpx; padding: 0 10rpx; color: #8b4d25; font-size: 25rpx; line-height: 1; }
+.map-summary { display: flex; align-items: center; gap: 20rpx; width: 100%; min-height: 128rpx; box-sizing: border-box; margin: 0; padding: 16rpx 22rpx; border: 1rpx solid #eadccf; border-radius: 24rpx; color: #512a18; background: #fffcf9; text-align: left; line-height: 1.4; }
+.map-thumbnail { flex-shrink: 0; width: 96rpx; height: 88rpx; border-radius: 12rpx; }
+.map-summary-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; }
+.map-summary-title { font-family: "Songti SC", "Noto Serif SC", serif; font-size: 29rpx; font-weight: 700; white-space: nowrap; }
+.map-summary-hint { margin-top: 4rpx; color: #7a726b; font-size: 23rpx; }
+.map-chevron { flex-shrink: 0; width: 16rpx; height: 16rpx; margin-right: 8rpx; border-right: 2rpx solid #8b4d25; border-bottom: 2rpx solid #8b4d25; transform: rotate(45deg) translateY(-4rpx); }
+.map-chevron-up { transform: rotate(225deg) translate(-3rpx, -2rpx); }
+.guide-content { margin-top: 56rpx; }
+.content-heading { display: flex; align-items: center; gap: 24rpx; padding: 0 4rpx 16rpx; }
+.content-title { flex-shrink: 0; color: #512a18; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 38rpx; font-weight: 700; letter-spacing: 2rpx; }
+.heading-line { flex: 1; height: 1rpx; background: #e6d8ca; }
+.category-bar { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; margin-bottom: 18rpx; }
+.category-tabs { display: flex; flex: 1; align-items: center; gap: 30rpx; min-width: 0; }
+.category-tab { display: flex; align-items: center; justify-content: center; min-width: 72rpx; min-height: 88rpx; box-sizing: border-box; border-bottom: 4rpx solid transparent; color: #7a726b; font-size: 29rpx; }
+.category-tab-active { border-bottom-color: #8b4d25; color: #6f3b1a; font-weight: 600; }
+.directory-button { display: flex; flex: 0 0 144rpx; align-items: center; justify-content: center; gap: 10rpx; width: 144rpx; min-height: 88rpx; box-sizing: border-box; margin: 0; padding: 0 12rpx; border: 1rpx solid #bd9b80; border-radius: 44rpx; color: #6f3b1a; background: transparent; font-size: 25rpx; line-height: 1; }
+.directory-button::after, .audio-button::after { border: 0; }
+.directory-icon { display: flex; flex-direction: column; gap: 5rpx; width: 22rpx; }
+.directory-icon view { height: 2rpx; background: #6f3b1a; }
+.card-measure { position: absolute; left: 0; top: 0; width: calc(100% - 88rpx); visibility: hidden; pointer-events: none; }
+.card-wrap { height: 100%; box-sizing: border-box; padding-right: 18rpx; }
+.guide-entry { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 20rpx; border: 1rpx solid #ede2d8; border-radius: 26rpx; background: #fffcf9; }
+.measure-entry { height: auto; }
+.entry-image-wrap { overflow: hidden; width: 100%; height: 300rpx; border-radius: 18rpx; background: #f5e5d6; }
+.entry-image { display: block; width: 100%; height: 100%; }
+.entry-image-pressed .entry-image { opacity: .86; }
+.image-error { display: flex; align-items: center; justify-content: center; height: 100%; color: #7a726b; font-size: 24rpx; }
+.entry-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12rpx; margin-top: 22rpx; }
+.entry-title { color: #512a18; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 36rpx; font-weight: 700; }
+.entry-counter { flex-shrink: 0; color: #7a726b; font-size: 23rpx; }
+.entry-description { display: block; flex: 1 0 auto; margin-top: 20rpx; color: #292522; font-size: 27rpx; line-height: 1.8; white-space: pre-wrap; }
+.audio-button { display: flex; align-items: center; gap: 14rpx; width: 100%; min-height: 88rpx; margin: 26rpx 0 0; padding: 12rpx 18rpx; box-sizing: border-box; border: 1rpx solid #ead8c7; border-radius: 44rpx; color: #6f3b1a; background: #f7efe8; text-align: left; line-height: 1.3; }
+.audio-button-playing, .audio-button-pressed { background: #f5e5d6; }
+.audio-symbol-wrap { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 54rpx; height: 54rpx; border-radius: 50%; background: #8b4d25; }
+.audio-symbol { width: 0; height: 0; margin-left: 4rpx; border-top: 9rpx solid transparent; border-bottom: 9rpx solid transparent; border-left: 14rpx solid #fff; }
+.audio-symbol-pause { width: 6rpx; height: 17rpx; margin-left: 0; border: 0; border-left: 5rpx solid #fff; border-right: 5rpx solid #fff; }
+.audio-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; }
+.audio-title { font-size: 25rpx; font-weight: 600; }
+.audio-status { margin-top: 4rpx; color: #7a726b; font-size: 21rpx; }
+.audio-action { font-size: 23rpx; }
+.card-dots { display: flex; justify-content: center; gap: 10rpx; margin-top: 14rpx; }
+.card-dot { width: 10rpx; height: 10rpx; border-radius: 50%; background: #e3d5c8; }
+.card-dot-active { background: #8b4d25; }
+.directory-overlay { position: fixed; z-index: 100; inset: 0; display: flex; align-items: flex-end; background: rgba(35, 31, 29, .42); }
+.directory-sheet { display: flex; flex-direction: column; box-sizing: border-box; width: 100%; max-height: 75vh; padding: 28rpx 32rpx calc(28rpx + env(safe-area-inset-bottom)); border-radius: 32rpx 32rpx 0 0; background: #fffcf9; }
+.directory-header { display: flex; align-items: center; justify-content: space-between; gap: 20rpx; }
+.directory-title { color: #512a18; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 36rpx; font-weight: 700; }
+.directory-close { display: flex; flex: 0 0 88rpx; align-items: center; justify-content: center; width: 88rpx; height: 88rpx; margin-left: auto; margin-right: -16rpx; }
+.directory-close view { position: relative; width: 30rpx; height: 30rpx; }
+.directory-close view::before, .directory-close view::after { position: absolute; top: 14rpx; left: 0; width: 30rpx; height: 2rpx; background: #6f3b1a; content: ''; transform: rotate(45deg); }
+.directory-close view::after { transform: rotate(-45deg); }
+.directory-list { height: 55vh; min-height: 0; }
+.directory-group-title { padding: 24rpx 16rpx 12rpx; color: #6f3b1a; font-size: 25rpx; font-weight: 600; }
+.directory-row { display: flex; align-items: center; gap: 20rpx; min-height: 82rpx; padding: 0 16rpx; border-bottom: 1rpx solid #eee6df; box-sizing: border-box; color: #292522; }
+.directory-row-active { border-color: transparent; border-radius: 14rpx; color: #fff; background: #8b4d25; }
+.directory-number { flex-shrink: 0; min-width: 50rpx; padding: 5rpx 0; border-radius: 8rpx; color: #6f3b1a; background: #f7efe8; font-size: 23rpx; text-align: center; }
+.directory-row-active .directory-number { color: #fff; background: rgba(255, 255, 255, .16); }
+.directory-name { flex: 1; min-width: 0; font-size: 28rpx; }
+.directory-chevron { flex-shrink: 0; width: 12rpx; height: 12rpx; border-top: 2rpx solid currentColor; border-right: 2rpx solid currentColor; transform: rotate(45deg); }

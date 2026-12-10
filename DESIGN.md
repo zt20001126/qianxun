@@ -44,7 +44,7 @@
 | `PAGE_PHOTOS.innIntroEntrance`（COS） | 民宿介绍页头图 | 门头实拍，`aspectFill`，使用渐变保证品牌文字可读 |
 | `PAGE_PHOTOS.innIntroCourtyard`（COS） | 民宿介绍页庭院卡片 | 公共庭院实拍，按 16:9 展示 |
 | `PAGE_PHOTOS.roomsDecoration`（COS） | 可订房间页顶部 | `aspectFill`，与房间卡片列表构成页面顶部区域 |
-| `COS /miniprogram/guides/nanxun-guide-map-f5d6b777e95941cb.webp` | 周边游玩、坐船路线 | 周边游玩展示完整导览地图，坐船路线聚焦蓝色航线；均可点击放大 |
+| `COS /miniprogram/guides/nanxun-guide-map-051fc0e351a50afa.webp` | 周边游玩、坐船路线 | 周边游玩默认展示完整导览地图，向下浏览后收起为可展开的地图入口，也可手动收起；坐船路线聚焦蓝色航线。展开的地图均可点击放大 |
 | `PAGE_PHOTOS.innLane`、`PAGE_PHOTOS.innEntrance`（COS） | 民宿位置 | 两张到店实拍图，支持全屏查看 |
 | `COS /miniprogram/guides/boat-walk-*.jpg`、`parking-walk-*.jpg` | 坐船路线、停车场 | 进入对应详情时按需加载步行实拍，箭头使用本地 SVG |
 | `PAGE_PHOTOS.mallScene`（COS） | 商城顶部 · 广惠桥晨市 | `310rpx` 高，`aspectFill`，保留底部不对称弧线和暖白渐隐 |
