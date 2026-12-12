@@ -1,40 +1,267 @@
-/* 图文集中在一张卡片内，沿用首页的暖白底色和宋体标题。 */
-.nanxun-page {
+/* 先呈现到离店时间，再按客房服务和拨号区分操作。 */
+.stay-guide {
   min-height: 100vh;
   box-sizing: border-box;
-  padding: 32rpx 32rpx calc(48rpx + env(safe-area-inset-bottom));
+  padding: 28rpx 32rpx calc(48rpx + env(safe-area-inset-bottom));
   background: #faf7f2;
 }
 
-.history-card {
-  overflow: hidden;
+.schedule-card,
+.services-card,
+.voice-card {
+  padding: 0 28rpx;
   border: 1rpx solid #e8e0d4;
   border-radius: 32rpx;
+}
+
+.schedule-card {
+  background: #f7efe8;
+}
+
+.services-card,
+.voice-card {
+  margin-top: 24rpx;
   background: #fffcf9;
 }
 
-.history-image {
-  display: block;
-  width: 100%;
-  height: 340rpx;
+.stay-times {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 28rpx 0;
 }
 
-.history-copy {
-  padding: 36rpx 36rpx 42rpx;
+.stay-time {
+  min-width: 0;
+  text-align: center;
 }
 
-.history-title {
+.stay-time + .stay-time {
+  border-left: 1rpx solid #e8e0d4;
+}
+
+.stay-time .guide-label,
+.breakfast-row .guide-label {
+  color: #62574f;
+  font-size: 26rpx;
+}
+
+.guide-label {
   display: block;
-  color: #512a18;
-  font-family: "Songti SC", "Noto Serif SC", serif;
-  font-size: 42rpx;
+  color: #231f1d;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+/* 对齐时间数字，让「前」「后」清晰可见。 */
+.stay-value {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10rpx;
+  margin-top: 10rpx;
+  color: #8b4d25;
+  font-size: 52rpx;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
 }
 
-.history-paragraph {
+.stay-qualifier {
+  font-size: 26rpx;
+}
+
+.breakfast-row,
+.service-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 22rpx 0;
+}
+
+.breakfast-row {
+  justify-content: space-between;
+  border-top: 1rpx solid #e8e0d4;
+}
+
+.breakfast-value {
+  color: #8b4d25;
+  font-size: 30rpx;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.service-icon {
+  display: flex;
+  flex: none;
+  width: 52rpx;
+  height: 52rpx;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16rpx;
+  background: #f7efe8;
+}
+
+.service-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.wifi-password {
   display: block;
-  margin-top: 20rpx;
-  color: #292522;
-  font-size: 28rpx;
-  line-height: 1.8;
+  margin-top: 4rpx;
+  color: #8b4d25;
+  font-size: 34rpx;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.service-description {
+  display: block;
+  margin-top: 4rpx;
+  color: #62574f;
+  font-size: 26rpx;
+  line-height: 1.55;
+}
+
+/* 口令留在同一行，右侧只为播放操作预留紧凑宽度。 */
+.voice-examples {
+  padding-bottom: 12rpx;
+}
+
+.voice-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  padding: 2rpx 0;
+  border-top: 1rpx solid #e8e0d4;
+}
+
+.voice-row-playing {
+  background: #f7efe8;
+}
+
+.voice-command {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  color: #231f1d;
+  font-size: 26rpx;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* 仅缩小按钮的可见部分，外层仍保留至少 44px 的点击高度。 */
+.voice-row .voice-button {
+  display: flex;
+  box-sizing: border-box;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 112rpx;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #8b4d25;
+  font-size: 24rpx;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.voice-button-label {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  height: 52rpx;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  border-radius: 999rpx;
+  background: #f7efe8;
+}
+
+.voice-button-pressed .voice-button-label,
+.voice-row-playing .voice-button-label {
+  background: #f5e5d6;
+}
+
+.voice-icon-play {
+  border-top: 9rpx solid transparent;
+  border-bottom: 9rpx solid transparent;
+  border-left: 14rpx solid currentColor;
+}
+
+.voice-icon-pause {
+  box-sizing: border-box;
+  width: 14rpx;
+  height: 18rpx;
+  border-right: 4rpx solid currentColor;
+  border-left: 4rpx solid currentColor;
+}
+
+.service-row .copy-button,
+.stay-guide .contact-button {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.service-row .copy-button {
+  flex: none;
+  width: 172rpx;
+  max-width: 172rpx;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #8b4d25;
+  font-size: 24rpx;
+}
+
+.copy-label {
+  display: flex;
+  width: 100%;
+  min-height: 58rpx;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  border-radius: 16rpx;
+  background: #f7efe8;
+}
+
+.copy-button-pressed .copy-label {
+  background: #f5e5d6;
+}
+
+/* 覆盖小程序原生按钮的默认宽度上限，与卡片左右边缘对齐。 */
+.stay-guide .contact-button {
+  width: 100%;
+  max-width: none;
+  min-height: 92rpx;
+  min-height: max(92rpx, 44px);
+  gap: 16rpx;
+  margin-top: 24rpx;
+  padding: 0 24rpx;
+  border-radius: 24rpx;
+  background: #8b4d25;
+  color: #fff;
+  font-size: 30rpx;
+}
+
+.stay-guide .contact-button-pressed {
+  background: #6f3b1a;
+}
+
+.contact-icon {
+  flex: none;
+  width: 36rpx;
+  height: 36rpx;
 }

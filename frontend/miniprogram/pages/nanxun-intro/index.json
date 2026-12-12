@@ -1,3 +1,6 @@
 {
-  "navigationBarTitleText": "了解南浔"
+  "navigationBarTitleText": "入住指南",
+  "usingComponents": {
+    "qx-icon": "../../components/icon/index"
+  }
 }

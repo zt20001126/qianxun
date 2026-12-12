@@ -43,6 +43,10 @@
     ],
     "include": [
       {
+        "type": "folder",
+        "value": "assets/stay-guide"
+      },
+      {
         "type": "file",
         "value": "assets/login-card-crest.svg"
       },
