@@ -22,6 +22,6 @@ export const PAGE_PHOTOS = {
   memberScene: GUIDE_IMAGE_BASE_URL + 'member-xiaolianzhuang-5a303cff32bccc9b.jpg',
   myScene: GUIDE_IMAGE_BASE_URL + 'my-baijianlou-dusk-d83b2dd0a599b73e.jpg',
   memberCard: GUIDE_IMAGE_BASE_URL + 'member-card-bg-6b64597a9d4e6609.jpg',
-  innLane: GUIDE_IMAGE_BASE_URL + 'inn-lane-c00781078cec9607.jpg',
+  innLane: GUIDE_IMAGE_BASE_URL + 'inn-lane-edited-639b18bd5edfca9e.jpg',
   innEntrance: GUIDE_IMAGE_BASE_URL + 'inn-entrance-41a24a2c6466895e.jpg',
 } as const
