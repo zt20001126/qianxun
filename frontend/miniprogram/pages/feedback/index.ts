@@ -25,12 +25,22 @@ Page({
     try {
       await submitFeedback(this.data.content)
       this.setData({ submitted: true })
-      wx.showToast({ title: '反馈已提交', icon: 'success' })
-      wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/my/index' }) })
     } catch (error) {
       this.setData({ errorMessage: error instanceof Error ? error.message : '提交失败，请稍后重试' })
     } finally {
       this.setData({ submitting: false })
     }
   },
+
+  /** 成功提示由用户确认后返回「我的」。 */
+  onReturnToMy() {
+    if (!this.data.submitted) return
+    wx.switchTab({
+      url: '/pages/my/index',
+      fail: () => wx.showToast({ title: '页面未打开，请再试一次', icon: 'none' }),
+    })
+  },
+
+  /** 拦截遮罩上的滑动，避免滚动下方表单。 */
+  onSuccessTouchMove() {},
 })
