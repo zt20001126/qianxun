@@ -51,10 +51,6 @@ const GUIDE_CONTENT: Record<string, GuideContent> = {
     body: '芊浔民宿设有六间客房。选择入住与退房日期后，可查询整段行程的可订房间；床型、面积与设施请查看对应房间详情。',
     extra: '点击“查询房间”查看当前日期可订房型',
   },
-  nanxun: {
-    title: '南浔古镇',
-    body: '南浔位于浙江湖州，南宋时建镇。清代，辑里湖丝远销海外，带动了当地丝业兴盛。今天，沿河的百间楼和丝商留下的小莲庄，仍保留着江南水乡的风貌。',
-  },
 }
 
 import { consumePendingInvitation } from '../../utils/invitation'

@@ -1,0 +1,21 @@
+<view class="feedback-page">
+  <view class="feedback-card">
+    <label class="feedback-label" for="feedback-content">反馈内容</label>
+    <textarea
+      id="feedback-content"
+      class="feedback-input"
+      placeholder-class="feedback-placeholder"
+      placeholder="请描述你遇到的问题或想提的建议"
+      value="{{content}}"
+      maxlength="{{maxLength}}"
+      disabled="{{submitting || submitted}}"
+      bindinput="onContentInput"
+      aria-label="反馈内容"
+    />
+    <text wx:if="{{errorMessage}}" class="feedback-error" role="alert">{{errorMessage}}</text>
+  </view>
+  <button class="feedback-submit" bindtap="onSubmit" loading="{{submitting}}"
+    disabled="{{!hasContent || submitting || submitted}}">
+    {{submitted ? '反馈已提交' : (submitting ? '正在提交' : '提交反馈')}}
+  </button>
+</view>

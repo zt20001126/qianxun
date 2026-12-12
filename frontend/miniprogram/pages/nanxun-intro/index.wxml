@@ -1,10 +1,64 @@
-<view class="nanxun-page">
-  <view class="history-card">
-    <image class="history-image" src="{{baijianlouHero}}" mode="aspectFill" aria-label="南浔百间楼水乡风貌" />
-    <view class="history-copy">
-      <text class="history-title" aria-role="heading">南浔古镇</text>
-      <text class="history-paragraph">南浔位于浙江湖州，南宋时建镇。到了清代，辑里湖丝远销海外，南浔成为重要的生丝集散地。</text>
-      <text class="history-paragraph">百间楼沿河而建，留存着白墙青瓦的水乡民居。丝商留下的小莲庄和嘉业堂藏书楼，也见证了古镇的丝业往事。</text>
+<view class="stay-guide">
+  <view class="schedule-card">
+    <view class="stay-times">
+      <view class="stay-time">
+        <text class="guide-label">入住时间</text>
+        <view class="stay-value"><text>{{checkInTime}}</text><text class="stay-qualifier">后</text></view>
+      </view>
+      <view class="stay-time">
+        <text class="guide-label">退房时间</text>
+        <view class="stay-value"><text>{{checkOutTime}}</text><text class="stay-qualifier">前</text></view>
+      </view>
+    </view>
+    <view class="breakfast-row">
+      <text class="guide-label">早餐时间</text>
+      <text class="breakfast-value">{{breakfastEndTime}} 前</text>
     </view>
   </view>
+
+  <view class="services-card">
+    <view class="service-row">
+      <qx-icon class="service-icon" name="wifi" size="40" aria-hidden="true" />
+      <view class="service-copy">
+        <text class="guide-label" aria-role="heading">Wi-Fi 密码</text>
+        <text class="wifi-password" selectable="true">{{wifiPassword}}</text>
+      </view>
+      <button class="copy-button" size="mini" hover-class="copy-button-pressed" bindtap="onCopyPassword">
+        <view class="copy-label">
+          <qx-icon name="copy" size="28" aria-hidden="true" />
+          <text>复制密码</text>
+        </view>
+      </button>
+    </view>
+  </view>
+
+  <view class="voice-card">
+    <view class="service-row">
+      <qx-icon class="service-icon" name="sparkles-celadon" size="40" aria-hidden="true" />
+      <view class="service-copy">
+        <text class="guide-label" aria-role="heading">智能客控</text>
+        <text class="service-description">点击试听，或直接对房内小度说</text>
+      </view>
+    </view>
+    <view class="voice-examples">
+      <view wx:for="{{voiceExamples}}" wx:key="id"
+        class="voice-row {{activeVoiceId === item.id && voiceState === 'playing' ? 'voice-row-playing' : ''}}">
+        <text class="voice-command">{{item.command}}</text>
+        <button class="voice-button" size="mini" hover-class="voice-button-pressed" data-id="{{item.id}}" bindtap="onVoiceTap"
+          aria-label="{{activeVoiceId !== item.id ? '播放' : voiceState === 'playing' ? '暂停' : voiceState === 'paused' ? '继续播放' : '正在加载'}}：{{item.action}}语音示例"
+          disabled="{{activeVoiceId === item.id && voiceState === 'loading'}}">
+          <view class="voice-button-label">
+            <view wx:if="{{activeVoiceId !== item.id || voiceState !== 'loading'}}"
+              class="{{activeVoiceId === item.id && voiceState === 'playing' ? 'voice-icon-pause' : 'voice-icon-play'}}" aria-hidden="true"></view>
+            <text>{{activeVoiceId !== item.id ? '播放' : voiceState === 'playing' ? '暂停' : voiceState === 'paused' ? '继续' : '加载'}}</text>
+          </view>
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <button class="contact-button" hover-class="contact-button-pressed" bindtap="onContactTap">
+    <image class="contact-icon" src="/assets/orders-phone-call-white.svg" mode="aspectFit" aria-hidden="true" />
+    <text>联系管家</text>
+  </button>
 </view>

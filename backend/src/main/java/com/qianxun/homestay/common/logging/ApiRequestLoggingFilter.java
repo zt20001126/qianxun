@@ -51,12 +51,15 @@ public class ApiRequestLoggingFilter extends OncePerRequestFilter {
             FilterChain filterChain) throws ServletException, IOException {
         long startedAt = System.nanoTime();
         int status = HttpServletResponse.SC_OK;
-        // 保存资料的正文包含个人照片，从缓存和请求日志中排除。
+        // 个人资料可能带照片，反馈正文可能含个人信息，两者均从缓存和请求日志中排除。
+        String path = UrlPathHelper.defaultInstance.getPathWithinApplication(request);
         boolean profileUpdate = HttpMethod.PUT.matches(request.getMethod())
-                && "/api/app/members/me".equals(UrlPathHelper.defaultInstance.getPathWithinApplication(request));
+                && "/api/app/members/me".equals(path);
+        boolean feedbackSubmit = HttpMethod.POST.matches(request.getMethod())
+                && "/api/app/feedback".equals(path);
         ContentCachingRequestWrapper cachedRequest = new ContentCachingRequestWrapper(request, REQUEST_BODY_CACHE_LIMIT);
         try {
-            filterChain.doFilter(profileUpdate ? request : cachedRequest, response);
+            filterChain.doFilter(profileUpdate || feedbackSubmit ? request : cachedRequest, response);
             status = response.getStatus();
         } catch (IOException | ServletException | RuntimeException exception) {
             status = response.getStatus() >= HttpServletResponse.SC_BAD_REQUEST
@@ -67,6 +70,7 @@ public class ApiRequestLoggingFilter extends OncePerRequestFilter {
             long durationMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAt);
             String query = sanitizeQuery(request.getQueryString());
             String body = profileUpdate ? "[member profile omitted]"
+                    : feedbackSubmit ? "[member feedback omitted]"
                     : request.getRequestURI().startsWith("/api/admin/agent/")
                     ? "[agent content omitted]"
                     : request.getRequestURI().startsWith("/api/payment/wechat/notify/")

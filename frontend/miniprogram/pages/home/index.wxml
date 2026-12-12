@@ -86,8 +86,8 @@
       <text>民宿位置</text>
     </navigator>
     <navigator class="quick-entry" url="/pages/nanxun-intro/index" hover-class="quick-entry-pressed">
-      <view class="quick-icon"><qx-icon name="arch-bridge" size="40" /></view>
-      <text>了解南浔</text>
+      <view class="quick-icon"><qx-icon name="file-text" size="40" /></view>
+      <text>入住指南</text>
     </navigator>
   </view>
 
@@ -100,15 +100,15 @@
     </view>
   </view>
 
-  <view class="nanxun-banner" role="button" aria-label="了解南浔古镇" hover-class="nanxun-banner-pressed" data-type="nanxun" bindtap="onGuideTap">
+  <navigator class="nanxun-banner" url="/pages/nanxun-intro/index" aria-label="查看芊浔民宿入住指南" hover-class="nanxun-banner-pressed">
     <image class="banner-image" src="{{baijianlouHero}}" mode="aspectFill" />
     <view class="banner-shade"></view>
     <view class="banner-copy">
-      <text class="banner-title">走进南浔古镇</text>
-      <text class="banner-subtitle">百间楼夜色 · 江南水乡韵</text>
-      <view class="banner-action">了解南浔 <qx-icon name="chevron-right-white" size="24" /></view>
+      <text class="banner-title">芊浔民宿</text>
+      <text class="banner-subtitle">入住退房 · 早餐 · 客房服务</text>
+      <view class="banner-action">入住指南 <qx-icon name="chevron-right-white" size="24" /></view>
     </view>
-  </view>
+  </navigator>
 
   <booking-calendar
     visible="{{calendarVisible}}"
