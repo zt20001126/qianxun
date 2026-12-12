@@ -91,6 +91,15 @@
     </navigator>
   </view>
 
+  <view class="promo-card">
+    <video wx:if="{{promoPlaying}}" class="promo-media" src="{{promoVideo}}" poster="{{promoPoster}}"
+      autoplay="{{true}}" controls="{{true}}" object-fit="contain" binderror="onPromoError" />
+    <view wx:else class="promo-cover" bindtap="onPromoPlay" role="button" aria-label="播放芊浔民宿宣传片">
+      <image class="promo-image" src="{{promoPoster}}" mode="widthFix" />
+      <view class="promo-play" aria-hidden="true"><view class="promo-triangle"></view></view>
+    </view>
+  </view>
+
   <view class="nanxun-banner" role="button" aria-label="了解南浔古镇" hover-class="nanxun-banner-pressed" data-type="nanxun" bindtap="onGuideTap">
     <image class="banner-image" src="{{baijianlouHero}}" mode="aspectFill" />
     <view class="banner-shade"></view>

@@ -43,9 +43,10 @@
 | `PAGE_PHOTOS.baijianlouHero`（COS） | 首页主视觉和南浔横幅、登录、邀请页、支付成功页、「我的」名片背景 | 多处使用 `aspectFill`；各页面的容器尺寸、位置、裁剪和遮罩都是现有视觉的一部分 |
 | `PAGE_PHOTOS.innIntroEntrance`（COS） | 民宿介绍页头图 | 门头实拍，`aspectFill`，使用渐变保证品牌文字可读 |
 | `PAGE_PHOTOS.innIntroCourtyard`（COS） | 民宿介绍页庭院卡片 | 公共庭院实拍，按 16:9 展示 |
+| `PROMO_VIDEO_URL`、`PAGE_PHOTOS.promoCover`（COS） | 首页快捷入口下方 | 宣传视频以用户确认的石桥水乡设计图作满幅封面；卡片不另设标题，居中播放按钮，点击播放 |
 | `PAGE_PHOTOS.roomsDecoration`（COS） | 可订房间页顶部 | `aspectFill`，与房间卡片列表构成页面顶部区域 |
 | `COS /miniprogram/guides/nanxun-guide-map-051fc0e351a50afa.webp` | 周边游玩、坐船路线 | 周边游玩默认展示完整导览地图，向下浏览后收起为可展开的地图入口，也可手动收起；坐船路线聚焦蓝色航线。展开的地图均可点击放大 |
-| `PAGE_PHOTOS.innLane`、`PAGE_PHOTOS.innEntrance`（COS） | 民宿位置 | 两张到店实拍图，支持全屏查看 |
+| `PAGE_PHOTOS.innLane`、`PAGE_PHOTOS.innEntrance`（COS） | 民宿位置 | 两张到店照片，支持全屏查看；巷口图依据实拍经 AI 移除车辆和椅子并加入现有红布 |
 | `COS /miniprogram/guides/boat-walk-*.jpg`、`parking-walk-*.jpg` | 坐船路线、停车场 | 进入对应详情时按需加载步行实拍，箭头使用本地 SVG |
 | `PAGE_PHOTOS.mallScene`（COS） | 商城顶部 · 广惠桥晨市 | `310rpx` 高，`aspectFill`，保留底部不对称弧线和暖白渐隐 |
 | `PAGE_PHOTOS.memberScene`（COS） | 会员中心顶部 · 小莲庄荷塘 | `460rpx` 高，通栏 `aspectFill`，暖米白渐隐 |
