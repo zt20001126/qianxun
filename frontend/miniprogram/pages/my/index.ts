@@ -150,6 +150,11 @@ Page({
     callBusinessPhone()
   },
 
+  /** 打开意见反馈表单。 */
+  onFeedbackTap() {
+    this.openEntry('/pages/feedback/index')
+  },
+
   onInvitationTap() {
     this.openEntry('/pages/invitation/index')
   },

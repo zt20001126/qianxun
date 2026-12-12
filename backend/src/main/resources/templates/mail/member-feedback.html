@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>芊浔民宿 · 新意见反馈</title>
+</head>
+<body style="margin:0;background:#fbf5ef;color:#292522;font-family:Arial,'Microsoft YaHei',sans-serif">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+    <tr><td align="center" style="padding:24px 12px">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0"
+             style="max-width:600px;background:#fffcf9;border:1px solid #e8e0d4;border-radius:12px">
+        <tr><td style="padding:24px">
+          <h1 style="margin:0 0 24px;color:#512a18;font-size:22px">芊浔民宿 · 新意见反馈</h1>
+          <h2 style="margin:0 0 10px;font-size:16px">反馈内容</h2>
+          <div style="padding:16px;background:#f7efe8;border-radius:8px;font-size:16px;line-height:1.7;overflow-wrap:anywhere;word-break:break-word"><th:block th:each="line, status : ${contentLines}"><span th:text="${line}"></span><br th:unless="${status.last}"></th:block></div>
+          <div style="margin-top:22px;font-size:15px;line-height:1.8">
+            <div>提交人：<span th:text="${nickname}"></span></div>
+            <div>会员 ID：<span th:text="${memberId}"></span></div>
+            <div>会员手机号：<strong th:text="${phone}"></strong></div>
+            <div>提交时间：<span th:text="${submittedAt}"></span>（北京时间）</div>
+          </div>
+          <p style="margin:22px 0 0;color:#7a726b;font-size:13px">本邮件由芊浔民宿小程序自动发送。</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>

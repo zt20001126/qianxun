@@ -20,6 +20,7 @@
     "pages/order-detail/index",
     "pages/member-center/index",
     "pages/my/index",
+    "pages/feedback/index",
     "pages/personal-info/index",
     "pages/invitation/index",
     "pages/invitation-entry/index",
