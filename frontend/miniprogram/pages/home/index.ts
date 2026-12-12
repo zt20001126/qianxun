@@ -1,5 +1,5 @@
 /** 小程序首页：展示水乡品牌视觉、行程选择和导览入口。 */
-import { PAGE_PHOTOS } from '../../config'
+import { PAGE_PHOTOS, PROMO_VIDEO_URL } from '../../config'
 import { fadeCustomNavigation } from '../../utils/navigation-fade'
 import { listRooms } from '../../services/rooms'
 import type { AppRoomSummary } from '../../types/room'
@@ -33,6 +33,9 @@ interface HomePageData {
   calendarVisible: boolean
   guideVisible: boolean
   guide: GuideContent
+  promoVideo: string
+  promoPoster: string
+  promoPlaying: boolean
 }
 
 const GUIDE_CONTENT: Record<string, GuideContent> = {
@@ -61,6 +64,9 @@ Page({
 
   data: {
     baijianlouHero: PAGE_PHOTOS.baijianlouHero,
+    promoVideo: PROMO_VIDEO_URL,
+    promoPoster: PAGE_PHOTOS.promoCover,
+    promoPlaying: false,
     statusBarHeight: 0,
     navigationHeight: 44,
     navigationBackgroundOpacity: 0,
@@ -117,6 +123,22 @@ Page({
   onPullDownRefresh() {
     void this.loadAvailableRooms(this.data.checkIn, this.data.checkOut)
       .finally(() => wx.stopPullDownRefresh())
+  },
+
+  /** 离开首页时卸载播放器，避免后台继续播放。 */
+  onHide() {
+    this.setData({ promoPlaying: false })
+  },
+
+  /** 用户主动点击后再加载宣传视频。 */
+  onPromoPlay() {
+    this.setData({ promoPlaying: true })
+  },
+
+  /** 播放失败时恢复封面，允许用户重试。 */
+  onPromoError() {
+    this.setData({ promoPlaying: false })
+    wx.showToast({ title: '视频加载失败，请稍后重试', icon: 'none' })
   },
 
   async loadAvailableRooms(checkIn: string, checkOut: string) {
