@@ -1,21 +1,35 @@
-<view class="feedback-page">
+<view class="feedback-page" aria-hidden="{{submitted}}">
   <view class="feedback-card">
     <label class="feedback-label" for="feedback-content">反馈内容</label>
+    <view wx:if="{{submitted}}" class="feedback-input feedback-input-preview">{{content}}</view>
     <textarea
+      wx:else
       id="feedback-content"
       class="feedback-input"
       placeholder-class="feedback-placeholder"
       placeholder="请描述你遇到的问题或想提的建议"
       value="{{content}}"
       maxlength="{{maxLength}}"
-      disabled="{{submitting || submitted}}"
+      disabled="{{submitting}}"
       bindinput="onContentInput"
       aria-label="反馈内容"
     />
     <text wx:if="{{errorMessage}}" class="feedback-error" role="alert">{{errorMessage}}</text>
   </view>
-  <button class="feedback-submit" bindtap="onSubmit" loading="{{submitting}}"
-    disabled="{{!hasContent || submitting || submitted}}">
-    {{submitted ? '反馈已提交' : (submitting ? '正在提交' : '提交反馈')}}
+  <button wx:if="{{!submitted}}" class="feedback-submit" bindtap="onSubmit" loading="{{submitting}}"
+    disabled="{{!hasContent || submitting}}">
+    {{submitting ? '正在提交' : '提交反馈'}}
   </button>
+</view>
+
+<view wx:if="{{submitted}}" class="feedback-success-overlay" catchtouchmove="onSuccessTouchMove">
+  <view class="feedback-success-dialog" role="dialog" aria-modal="true" aria-label="意见反馈提交成功">
+    <view class="feedback-success-icon" aria-hidden="true"><view class="feedback-success-check" /></view>
+    <text class="feedback-success-title">已提交</text>
+    <view class="feedback-success-copy">
+      <text>已收到你的意见反馈。</text>
+      <text class="feedback-success-note">请勿重复提交。</text>
+    </view>
+    <button class="feedback-return" hover-class="feedback-return-pressed" bindtap="onReturnToMy">返回我的</button>
+  </view>
 </view>

@@ -38,6 +38,12 @@ page {
   color: #7a726b;
 }
 
+.feedback-input-preview {
+  overflow: hidden;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 .feedback-error {
   display: block;
   margin-top: 16rpx;
@@ -46,12 +52,11 @@ page {
   line-height: 1.5;
 }
 
-.feedback-submit {
+.feedback-submit, .feedback-return {
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  margin-top: 28rpx;
   padding: 0 24rpx;
   border-radius: 24rpx;
   color: #fff;
@@ -60,11 +65,121 @@ page {
   line-height: 96rpx;
 }
 
-.feedback-submit::after {
+.feedback-submit {
+  margin-top: 28rpx;
+}
+
+.feedback-submit::after, .feedback-return::after {
   border: 0;
 }
 
 .feedback-submit[disabled] {
   color: #6f3b1a;
   background: #f5e5d6;
+}
+
+/* 提交成功后在页面中间显示确认弹窗，遮罩保留表单上下文。 */
+.feedback-success-overlay {
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24rpx 48rpx calc(24rpx + env(safe-area-inset-bottom));
+  background: rgba(41, 37, 34, .34);
+}
+
+.feedback-success-dialog {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560rpx;
+  padding: 38rpx 36rpx 32rpx;
+  border: 1rpx solid #e8e0d4;
+  border-radius: 36rpx;
+  background: #fffcf9 linear-gradient(180deg, #f7efe8 0, #fffcf9 168rpx);
+  box-shadow: 0 8rpx 24rpx rgba(81, 42, 24, .12);
+  text-align: center;
+}
+
+.feedback-success-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 92rpx;
+  height: 92rpx;
+  margin: 0 auto 24rpx;
+  border: 1rpx solid #e8e0d4;
+  border-radius: 50%;
+  background: #fffcf9;
+}
+
+/* 双层圆底把成功图标与暖杏色卡片顶部区分开。 */
+.feedback-success-icon::before {
+  position: absolute;
+  top: 8rpx;
+  right: 8rpx;
+  bottom: 8rpx;
+  left: 8rpx;
+  border-radius: 50%;
+  background: #f5e5d6;
+  content: '';
+}
+
+.feedback-success-check {
+  position: relative;
+  width: 34rpx;
+  height: 17rpx;
+  margin-top: -6rpx;
+  border-bottom: 6rpx solid #98501f;
+  border-left: 6rpx solid #98501f;
+  border-radius: 3rpx;
+  transform: rotate(-45deg);
+}
+
+.feedback-success-title {
+  display: block;
+  color: #512a18;
+  font-size: 40rpx;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.feedback-success-copy {
+  margin-top: 16rpx;
+  color: #292522;
+  font-size: 30rpx;
+  line-height: 1.5;
+}
+
+.feedback-success-copy text {
+  display: block;
+}
+
+.feedback-success-note {
+  margin-top: 6rpx;
+  color: #7a726b;
+  font-size: 26rpx;
+}
+
+/* 覆盖微信原生按钮的默认宽度约束，与卡片内容对齐。 */
+button.feedback-return {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin: 32rpx 0 0;
+  border-radius: 24rpx;
+  background: #98501f linear-gradient(180deg, #98501f, #8b4d25);
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 88rpx;
+}
+
+button.feedback-return-pressed {
+  background: #6f3b1a;
 }
