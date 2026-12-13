@@ -1,6 +1,6 @@
 /** 小程序后端 HTTPS 地址。 */
-// export const API_BASE_URL = 'https://qianxunadmin.site'
-export const API_BASE_URL = 'http://192.168.1.4:8080'
+export const API_BASE_URL = 'https://qianxunadmin.site'
+// export const API_BASE_URL = 'http://192.168.1.4:8080'
 export const DEFAULT_AVATAR_PATH = '/assets/member-default-avatar.jpg'
 /** 小程序统一展示的民宿地址。 */
 export const STORE_ADDRESS = '南浔古镇宝善街167号'
