@@ -5,10 +5,17 @@ import { login, phoneLogin } from '../../services/auth'
 import { getValidToken, saveSession } from '../../utils/session'
 import { consumePendingInvitation } from '../../utils/invitation'
 import { isValidMainlandPhone } from '../../utils/phone'
+import { callBusinessPhone } from '../../utils/business-contact'
+
+// 与微信授权接口现有绑定冲突提示保持一致。
+const BINDING_CONFLICT_MESSAGE = '账号绑定信息存在冲突，请联系管理员处理'
 
 interface LoginPageData {
+  baijianlouHero: string
+  loginCardWaterTown: string
   loading: boolean
   errorMessage: string
+  bindingConflictVisible: boolean
   agreedTerms: boolean
   loginMode: 'wechat' | 'phone'
   phone: string
@@ -19,8 +26,10 @@ Page({
 
   data: {
     baijianlouHero: PAGE_PHOTOS.baijianlouHero,
+    loginCardWaterTown: PAGE_PHOTOS.loginCardWaterTown,
     loading: false,
     errorMessage: '',
+    bindingConflictVisible: false,
     agreedTerms: false,
     loginMode: 'wechat',
     phone: '',
@@ -80,6 +89,19 @@ Page({
     wx.navigateTo({ url: `/pages/agreement/index?type=${type}` })
   },
 
+  /** 关闭冲突提示，返回当前登录页。 */
+  closeBindingConflict() {
+    this.setData({ bindingConflictVisible: false })
+  },
+
+  /** 使用商家统一联系电话发起拨号。 */
+  contactBusiness() {
+    callBusinessPhone()
+  },
+
+  /** 弹窗打开时阻止背景滚动。 */
+  onBindingConflictTouchMove() {},
+
   async onPhoneAuthorized(event: { detail: { code?: string; errMsg?: string; errno?: number } }) {
     if (!this.data.agreedTerms) {
       wx.showToast({ title: '请先勾选同意用户协议与隐私协议', icon: 'none' })
@@ -104,7 +126,12 @@ Page({
       void consumePendingInvitation()
       this.returnAfterLogin()
     } catch (error) {
-      this.setData({ errorMessage: error instanceof Error ? error.message : '登录失败，请稍后重试' })
+      const message = error instanceof Error ? error.message : '登录失败，请稍后重试'
+      if (message === BINDING_CONFLICT_MESSAGE) {
+        this.setData({ bindingConflictVisible: true })
+      } else {
+        this.setData({ errorMessage: message })
+      }
     } finally {
       this.setData({ loading: false })
     }

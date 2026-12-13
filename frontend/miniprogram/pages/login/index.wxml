@@ -1,4 +1,4 @@
-<view class="page-shell">
+<view class="page-shell" aria-hidden="{{bindingConflictVisible}}">
   <view class="hero-scene">
     <image class="hero-background" src="{{baijianlouHero}}" mode="aspectFill" />
     <view class="hero-wash"></view>
@@ -63,7 +63,7 @@
       <text class="login-mode-link {{loginMode === 'wechat' ? 'login-mode-link-subdued' : ''}}" bindtap="onLoginModeToggle">{{loginMode === 'wechat' ? '手机号登录' : '微信授权登录'}}</text>
     </view>
 
-    <image class="card-river-art" src="../../assets/login-card-water-town.webp" mode="aspectFill" />
+    <image class="card-river-art" src="{{loginCardWaterTown}}" mode="aspectFill" />
   </view>
 
   <view class="scenery">
@@ -72,6 +72,17 @@
     <view class="footer-boat">
       <view class="boat-sail"></view>
       <view class="boat-hull"></view>
+    </view>
+  </view>
+</view>
+
+<view wx:if="{{bindingConflictVisible}}" class="binding-conflict-overlay" catchtouchmove="onBindingConflictTouchMove">
+  <view class="binding-conflict-dialog" role="dialog" aria-modal="true" aria-label="账号绑定冲突">
+    <text class="binding-conflict-title">账号绑定冲突</text>
+    <text class="binding-conflict-message">账号绑定信息存在冲突，请联系商家处理。</text>
+    <view class="binding-conflict-actions">
+      <button class="binding-conflict-button binding-conflict-close" bindtap="closeBindingConflict">关闭</button>
+      <button class="binding-conflict-button binding-conflict-contact" bindtap="contactBusiness">联系商家</button>
     </view>
   </view>
 </view>

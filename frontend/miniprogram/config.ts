@@ -17,6 +17,7 @@ export const PROMO_VIDEO_URL = 'https://qianxun-1536638067.cos.ap-shanghai.myqcl
 /** 页面共用的实拍图和装饰图地址，文件名随图片内容更新。 */
 export const PAGE_PHOTOS = {
   baijianlouHero: GUIDE_IMAGE_BASE_URL + 'login-baijianlou-hero-575aa49e1d4ba0ee.jpg',
+  loginCardWaterTown: GUIDE_IMAGE_BASE_URL + 'login-card-water-town-c59d887bdae16e08.png',
   roomsDecoration: GUIDE_IMAGE_BASE_URL + 'decoration-baijianlou-houses-3ad57fb56ae0f344.jpg',
   innIntroEntrance: GUIDE_IMAGE_BASE_URL + 'entrance-0dcc7e54a89c096a.jpg',
   innIntroCourtyard: GUIDE_IMAGE_BASE_URL + 'courtyard-045bac43c4dc3372.jpg',
