@@ -1,0 +1,5 @@
+/* 客房和商品共用胶囊外观，透明触控区至少高 44px。 */
+button.detail-button { position: relative; display: flex; flex: 0 0 156rpx; width: 156rpx; min-width: 156rpx; max-width: 156rpx; height: 88rpx; min-height: 44px; align-items: center; justify-content: center; box-sizing: border-box; margin: 0 0 0 auto; padding: 0; border-radius: 999rpx; color: #fff; background: transparent; font-size: 24rpx; font-weight: 500; line-height: 1; white-space: nowrap; }
+.detail-button::before { content: ""; position: absolute; top: 50%; right: 0; left: 0; height: 58rpx; transform: translateY(-50%); border-radius: inherit; background: #8b4d25; box-shadow: 0 4rpx 12rpx rgba(35, 31, 29, .08); pointer-events: none; }
+.detail-button-pressed::before { background: #6f3b1a; }
+.detail-button-label { position: relative; }

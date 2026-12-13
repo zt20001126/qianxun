@@ -21,7 +21,7 @@
           <text wx:if="{{item.description}}" class="product-description">{{item.description}}</text>
           <view class="product-card-bottom">
             <view class="price"><text>¥{{item.price}}</text><text>/件</text></view>
-            <button class="detail-button" aria-label="查看{{item.name}}详情" data-id="{{item.id}}" catchtap="onDetailTap">查看详情</button>
+            <button class="detail-button" hover-class="detail-button-pressed" hover-start-time="0" aria-label="查看{{item.name}}详情" data-id="{{item.id}}" catchtap="onDetailTap"><text class="detail-button-label">查看详情</text></button>
           </view>
         </view>
       </view>
