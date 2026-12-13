@@ -28,7 +28,7 @@
       <view class="product-copy"><text class="title">{{product.name}}</text><text class="description">{{product.description}}</text><text class="price">¥{{product.price}}</text></view>
     </view>
 
-    <view class="card">
+    <view wx:if="{{(preview.fulfillment_type || product.fulfillment_type) !== 'OFFLINE'}}" class="card">
       <view class="section-heading"><view class="section-rail"></view><text>收货信息</text></view>
       <view class="form-row"><label for="mall-recipient">收货人 <text class="required">*</text></label><input id="mall-recipient" maxlength="80" disabled="{{!!pending}}" value="{{recipientName}}" placeholder="请输入收货人姓名" bindinput="onName" /></view>
       <view class="form-row"><label for="mall-phone">手机号 <text class="required">*</text></label><input id="mall-phone" type="number" maxlength="11" disabled="{{!!pending}}" value="{{recipientPhone}}" placeholder="请输入收货手机号" bindinput="onPhone" /></view>

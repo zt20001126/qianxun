@@ -163,12 +163,16 @@ public class PointsBalanceServiceImpl implements PointsBalanceService {
 
     private PointsRedemptionQuote calculateForMember(
             MemberEntity member, BigDecimal roomAmount, Integer pointsUsed, LocalDateTime now) {
+        return calculator.calculate(roomAmount, member.getGrowthPoints(), availableForLockedMember(member, now), pointsUsed);
+    }
+
+    @Override
+    public int availableForLockedMember(MemberEntity member, LocalDateTime now) {
         // 微信超时但渠道结果未确认时继续保留预占，避免不同业务重复使用积分。
         long reservedPoints = (long) bookingLockMapper.sumReservedPoints(member.getId(), now)
                 + mallPaymentReservationMapper.sumReservedPoints(member.getId(), now);
         int balance = member.getPoints() == null ? 0 : member.getPoints();
-        int availablePoints = (int) Math.max(0L, (long) balance - reservedPoints);
-        return calculator.calculate(roomAmount, member.getGrowthPoints(), availablePoints, pointsUsed);
+        return (int) Math.max(0L, (long) balance - reservedPoints);
     }
 
     private LocalDateTime now() {

@@ -13,10 +13,8 @@ import com.qianxun.homestay.modules.mall.vo.MallOrderPageVO;
 import com.qianxun.homestay.modules.mall.vo.MallOrderVO;
 import com.qianxun.homestay.modules.member.entity.MemberEntity;
 import com.qianxun.homestay.modules.member.mapper.MemberMapper;
-import com.qianxun.homestay.modules.points.entity.PointsLogEntity;
-import com.qianxun.homestay.modules.points.enums.PointsLogType;
-import com.qianxun.homestay.modules.points.mapper.PointsLogMapper;
-import java.math.RoundingMode;
+import com.qianxun.homestay.modules.mall.service.MallPointsRewardService;
+import com.qianxun.homestay.modules.mall.mapper.MallRefundMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,12 +24,15 @@ import org.springframework.transaction.annotation.Transactional;
 public class MallOrderServiceImpl implements MallOrderService {
     private final MallOrderMapper orderMapper;
     private final MemberMapper memberMapper;
-    private final PointsLogMapper pointsLogMapper;
+    private final MallPointsRewardService rewards;
+    private final MallRefundMapper refunds;
 
-    public MallOrderServiceImpl(MallOrderMapper orderMapper, MemberMapper memberMapper, PointsLogMapper pointsLogMapper) {
+    public MallOrderServiceImpl(MallOrderMapper orderMapper, MemberMapper memberMapper,
+            MallPointsRewardService rewards, MallRefundMapper refunds) {
         this.orderMapper = orderMapper;
         this.memberMapper = memberMapper;
-        this.pointsLogMapper = pointsLogMapper;
+        this.rewards = rewards;
+        this.refunds = refunds;
     }
     @Override
     @Transactional(readOnly = true)
@@ -53,7 +54,10 @@ public class MallOrderServiceImpl implements MallOrderService {
         if (order == null) throw new BusinessException(HttpStatus.NOT_FOUND, "商城订单不存在");
         return toAppDetailVO(order);
     }
-    @Override public MallOrderVO findById(Long id) { return toVO(requireOrder(id, false)); }
+    @Override public MallOrderVO findById(Long id) { MallOrderEntity order = requireOrder(id, false);
+        var refund = refunds.findLatest(id);
+        return toVO(order, refund == null ? null : refund.getStatus());
+    }
 
     @Override @Transactional public MallOrderVO ship(Long id, MallShipRequest request) {
         MallOrderEntity order = requireOrder(id, true);
@@ -78,34 +82,8 @@ public class MallOrderServiceImpl implements MallOrderService {
         }
         MemberEntity member = memberMapper.findByIdForUpdate(order.getMemberId());
         if (member == null) throw new BusinessException(HttpStatus.INTERNAL_SERVER_ERROR, "订单会员不存在");
-        int reward;
-        int balance;
-        int growth;
-        try {
-            reward = order.getPaidAmount().setScale(0, RoundingMode.DOWN).intValueExact();
-            balance = Math.addExact(member.getPoints(), reward);
-            growth = Math.addExact(member.getGrowthPoints(), reward);
-        } catch (ArithmeticException exception) {
-            throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "积分超出可记录范围");
-        }
-        String refNo = "ORDER_REWARD:MALL:" + id;
-        if (pointsLogMapper.existsByRefNo(refNo)) {
-            throw new BusinessException(HttpStatus.CONFLICT, "订单奖励流水与订单状态不一致");
-        }
-        if (orderMapper.markCompleted(id) != 1 || memberMapper.updateRewardBalances(member.getId(), balance, growth) != 1) {
-            throw new BusinessException(HttpStatus.CONFLICT, "订单状态或积分余额更新失败");
-        }
-        PointsLogEntity log = new PointsLogEntity();
-        log.setMemberId(member.getId());
-        log.setMallOrderId(id);
-        log.setType(PointsLogType.ORDER_REWARD);
-        log.setPoints(reward);
-        log.setGrowthPoints(reward);
-        log.setBalanceAfter(balance);
-        log.setAmount(order.getPaidAmount());
-        log.setRefNo(refNo);
-        log.setRemark("商城订单完成奖励");
-        if (pointsLogMapper.insert(log) != 1) throw new BusinessException(HttpStatus.INTERNAL_SERVER_ERROR, "积分流水写入失败");
+        if (orderMapper.markCompleted(id) != 1) throw new BusinessException(HttpStatus.CONFLICT, "订单状态已变化");
+        rewards.award(member, order);
         return toVO(requireOrder(id, false));
     }
 
@@ -124,8 +102,10 @@ public class MallOrderServiceImpl implements MallOrderService {
         return new MallOrderQueryRequest(request.status(), keyword, request.page(), request.size());
     }
 
-    private MallOrderVO toVO(MallOrderEntity order) {
-        return new MallOrderVO(order.getId(), order.getOrderNo(), order.getMemberId(), order.getProductName(), order.getProductImage(),
+    private MallOrderVO toVO(MallOrderEntity order) { return toVO(order, null); }
+
+    private MallOrderVO toVO(MallOrderEntity order, String refundStatus) {
+        return new MallOrderVO(order.getFulfillmentType(), refundStatus, order.getId(), order.getOrderNo(), order.getMemberId(), order.getProductName(), order.getProductImage(),
                 order.getQuantity(), order.getTotalAmount().setScale(2).toPlainString(),
                 order.getPaidAmount().setScale(2).toPlainString(), order.getPointsUsed(), order.getRecipientName(),
                 order.getRecipientPhone(), order.getShippingAddress(), order.getStatus(), order.getExpressCompany(),
@@ -134,7 +114,7 @@ public class MallOrderServiceImpl implements MallOrderService {
     }
 
     private AppMallOrderDetailVO toAppDetailVO(MallOrderEntity order) {
-        return new AppMallOrderDetailVO(order.getId(), order.getOrderNo(), order.getProductName(), order.getProductImage(), order.getQuantity(),
+        return new AppMallOrderDetailVO(order.getFulfillmentType(), order.getId(), order.getOrderNo(), order.getProductName(), order.getProductImage(), order.getQuantity(),
                 order.getTotalAmount().setScale(2).toPlainString(), order.getPaidAmount().setScale(2).toPlainString(),
                 order.getPointsUsed(), order.getRecipientName(), order.getRecipientPhone(), order.getShippingAddress(),
                 order.getStatus(), order.getExpressCompany(), order.getTrackingNo(), ApiTime.fromShanghai(order.getPaidAt()),

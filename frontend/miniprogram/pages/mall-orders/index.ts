@@ -30,14 +30,14 @@ function formatMoney(value: string): string {
 }
 
 function toDisplayOrder(order: MallOrder): DisplayOrder {
-  const shippingLabel = order.tracking_no
+  const shippingLabel = order.fulfillment_type === 'OFFLINE' ? '线下使用' : order.tracking_no
     ? `${order.express_company || '快递'}：${order.tracking_no}`
     : order.status === 'PENDING_SHIPMENT' ? '商家正在备货，请耐心等待' : '暂无物流信息'
   return {
     ...order,
     status_label: statusLabels[order.status],
     paid_amount_display: formatMoney(order.paid_amount),
-    shipping_label: shippingLabel,
+    shipping_label: order.fulfillment_type === 'OFFLINE' ? shippingLabel : `线上发货 · ${shippingLabel}`,
   }
 }
 

@@ -37,6 +37,7 @@ class MallPaymentExpiryTest {
         product.setId(1L);
         product.setName("测试商品");
         product.setStatus("ON_SHELF");
+        product.setFulfillmentType(com.qianxun.homestay.modules.mall.enums.MallFulfillmentType.ONLINE);
         product.setPrice(new BigDecimal("1.00"));
         MemberEntity member = new MemberEntity();
         when(products.findById(1L)).thenReturn(product);
@@ -47,7 +48,7 @@ class MallPaymentExpiryTest {
         when(payments.insert(any())).thenReturn(1);
         MallPaymentServiceImpl service = new MallPaymentServiceImpl(products, payments, mock(MallOrderMapper.class),
                 members, points, mock(PointsLogMapper.class), new WechatPayProperties(),
-                mock(OrderNoGenerator.class), mock(ApplicationEventPublisher.class));
+                mock(OrderNoGenerator.class), mock(ApplicationEventPublisher.class), mock(com.qianxun.homestay.modules.mall.service.MallPointsRewardService.class));
         Instant before = Instant.now();
         var payment = service.prepay(2L, new MallPrepayRequest(1L, 1, 0, "收货人", "13800000000", "地址"));
         Instant after = Instant.now();

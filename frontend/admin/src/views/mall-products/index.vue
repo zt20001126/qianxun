@@ -2,12 +2,13 @@
 /** 商城商品管理页面：维护商品资料、展示状态，并以弹窗完成新建和编辑。 */
 import { computed, onMounted, reactive, ref } from 'vue'
 import AdminNoticeDialog from '../../components/AdminNoticeDialog.vue'
-import { MALL_PAGE_SIZE, mallApi, type MallProduct, type MallProductInput } from '../../api/mall'
+import { MALL_PAGE_SIZE, mallApi, type MallProduct, type MallProductInput, type MallFulfillmentType } from '../../api/mall'
 
 interface ProductForm {
   name: string
   description: string
   price: string
+  fulfillmentType: MallFulfillmentType | ''
   images: string[]
 }
 
@@ -32,7 +33,7 @@ const totalPages = computed(() => Math.max(1, Math.ceil(total.value / MALL_PAGE_
 onMounted(() => { void loadProducts() })
 
 function emptyForm(): ProductForm {
-  return { name: '', description: '', price: '', images: [] }
+  return { name: '', description: '', price: '', fulfillmentType: '', images: [] }
 }
 
 async function loadProducts(): Promise<void> {
@@ -62,6 +63,7 @@ function beginEdit(product: MallProduct): void {
     name: product.name,
     description: product.description,
     price: product.price,
+    fulfillmentType: product.fulfillment_type,
     images: [...product.images],
   })
   errorMessage.value = ''
@@ -103,6 +105,11 @@ async function saveProduct(): Promise<void> {
   const name = form.name.trim()
   const description = form.description.trim()
   const price = form.price.trim()
+  const fulfillmentType = form.fulfillmentType
+  if (!fulfillmentType) {
+    errorMessage.value = '请选择商品类型'
+    return
+  }
   if (!name || !description) {
     errorMessage.value = '请填写商品名称和商品描述'
     return
@@ -116,6 +123,7 @@ async function saveProduct(): Promise<void> {
     name,
     description,
     price,
+    fulfillment_type: fulfillmentType,
     images: [...form.images],
   }
   const productId = editingProduct.value?.id
@@ -198,7 +206,7 @@ function messageOf(error: unknown, fallback: string): string {
           </thead>
           <tbody>
             <tr v-for="product in products" :key="product.id">
-              <td><strong>{{ product.name }}</strong></td>
+              <td><strong>{{ product.name }}</strong> · {{ product.fulfillment_type === 'OFFLINE' ? '线下商品' : '线上商品' }}</td>
               <td class="price-cell">¥{{ product.price }}</td>
               <td>
                 <span class="status-pill" :class="product.status === 'ON_SHELF' ? 'is-enabled' : 'is-disabled'">
@@ -253,6 +261,13 @@ function messageOf(error: unknown, fallback: string): string {
               </label>
               <label>价格（元）
                 <input v-model="form.price" class="money-value" inputmode="decimal" maxlength="13" placeholder="如 199.00" required />
+              </label>
+              <label>商品类型
+                <select v-model="form.fulfillmentType" required>
+                  <option value="" disabled>请选择商品类型</option>
+                  <option value="ONLINE">线上商品（发货）</option>
+                  <option value="OFFLINE">线下商品（到店使用）</option>
+                </select>
               </label>
               <label class="form-span">商品描述
                 <textarea v-model="form.description" rows="4" maxlength="10000" placeholder="请填写商品介绍" required />

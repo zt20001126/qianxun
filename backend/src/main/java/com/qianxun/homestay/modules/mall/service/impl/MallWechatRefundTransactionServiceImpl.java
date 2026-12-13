@@ -2,6 +2,7 @@ package com.qianxun.homestay.modules.mall.service.impl;
 
 import com.qianxun.homestay.common.exception.BusinessException;
 import com.qianxun.homestay.modules.mall.domain.MallWechatRefundCommand;
+import com.qianxun.homestay.modules.mall.enums.MallFulfillmentType;
 import com.qianxun.homestay.modules.mall.entity.MallOrderEntity;
 import com.qianxun.homestay.modules.mall.entity.MallPaymentEntity;
 import com.qianxun.homestay.modules.mall.entity.MallRefundEntity;
@@ -46,7 +47,7 @@ public class MallWechatRefundTransactionServiceImpl implements MallWechatRefundT
         }
         MallRefundEntity latest = refunds.findLatest(orderId);
         if ("REFUNDED".equals(order.getStatus()) && latest != null && "SUCCESS".equals(latest.getStatus())) return command(latest, payment);
-        if (!"PENDING_SHIPMENT".equals(order.getStatus())) throw new BusinessException(HttpStatus.CONFLICT, "当前订单不支持自助退款，请联系商家");
+        if (!(order.getFulfillmentType() == MallFulfillmentType.OFFLINE ? "COMPLETED" : "PENDING_SHIPMENT").equals(order.getStatus())) throw new BusinessException(HttpStatus.CONFLICT, "当前订单不支持退款");
         if (latest != null && "PENDING".equals(latest.getStatus())) return command(latest, payment);
         if (latest != null && "SUCCESS".equals(latest.getStatus())) throw new BusinessException(HttpStatus.CONFLICT, "退款流水与订单状态不一致");
         MallRefundEntity refund = new MallRefundEntity();
@@ -80,7 +81,7 @@ public class MallWechatRefundTransactionServiceImpl implements MallWechatRefundT
             }
             return result(refund);
         }
-        if (!"PENDING".equals(refund.getStatus()) || !"PENDING_SHIPMENT".equals(order.getStatus())) {
+        if (!"PENDING".equals(refund.getStatus()) || !(order.getFulfillmentType() == MallFulfillmentType.OFFLINE ? "COMPLETED" : "PENDING_SHIPMENT").equals(order.getStatus())) {
             throw new BusinessException(HttpStatus.CONFLICT, "订单或退款状态已变化");
         }
         MemberEntity member = members.findByIdForUpdate(order.getMemberId());

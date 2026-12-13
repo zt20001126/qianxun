@@ -8,7 +8,9 @@ import com.qianxun.homestay.modules.mall.entity.MallOrderEntity;
 import com.qianxun.homestay.modules.mall.entity.MallPaymentEntity;
 import com.qianxun.homestay.modules.mall.entity.MallProductEntity;
 import com.qianxun.homestay.modules.mall.enums.MallProductStatus;
+import com.qianxun.homestay.modules.mall.enums.MallFulfillmentType;
 import com.qianxun.homestay.modules.mall.enums.MallOrderStatus;
+import com.qianxun.homestay.modules.mall.service.MallPointsRewardService;
 import com.qianxun.homestay.modules.mall.mapper.MallOrderMapper;
 import com.qianxun.homestay.modules.mall.mapper.MallPaymentMapper;
 import com.qianxun.homestay.modules.mall.mapper.MallProductMapper;
@@ -32,6 +34,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.context.ApplicationEventPublisher;
@@ -44,6 +47,9 @@ public class MallPaymentServiceImpl implements MallPaymentService {
     private static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Shanghai");
     /** 商城待支付有效期与客房预支付一致。 */
     private static final int PAYMENT_MINUTES = 5;
+    private static final int RECIPIENT_NAME_LIMIT = 80;
+    private static final int SHIPPING_ADDRESS_LIMIT = 500;
+    private static final Pattern SHIPPING_PHONE = Pattern.compile("^1[3-9]\\d{9}$");
     private final MallProductMapper productMapper;
     private final MallPaymentMapper paymentMapper;
     private final MallOrderMapper orderMapper;
@@ -53,10 +59,11 @@ public class MallPaymentServiceImpl implements MallPaymentService {
     private final WechatPayProperties wechatProperties;
     private final OrderNoGenerator orderNoGenerator;
     private final ApplicationEventPublisher eventPublisher;
+    private final MallPointsRewardService rewards;
 
     public MallPaymentServiceImpl(MallProductMapper productMapper, MallPaymentMapper paymentMapper,
             MallOrderMapper orderMapper, MemberMapper memberMapper, PointsBalanceService pointsService,
-            PointsLogMapper pointsLogMapper, WechatPayProperties wechatProperties, OrderNoGenerator orderNoGenerator, ApplicationEventPublisher eventPublisher) {
+            PointsLogMapper pointsLogMapper, WechatPayProperties wechatProperties, OrderNoGenerator orderNoGenerator, ApplicationEventPublisher eventPublisher, MallPointsRewardService rewards) {
         this.productMapper = productMapper;
         this.paymentMapper = paymentMapper;
         this.orderMapper = orderMapper;
@@ -66,6 +73,7 @@ public class MallPaymentServiceImpl implements MallPaymentService {
         this.wechatProperties = wechatProperties;
         this.orderNoGenerator = orderNoGenerator;
         this.eventPublisher = eventPublisher;
+        this.rewards = rewards;
     }
 
     @Override @Transactional(readOnly = true)
@@ -79,7 +87,7 @@ public class MallPaymentServiceImpl implements MallPaymentService {
         BigDecimal total = product.getPrice().multiply(BigDecimal.valueOf(request.quantity()));
         if (total.precision() - total.scale() > 10) throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "商品总额超出允许范围");
         PointsRedemptionQuote quote = pointsService.calculateForLockedMember(member, total, request.pointsUsed(), LocalDateTime.now(BUSINESS_ZONE));
-        return new MallPreviewVO(money(quote.roomAmount()), quote.availablePoints(), quote.pointsPerYuan(),
+        return new MallPreviewVO(product.getFulfillmentType(), money(quote.roomAmount()), quote.availablePoints(), quote.pointsPerYuan(),
                 quote.maxPointsUsable(), quote.pointsUsed(), money(quote.discountAmount()), money(quote.payAmount()));
     }
 
@@ -116,9 +124,22 @@ public class MallPaymentServiceImpl implements MallPaymentService {
         payment.setTotalAmount(quote.roomAmount());
         payment.setPointsUsed(quote.pointsUsed());
         payment.setAmount(quote.payAmount());
-        payment.setRecipientName(request.recipientName().trim());
-        payment.setRecipientPhone(request.recipientPhone());
-        payment.setShippingAddress(request.shippingAddress().trim());
+        payment.setFulfillmentType(product.getFulfillmentType());
+        if (product.getFulfillmentType() != MallFulfillmentType.OFFLINE) {
+            if (request.recipientName() == null || request.recipientName().isBlank()
+                    || request.recipientPhone() == null
+                    || request.shippingAddress() == null || request.shippingAddress().isBlank()) {
+                throw new BusinessException(HttpStatus.BAD_REQUEST, "请填写完整收货信息");
+            }
+            if (request.recipientName().length() > RECIPIENT_NAME_LIMIT
+                    || request.shippingAddress().length() > SHIPPING_ADDRESS_LIMIT
+                    || !SHIPPING_PHONE.matcher(request.recipientPhone()).matches()) {
+                throw new BusinessException(HttpStatus.BAD_REQUEST, "收货信息格式有误");
+            }
+            payment.setRecipientName(request.recipientName().trim());
+            payment.setRecipientPhone(request.recipientPhone());
+            payment.setShippingAddress(request.shippingAddress().trim());
+        }
         payment.setPaymentMethod((wechatProperties.isEnabled() ? PaymentMethod.WECHAT : PaymentMethod.MOCK).name());
         payment.setStatus(PaymentStatus.PENDING.name());
         payment.setExpiresAt(now.plusMinutes(PAYMENT_MINUTES));
@@ -187,12 +208,20 @@ public class MallPaymentServiceImpl implements MallPaymentService {
         order.setRecipientName(payment.getRecipientName());
         order.setRecipientPhone(payment.getRecipientPhone());
         order.setShippingAddress(payment.getShippingAddress());
-        order.setStatus(MallOrderStatus.PENDING_SHIPMENT.name());
+        order.setFulfillmentType(payment.getFulfillmentType());
+        boolean offline = payment.getFulfillmentType() == MallFulfillmentType.OFFLINE;
+        order.setStatus((offline ? MallOrderStatus.COMPLETED : MallOrderStatus.PENDING_SHIPMENT).name());
+        if (offline) order.setCompletedAt(paidAt);
         order.setPaidAt(paidAt);
         if (orderMapper.insert(order) != 1) throw new BusinessException(HttpStatus.INTERNAL_SERVER_ERROR, "创建商城订单失败");
         if (payment.getPointsUsed() > 0) consumePoints(member, payment, order.getId());
-        if (memberMapper.updateDefaultShipping(memberId, payment.getRecipientName(), payment.getRecipientPhone(),
-                payment.getShippingAddress()) != 1 || paymentMapper.markSuccess(payment.getId(), order.getId(), transactionId, paidAt) != 1) {
+        if (offline) {
+            rewards.award(member, order);
+        } else if (memberMapper.updateDefaultShipping(memberId, payment.getRecipientName(), payment.getRecipientPhone(),
+                payment.getShippingAddress()) != 1) {
+            throw new BusinessException(HttpStatus.CONFLICT, "默认收货资料更新失败");
+        }
+        if (paymentMapper.markSuccess(payment.getId(), order.getId(), transactionId, paidAt) != 1) {
             throw new BusinessException(HttpStatus.CONFLICT, "支付交易状态已变化");
         }
         eventPublisher.publishEvent(new com.qianxun.homestay.modules.notification.event.OrderNotificationEvent(
@@ -218,6 +247,7 @@ public class MallPaymentServiceImpl implements MallPaymentService {
         if (memberMapper.updatePointsBalance(member.getId(), balance) != 1) {
             throw new BusinessException(HttpStatus.INTERNAL_SERVER_ERROR, "积分扣减失败");
         }
+        member.setPoints(balance);
         PointsLogEntity log = new PointsLogEntity();
         log.setMemberId(member.getId());
         log.setMallOrderId(orderId);

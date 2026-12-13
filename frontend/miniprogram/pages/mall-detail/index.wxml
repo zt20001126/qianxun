@@ -21,6 +21,7 @@
     <view class="detail-card">
       <view class="detail-heading">
         <text class="product-title">{{product.name}}</text>
+        <text class="product-description">{{product.fulfillment_type === 'OFFLINE' ? '线下使用' : '线上发货'}}</text>
         <text class="product-label">芊浔好物</text>
       </view>
 

@@ -59,6 +59,12 @@ class MallPurchaseShipmentApiIntegrationTest {
     @Autowired
     private JwtService jwtService;
 
+    @Autowired
+    private com.qianxun.homestay.modules.mall.service.MallPaymentService mallPayments;
+
+    @Autowired
+    private com.qianxun.homestay.modules.mall.service.MallWechatRefundTransactionService mallWechatRefunds;
+
     private long memberId;
     private long otherMemberId;
     private String memberToken;
@@ -79,6 +85,87 @@ class MallPurchaseShipmentApiIntegrationTest {
         memberToken = bearer(jwtService.issueMemberToken(memberId));
         otherMemberToken = bearer(jwtService.issueMemberToken(otherMemberId));
         adminToken = bearer(jwtService.issueAdminToken(1L));
+    }
+
+    @Test
+    void offlinePaymentCompletesAndAdminRefundReversesRewardWithoutNegativeBalance() throws Exception {
+        String created = mockMvc.perform(post("/api/admin/mall/products").header("Authorization", adminToken)
+                        .contentType("application/json").content(productRequest("到店体验", "99.80").replace("ONLINE", "OFFLINE")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.fulfillment_type").value("OFFLINE"))
+                .andReturn().getResponse().getContentAsString();
+        long product = objectMapper.readTree(created).path("data").path("id").asLong();
+        setProductStatus(product, "ON_SHELF");
+        jdbc.update("UPDATE members SET default_shipping_address = ?, points = 30 WHERE id = ?", "原收货地址", memberId);
+        String quoted = mockMvc.perform(post("/api/app/mall/payments").header("Authorization", memberToken)
+                        .contentType("application/json").content(objectMapper.writeValueAsString(Map.of(
+                                "product_id", product, "quantity", 1, "points_used", 30))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.amount").value("98.80"))
+                .andReturn().getResponse().getContentAsString();
+        String payment = objectMapper.readTree(quoted).path("data").path("payment_no").asText();
+        updateProduct(product, "改为发货", "99.80");
+
+        long order = mockPay(payment, memberToken);
+        assertThat(mockPay(payment, memberToken)).isEqualTo(order);
+        mockMvc.perform(get("/api/app/mall/orders/{id}", order).header("Authorization", memberToken))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("COMPLETED"))
+                .andExpect(jsonPath("$.data.fulfillment_type").value("OFFLINE"))
+                .andExpect(jsonPath("$.data.shipping_address").doesNotExist());
+        assertThat(jdbc.queryForObject("SELECT completed_at = paid_at FROM mall_order WHERE id = ?", Boolean.class, order)).isTrue();
+        assertThat(jdbc.queryForObject("SELECT default_shipping_address FROM members WHERE id = ?", String.class, memberId))
+                .isEqualTo("原收货地址");
+        assertThat(jdbc.queryForObject("SELECT points FROM members WHERE id = ?", Integer.class, memberId)).isEqualTo(98);
+        assertThat(jdbc.queryForObject("SELECT growth_points FROM members WHERE id = ?", Integer.class, memberId)).isEqualTo(98);
+        mockMvc.perform(post("/api/app/mall/orders/{id}/refund", order).header("Authorization", memberToken))
+                .andExpect(status().isConflict());
+        mockMvc.perform(post("/api/admin/mall/orders/{id}/refund", order).header("Authorization", memberToken))
+                .andExpect(status().isForbidden());
+
+        jdbc.update("UPDATE members SET points = 5 WHERE id = ?", memberId);
+        assertThat(callConcurrently(() -> mockMvc.perform(post("/api/admin/mall/orders/{id}/refund", order)
+                        .header("Authorization", adminToken))
+                .andExpect(jsonPath("$.data.status").value("SUCCESS"))
+                .andReturn().getResponse().getStatus())).containsExactly(200, 200);
+        mockMvc.perform(get("/api/admin/mall/orders/{id}", order).header("Authorization", adminToken))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("REFUNDED"))
+                .andExpect(jsonPath("$.data.refund_status").value("SUCCESS"));
+        assertThat(jdbc.queryForObject("SELECT points FROM members WHERE id = ?", Integer.class, memberId)).isEqualTo(30);
+        assertThat(jdbc.queryForObject("SELECT growth_points FROM members WHERE id = ?", Integer.class, memberId)).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM mall_refund WHERE mall_order_id = ?", Integer.class, order)).isEqualTo(1);
+        assertThat(jdbc.queryForList("SELECT balance_after FROM points_log WHERE mall_order_id = ? ORDER BY id", Integer.class, order))
+                .containsExactly(0, 98, 0, 30);
+    }
+
+    @Test
+    void offlineWechatSettlementAndRefundConfirmationAreIdempotent() throws Exception {
+        var omittedType = Map.of("name", "到店服务", "description", "测试", "images", List.of(), "price", "10.00");
+        mockMvc.perform(post("/api/admin/mall/products").header("Authorization", adminToken)
+                        .contentType("application/json").content(objectMapper.writeValueAsString(omittedType)))
+                .andExpect(status().isBadRequest());
+        long product = createOnShelfProduct("微信线下商品", "10.00");
+        jdbc.update("UPDATE mall_product SET fulfillment_type = 'OFFLINE' WHERE id = ?", product);
+        String response = mockMvc.perform(post("/api/app/mall/payments").header("Authorization", memberToken)
+                        .contentType("application/json").content(objectMapper.writeValueAsString(Map.of(
+                                "product_id", product, "quantity", 1, "recipient_phone", "忽略此字段"))))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String payment = objectMapper.readTree(response).path("data").path("payment_no").asText();
+        jdbc.update("UPDATE mall_payment SET payment_method = 'WECHAT' WHERE payment_no = ?", payment);
+
+        var paidAt = java.time.LocalDateTime.now(java.time.ZoneId.of("Asia/Shanghai"));
+        var amount = new BigDecimal("10.00");
+        String transaction = "wechat-test-" + memberId;
+        long order = mallPayments.settleWechat(payment, transaction, amount, paidAt, "测试openid").orderId();
+        assertThat(mallPayments.settleWechat(payment, transaction, amount, paidAt, "测试openid").orderId()).isEqualTo(order);
+        assertThat(jdbc.queryForObject("SELECT points FROM members WHERE id = ?", Integer.class, memberId)).isEqualTo(10);
+        var refund = mallWechatRefunds.prepare(memberId, order);
+        assertThat(mallWechatRefunds.prepare(memberId, order).refundNo()).isEqualTo(refund.refundNo());
+        assertThat(jdbc.queryForObject("SELECT status FROM mall_order WHERE id = ?", String.class, order)).isEqualTo("COMPLETED");
+        String wechatRefundId = "wechat-refund-test-" + memberId;
+        assertThat(mallWechatRefunds.complete(refund.refundNo(), payment, transaction, amount, amount, wechatRefundId).status())
+                .isEqualTo("SUCCESS");
+        assertThat(mallWechatRefunds.complete(refund.refundNo(), payment, transaction, amount, amount, wechatRefundId).status())
+                .isEqualTo("SUCCESS");
+        assertThat(jdbc.queryForList("SELECT balance_after FROM points_log WHERE mall_order_id = ? ORDER BY id", Integer.class, order))
+                .containsExactly(10, 0);
     }
 
     @Test
@@ -471,7 +558,7 @@ class MallPurchaseShipmentApiIntegrationTest {
                 "name", name,
                 "description", "可水洗的民宿自营商品",
                 "images", List.of("https://example.test/mall-product.webp"),
-                "price", new BigDecimal(price)));
+                "price", new BigDecimal(price), "fulfillment_type", "ONLINE"));
     }
 
     private long insertMember(int points) {

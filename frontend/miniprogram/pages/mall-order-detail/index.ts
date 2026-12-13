@@ -78,9 +78,12 @@ function buildDetailRows(order: MallOrderDetail): DetailRow[] {
     { label: '订单号', value: order.order_no, mono: true },
     { label: '商品名称', value: order.product_name, strong: true },
     { label: '购买数量', value: `${order.quantity}件` },
-    { label: '收货人', value: order.recipient_name || '—' },
-    { label: '手机号码', value: order.recipient_phone || '—' },
-    { label: '收货地址', value: order.shipping_address || '—' },
+    { label: '订单类型', value: order.fulfillment_type === 'OFFLINE' ? '线下使用' : '线上发货' },
+    ...(order.fulfillment_type === 'OFFLINE' ? [] : [
+      { label: '收货人', value: order.recipient_name || '—' },
+      { label: '手机号码', value: order.recipient_phone || '—' },
+      { label: '收货地址', value: order.shipping_address || '—' },
+    ]),
     { label: '支付时间', value: formatDateTime(order.paid_at || order.created_at) },
   ]
   if (order.express_company || order.tracking_no || order.shipped_at) {
@@ -158,7 +161,7 @@ Page({
   /** 待发货订单可退款；其他状态保留联系商家的明确入口。 */
   onCancelTap() {
     const order = this.data.order
-    if (!order || order.status === 'REFUNDED' || this.data.refunding) return
+    if (!order || order.fulfillment_type === 'OFFLINE' || order.status === 'REFUNDED' || this.data.refunding) return
     if (order.status !== 'PENDING_SHIPMENT') {
       wx.showModal({
         title: '暂不支持自助取消',
@@ -185,7 +188,7 @@ Page({
 
   async submitRefund() {
     const order = this.data.order
-    if (!order || order.status !== 'PENDING_SHIPMENT' || this.data.refunding) return
+    if (!order || order.fulfillment_type === 'OFFLINE' || order.status !== 'PENDING_SHIPMENT' || this.data.refunding) return
     this.setData({ refunding: true })
     try {
       const result = await refundMallOrder(order.id)

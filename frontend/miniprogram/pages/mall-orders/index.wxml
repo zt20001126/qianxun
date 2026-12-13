@@ -34,7 +34,7 @@
             <view class="order-title-side"><text class="product-quantity">×{{item.quantity}}</text><image class="chevron-icon" src="/assets/orders-chevron-right.svg" mode="aspectFit" /></view>
           </view>
           <view class="shipping-row">
-            <text class="shipping-label">物流状态</text>
+            <text class="shipping-label">{{item.fulfillment_type === 'OFFLINE' ? '订单类型' : '物流状态'}}</text>
             <text class="shipping-value">{{item.shipping_label}}</text>
           </view>
           <view class="order-price-row">

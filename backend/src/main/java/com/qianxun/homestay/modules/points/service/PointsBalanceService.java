@@ -17,6 +17,9 @@ public interface PointsBalanceService {
     PointsRedemptionQuote calculateForLockedMember(
             MemberEntity member, BigDecimal roomAmount, Integer pointsUsed, LocalDateTime now);
 
+    /** 计算扣除有效预占后的会员可用积分。 */
+    int availableForLockedMember(MemberEntity member, LocalDateTime now);
+
     /** 模拟支付成功时扣减积分并写入带余额快照的抵扣流水。 */
     void consumeForPaidOrder(
             Long memberId, int pointsUsed, BigDecimal discountAmount, Long orderId);

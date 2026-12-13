@@ -38,7 +38,7 @@ class MallProductServiceImplTest {
         }).when(mapper).insert(any(MallProductEntity.class));
         when(mapper.findById(7L)).thenAnswer(invocation -> inserted[0]);
 
-        var result = service.create(new MallProductSaveRequest("蚕丝被", "蚕丝被", List.of(), new BigDecimal("1.00")));
+        var result = service.create(new MallProductSaveRequest("蚕丝被", "蚕丝被", List.of(), new BigDecimal("1.00"), com.qianxun.homestay.modules.mall.enums.MallFulfillmentType.ONLINE));
 
         assertThat(result.status()).isEqualTo("OFF_SHELF");
         assertThat(result.price()).isEqualTo("1.00");

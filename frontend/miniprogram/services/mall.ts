@@ -1,7 +1,10 @@
 /** 商城商品及当前会员商品订单查询。 */
 import { request } from './request'
 
+export type MallFulfillmentType = 'ONLINE' | 'OFFLINE'
+
 export interface MallProduct {
+  fulfillment_type: MallFulfillmentType
   id: number
   name: string
   description: string
@@ -10,6 +13,7 @@ export interface MallProduct {
 }
 
 export interface MallOrder {
+  fulfillment_type: MallFulfillmentType
   id: number
   order_no: string
   product_name: string
@@ -28,11 +32,11 @@ export interface MallOrderDetail extends MallOrder {
   /** 本单实际抵扣的积分数。 */
   points_used: number
   /** 收货人姓名快照。 */
-  recipient_name: string
+  recipient_name: string | null
   /** 收货手机号快照。 */
-  recipient_phone: string
+  recipient_phone: string | null
   /** 收货地址快照。 */
-  shipping_address: string
+  shipping_address: string | null
   /** 支付完成时间。 */
   paid_at: string | null
   /** 商家发货时间。 */
@@ -46,6 +50,7 @@ export interface MallOrderDetail extends MallOrder {
 export interface MallOrderPage { list: MallOrder[]; total: number; page: number; size: number }
 export interface MallShipping { recipient_name: string | null; recipient_phone: string | null; shipping_address: string | null }
 export interface MallPreview {
+  fulfillment_type: MallFulfillmentType
   total_amount: string; available_points: number; points_per_yuan: number; max_points_usable: number
   points_used: number; discount_amount: string; amount: string
 }
@@ -68,7 +73,7 @@ export function previewMall(product_id: number, quantity: number, points_used: n
   return request({ url: '/api/app/mall/payments/preview', method: 'POST', data: { product_id, quantity, points_used } })
 }
 export function prepayMall(data: { product_id: number; quantity: number; points_used: number;
-  recipient_name: string; recipient_phone: string; shipping_address: string }): Promise<MallPrepay> {
+  recipient_name?: string; recipient_phone?: string; shipping_address?: string }): Promise<MallPrepay> {
   return request({ url: '/api/app/mall/payments', method: 'POST', data })
 }
 export function mockPayMall(paymentNo: string): Promise<MallPaymentResult> {

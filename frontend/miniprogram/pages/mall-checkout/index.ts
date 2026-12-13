@@ -43,11 +43,15 @@ Page({
     const id = Number(options.id)
     if (!Number.isInteger(id) || id <= 0) { this.setData({ loading: false, error: '商品信息无效' }); return }
     try {
-      const [product, shipping] = await Promise.all([getMallProduct(id), getMallShipping()])
-      this.setData({ product, recipientName: shipping.recipient_name || '', recipientPhone: shipping.recipient_phone || '',
-        address: shipping.shipping_address || '' })
+      const product = await getMallProduct(id)
+      this.setData({ product })
       // 默认勾选积分抵扣，具体可用额度及金额始终以后端试算为准。
-      await this.updatePreview()
+      const preview = await this.updatePreview()
+      if ((preview?.fulfillment_type ?? product.fulfillment_type) !== 'OFFLINE') {
+        const shipping = await getMallShipping()
+        this.setData({ recipientName: shipping.recipient_name || '', recipientPhone: shipping.recipient_phone || '',
+          address: shipping.shipping_address || '' })
+      }
     } catch (error) { this.setData({ error: error instanceof Error ? error.message : '商品加载失败' }) }
     finally { this.setData({ loading: false }) }
   },
@@ -102,15 +106,16 @@ Page({
   },
   async onSubmit() {
     if (this.data.submitting || this.data.previewLoading || !this.data.product || !this.data.preview) return
-    if (!this.data.recipientName.trim() || !/^1[3-9]\d{9}$/.test(this.data.recipientPhone) || !this.data.address.trim()) {
+    const offline = (this.data.preview.fulfillment_type ?? this.data.product.fulfillment_type) === 'OFFLINE'
+    if (!this.data.pending && !offline && (!this.data.recipientName.trim() || !/^1[3-9]\d{9}$/.test(this.data.recipientPhone) || !this.data.address.trim())) {
       wx.showToast({ title: '请填写完整收货信息', icon: 'none' }); return
     }
     this.setData({ submitting: true, error: '' })
     try {
       const payment = this.data.pending || await prepayMall({ product_id: this.data.product.id,
         quantity: this.data.quantity, points_used: this.data.preview.points_used,
-        recipient_name: this.data.recipientName.trim(), recipient_phone: this.data.recipientPhone,
-        shipping_address: this.data.address.trim() })
+        ...(offline ? {} : { recipient_name: this.data.recipientName.trim(), recipient_phone: this.data.recipientPhone,
+          shipping_address: this.data.address.trim() }) })
       // 页面退出时预支付仍在途，拿到交易号后补发关单。
       if (this.hasUnloaded) { this.closePending(payment.payment_no); return }
       // 预支付重新核价后，用服务端锁定的金额更新页面，避免用户按过期试算确认支付。

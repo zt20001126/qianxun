@@ -1,11 +1,17 @@
 package com.qianxun.homestay.modules.mall.entity;
 
+import com.qianxun.homestay.modules.mall.enums.MallFulfillmentType;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
 /** 商城商品持久化对象。 */
 public class MallProductEntity {
+    /** 商品履约类型，交易记录存储预支付快照。 */
+    private MallFulfillmentType fulfillmentType;
+    public MallFulfillmentType getFulfillmentType() { return fulfillmentType; }
+    public void setFulfillmentType(MallFulfillmentType type) { this.fulfillmentType = type; }
+
     /** 商品主键。 */ private Long id;
     /** 商品名称。 */ private String name;
     /** 商品介绍及规格。 */ private String description;
