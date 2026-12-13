@@ -104,8 +104,19 @@ class MallPurchaseShipmentApiIntegrationTest {
         String payment = objectMapper.readTree(quoted).path("data").path("payment_no").asText();
         updateProduct(product, "改为发货", "99.80");
 
+        mockMvc.perform(get("/api/admin/order-notifications")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/admin/order-notifications").header("Authorization", memberToken))
+                .andExpect(status().isForbidden());
+        String cursorResponse = mockMvc.perform(get("/api/admin/order-notifications").header("Authorization", adminToken))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        JsonNode cursor = objectMapper.readTree(cursorResponse).path("data");
         long order = mockPay(payment, memberToken);
         assertThat(mockPay(payment, memberToken)).isEqualTo(order);
+        mockMvc.perform(get("/api/admin/order-notifications").header("Authorization", adminToken)
+                        .param("instance_id", cursor.path("instance_id").asText()).param("after", cursor.path("next_after").asText()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.events.length()").value(1))
+                .andExpect(jsonPath("$.data.events[0].type").value("MALL_OFFLINE"))
+                .andExpect(jsonPath("$.data.events[0].order_id").value(Long.toString(order)));
         mockMvc.perform(get("/api/app/mall/orders/{id}", order).header("Authorization", memberToken))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("COMPLETED"))
                 .andExpect(jsonPath("$.data.fulfillment_type").value("OFFLINE"))

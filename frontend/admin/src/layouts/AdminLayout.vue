@@ -4,6 +4,7 @@ import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import SidebarIcon from '../components/SidebarIcon.vue'
 import FloatingAssistant from '../components/FloatingAssistant.vue'
+import OrderVoiceNotification from '../components/OrderVoiceNotification.vue'
 import { useAuthStore } from '../stores/auth'
 import { formatChineseDate, shanghaiDate } from '../utils/operations'
 
@@ -85,6 +86,7 @@ function openExternalOrder(): void {
       <main class="admin-content" :class="{ 'admin-content-dashboard': isPrototypeShell, 'admin-content-assistant': route.path === '/assistant' }"><RouterView /></main>
     </div>
     <FloatingAssistant />
+    <OrderVoiceNotification />
   </div>
 </template>
 
