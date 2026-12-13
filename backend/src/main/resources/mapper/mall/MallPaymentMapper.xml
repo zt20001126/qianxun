@@ -3,9 +3,9 @@
 <mapper namespace="com.qianxun.homestay.modules.mall.mapper.MallPaymentMapper">
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO mall_payment (payment_no, member_id, product_id, product_name, quantity, total_amount,
-            points_used, amount, recipient_name, recipient_phone, shipping_address, payment_method, status, expires_at)
+            points_used, amount, recipient_name, recipient_phone, shipping_address, payment_method, status, expires_at, fulfillment_type)
         VALUES (#{paymentNo}, #{memberId}, #{productId}, #{productName}, #{quantity}, #{totalAmount},
-            #{pointsUsed}, #{amount}, #{recipientName}, #{recipientPhone}, #{shippingAddress}, #{paymentMethod}, #{status}, #{expiresAt})
+            #{pointsUsed}, #{amount}, #{recipientName}, #{recipientPhone}, #{shippingAddress}, #{paymentMethod}, #{status}, #{expiresAt}, #{fulfillmentType})
     </insert>
     <select id="findByPaymentNo" resultType="com.qianxun.homestay.modules.mall.entity.MallPaymentEntity">
         SELECT * FROM mall_payment WHERE payment_no = #{paymentNo}

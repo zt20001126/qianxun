@@ -31,7 +31,7 @@ public class MallProductServiceImpl implements MallProductService {
     }
     @Override public MallProductPageVO findOnShelfProducts(int page, int size) {
         if (size != cacheProperties.getPageSize() || page > cacheProperties.getMaxPages()) return loadOnShelfPage(page, size);
-        return cache.get(CACHE_DOMAIN, "page:" + page + ":" + size, cacheProperties.getPageTtl(), MallProductPageVO.class,
+        return cache.get(CACHE_DOMAIN, "fulfillment:page:" + page + ":" + size, cacheProperties.getPageTtl(), MallProductPageVO.class,
                 () -> loadOnShelfPage(page, size));
     }
     private MallProductPageVO loadOnShelfPage(int page, int size) {
@@ -39,7 +39,7 @@ public class MallProductServiceImpl implements MallProductService {
                 mapper.countOnShelf(), page, size);
     }
     @Override public MallProductVO getOnShelfProduct(Long id) {
-        return cache.get(CACHE_DOMAIN, "product:" + id, cacheProperties.getProductTtl(), MallProductVO.class, () -> loadOnShelfProduct(id));
+        return cache.get(CACHE_DOMAIN, "fulfillment:product:" + id, cacheProperties.getProductTtl(), MallProductVO.class, () -> loadOnShelfProduct(id));
     }
     private MallProductVO loadOnShelfProduct(Long id) {
         MallProductEntity product = requireProduct(id);
@@ -50,6 +50,7 @@ public class MallProductServiceImpl implements MallProductService {
     }
     @Override @Transactional public MallProductVO create(MallProductSaveRequest request) {
         MallProductEntity product = toEntity(request);
+        if (product.getFulfillmentType() == null) throw new BusinessException(HttpStatus.BAD_REQUEST, "请选择商品类型");
         product.setStatus(MallProductStatus.OFF_SHELF.name());
         mapper.insert(product);
         cache.invalidateAfterCommit(CACHE_DOMAIN);
@@ -80,10 +81,11 @@ public class MallProductServiceImpl implements MallProductService {
         product.setDescription(request.description().trim());
         product.setImages(request.images());
         product.setPrice(request.price());
+        product.setFulfillmentType(request.fulfillmentType());
         return product;
     }
     private MallProductVO toVO(MallProductEntity product) {
-        return new MallProductVO(product.getId(), product.getName(), product.getDescription(), product.getImages(),
+        return new MallProductVO(product.getFulfillmentType(), product.getId(), product.getName(), product.getDescription(), product.getImages(),
                 product.getPrice().setScale(2).toPlainString(), product.getStatus(),
                 ApiTime.fromShanghai(product.getCreatedAt()), ApiTime.fromShanghai(product.getUpdatedAt()));
     }

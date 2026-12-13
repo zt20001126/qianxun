@@ -1,6 +1,7 @@
 package com.qianxun.homestay.modules.mall.service.impl;
 
 import com.qianxun.homestay.common.exception.BusinessException;
+import com.qianxun.homestay.modules.mall.enums.MallFulfillmentType;
 import com.qianxun.homestay.modules.mall.entity.MallOrderEntity;
 import com.qianxun.homestay.modules.mall.entity.MallPaymentEntity;
 import com.qianxun.homestay.modules.mall.mapper.MallOrderMapper;
@@ -42,8 +43,8 @@ public class MallRefundServiceImpl implements MallRefundService {
             if (existing == null) throw new BusinessException(HttpStatus.CONFLICT, "未找到订单退款流水");
             return new MallRefundVO(existing, orderId, "SUCCESS", order.getPaidAmount().setScale(2).toPlainString());
         }
-        if (!"PENDING_SHIPMENT".equals(order.getStatus())) {
-            throw new BusinessException(HttpStatus.CONFLICT, "当前订单不支持自助退款，请联系商家");
+        if (!(order.getFulfillmentType() == MallFulfillmentType.OFFLINE ? "COMPLETED" : "PENDING_SHIPMENT").equals(order.getStatus())) {
+            throw new BusinessException(HttpStatus.CONFLICT, "当前订单不支持退款");
         }
         MallPaymentEntity payment = payments.findByOrderIdForUpdate(orderId);
         if (payment == null || !"SUCCESS".equals(payment.getStatus()) || !"MOCK".equals(payment.getPaymentMethod())

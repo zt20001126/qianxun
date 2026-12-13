@@ -1,10 +1,12 @@
 package com.qianxun.homestay.modules.mall.vo;
 
+import com.qianxun.homestay.modules.mall.enums.MallFulfillmentType;
 import java.time.OffsetDateTime;
 import java.util.List;
 
 /** 商城商品展示对象。 */
 public record MallProductVO(
+        /** 商品履约类型。 */ MallFulfillmentType fulfillmentType,
         /** 商品编号。 */ Long id,
         /** 商品名称。 */ String name,
         /** 商品介绍及规格。 */ String description,

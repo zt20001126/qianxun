@@ -7,6 +7,7 @@
         <result property="description" column="description"/>
         <result property="images" column="images" typeHandler="com.qianxun.homestay.common.persistence.JsonStringListTypeHandler"/>
         <result property="price" column="price"/>
+        <result property="fulfillmentType" column="fulfillment_type"/>
         <result property="status" column="status"/>
         <result property="createdAt" column="created_at"/>
         <result property="updatedAt" column="updated_at"/>
@@ -17,12 +18,13 @@
     <select id="countOnShelf" resultType="long">SELECT COUNT(*) FROM mall_product WHERE status = 'ON_SHELF'</select>
     <select id="findById" resultMap="product">SELECT * FROM mall_product WHERE id = #{id}</select>
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO mall_product (name, description, images, price, status)
-        VALUES (#{name}, #{description}, #{images,typeHandler=com.qianxun.homestay.common.persistence.JsonStringListTypeHandler}, #{price}, #{status})
+        INSERT INTO mall_product (name, description, images, price, status, fulfillment_type)
+        VALUES (#{name}, #{description}, #{images,typeHandler=com.qianxun.homestay.common.persistence.JsonStringListTypeHandler}, #{price}, #{status}, #{fulfillmentType})
     </insert>
     <update id="update">
         UPDATE mall_product SET name = #{name}, description = #{description},
-            images = #{images,typeHandler=com.qianxun.homestay.common.persistence.JsonStringListTypeHandler}, price = #{price}
+            images = #{images,typeHandler=com.qianxun.homestay.common.persistence.JsonStringListTypeHandler}, price = #{price},
+            fulfillment_type = COALESCE(#{fulfillmentType}, fulfillment_type)
         WHERE id = #{id}
     </update>
     <update id="updateStatus">UPDATE mall_product SET status = #{status} WHERE id = #{id}</update>

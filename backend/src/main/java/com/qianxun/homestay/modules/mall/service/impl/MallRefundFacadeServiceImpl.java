@@ -1,6 +1,7 @@
 package com.qianxun.homestay.modules.mall.service.impl;
 
 import com.qianxun.homestay.common.exception.BusinessException;
+import com.qianxun.homestay.modules.mall.enums.MallFulfillmentType;
 import com.qianxun.homestay.modules.mall.entity.MallOrderEntity;
 import com.qianxun.homestay.modules.mall.entity.MallPaymentEntity;
 import com.qianxun.homestay.modules.mall.mapper.MallOrderMapper;
@@ -26,6 +27,23 @@ public class MallRefundFacadeServiceImpl implements MallRefundFacadeService {
     @Override public MallRefundVO refund(Long memberId, Long orderId) {
         MallOrderEntity order = orders.findById(orderId);
         if (order == null || !memberId.equals(order.getMemberId())) throw new BusinessException(HttpStatus.NOT_FOUND, "订单不存在");
+        if (order.getFulfillmentType() == MallFulfillmentType.OFFLINE) {
+            throw new BusinessException(HttpStatus.CONFLICT, "请联系客服处理退款");
+        }
+        return refundByPayment(memberId, orderId);
+    }
+
+    @Override
+    public MallRefundVO refundOffline(Long orderId) {
+        MallOrderEntity order = orders.findById(orderId);
+        if (order == null) throw new BusinessException(HttpStatus.NOT_FOUND, "订单不存在");
+        if (order.getFulfillmentType() != MallFulfillmentType.OFFLINE) {
+            throw new BusinessException(HttpStatus.CONFLICT, "仅线下订单支持此退款操作");
+        }
+        return refundByPayment(order.getMemberId(), orderId);
+    }
+
+    private MallRefundVO refundByPayment(Long memberId, Long orderId) {
         MallPaymentEntity payment = payments.findByOrderId(orderId);
         if (payment == null) throw new BusinessException(HttpStatus.CONFLICT, "订单没有支付记录");
         if ("WECHAT".equals(payment.getPaymentMethod())) return wechatRefunds.refund(memberId, orderId);

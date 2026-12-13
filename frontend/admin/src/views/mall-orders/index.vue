@@ -22,6 +22,9 @@ const saving = ref(false)
 const errorMessage = ref('')
 const successMessage = ref('')
 const shippingOrder = ref<MallOrder | null>(null)
+const refundOrder = ref<MallOrder | null>(null)
+const refundConfirmation = ref('')
+const refundConfirmationText = '确定退款'
 const busyOrderIds = ref<number[]>([])
 const filters = reactive<OrderFilters>({ status: '', keyword: '' })
 const shippingForm = reactive<ShippingForm>({ company: '', tracking: '' })
@@ -119,6 +122,43 @@ async function ship(): Promise<void> {
   }
 }
 
+function openRefund(order: MallOrder): void {
+  refundConfirmation.value = ''
+  refundOrder.value = order
+}
+
+function closeRefund(): void {
+  if (refundOrder.value && !busyOrderIds.value.includes(refundOrder.value.id)) {
+    refundOrder.value = null
+  }
+}
+
+/** 确认词匹配后提交，重复确认沿用原退款单查询渠道进度。 */
+async function refund(): Promise<void> {
+  const order = refundOrder.value
+  if (!order || refundConfirmation.value !== refundConfirmationText || busyOrderIds.value.includes(order.id)) return
+  busyOrderIds.value = [...busyOrderIds.value, order.id]
+  errorMessage.value = ''
+  try {
+    const latest = await mallApi.order(order.id)
+    if (latest.status === 'REFUNDED') {
+      refundOrder.value = null
+      await loadOrders()
+      return
+    }
+    const status = await mallApi.refund(order.id)
+    refundOrder.value = null
+    if (status === 'FAILED') errorMessage.value = '退款失败，可重新发起'
+    else successMessage.value = status === 'SUCCESS' ? '退款成功' : '退款处理中，可再次点击退款查询进度'
+    if (status === 'SUCCESS') await loadOrders()
+  } catch (error) {
+    refundOrder.value = null
+    errorMessage.value = messageOf(error, '退款未确认，请稍后查询')
+  } finally {
+    busyOrderIds.value = busyOrderIds.value.filter((id) => id !== order.id)
+  }
+}
+
 async function complete(order: MallOrder): Promise<void> {
   if (busyOrderIds.value.includes(order.id)) return
   busyOrderIds.value = [...busyOrderIds.value, order.id]
@@ -192,10 +232,10 @@ function messageOf(error: unknown, fallback: string): string {
           <tbody>
             <tr v-for="order in orders" :key="order.id">
               <td class="mall-order-no"><strong>{{ order.order_no }}</strong></td>
-              <td class="mall-product-cell"><strong>{{ order.product_name }}</strong><small>数量：{{ order.quantity }} 件</small></td>
+              <td class="mall-product-cell"><strong>{{ order.product_name }}</strong><small>{{ order.fulfillment_type === 'OFFLINE' ? '线下使用' : '线上发货' }} · {{ order.quantity }} 件</small></td>
               <td class="price-cell">¥{{ order.paid_amount }}</td>
               <td class="mall-recipient-cell">
-                <strong>{{ order.recipient_name }}</strong>
+                <strong>{{ order.recipient_name || "—" }}</strong>
                 <small>{{ order.recipient_phone }}</small>
                 <small class="mall-address">{{ order.shipping_address }}</small>
               </td>
@@ -230,6 +270,10 @@ function messageOf(error: unknown, fallback: string): string {
                 >
                   {{ busyOrderIds.includes(order.id) ? '处理中…' : '完成订单' }}
                 </button>
+                <button v-else-if="order.fulfillment_type === 'OFFLINE' && order.status === 'COMPLETED'"
+                  class="button button-quiet" type="button" :disabled="busyOrderIds.includes(order.id)" @click="openRefund(order)">
+                  {{ busyOrderIds.includes(order.id) ? '处理中…' : '退款' }}
+                </button>
                 <span v-else>—</span>
               </td>
             </tr>
@@ -247,6 +291,27 @@ function messageOf(error: unknown, fallback: string): string {
     </section>
 
     <Teleport to="body">
+      <div v-if="refundOrder" class="dialog-backdrop" @click.self="closeRefund">
+        <section class="form-dialog compact-dialog" role="dialog" aria-modal="true" aria-label="确认线下订单退款" @keydown.esc="closeRefund">
+          <header class="dialog-header">
+            <h2>确认线下订单退款</h2>
+            <button class="icon-button" type="button" aria-label="关闭" :disabled="busyOrderIds.includes(refundOrder.id)" @click="closeRefund">×</button>
+          </header>
+          <form class="catalog-form" @submit.prevent="refund">
+            <p class="form-help">订单号 {{ refundOrder.order_no }} · 整单退款 ¥{{ refundOrder.paid_amount }}</p>
+            <label>请输入「{{ refundConfirmationText }}」
+              <input v-model="refundConfirmation" :disabled="busyOrderIds.includes(refundOrder.id)" autocomplete="off" />
+            </label>
+            <footer class="dialog-actions">
+              <button class="button button-outline" type="button" :disabled="busyOrderIds.includes(refundOrder.id)" @click="closeRefund">取消</button>
+              <button class="button button-primary" type="submit"
+                :disabled="refundConfirmation !== refundConfirmationText || busyOrderIds.includes(refundOrder.id)">
+                {{ busyOrderIds.includes(refundOrder.id) ? '处理中…' : '提交退款' }}
+              </button>
+            </footer>
+          </form>
+        </section>
+      </div>
       <div v-if="shippingOrder" class="dialog-backdrop" @click.self="closeShipping">
         <section class="form-dialog compact-dialog" role="dialog" aria-modal="true" aria-label="填写快递信息" @keydown.esc="closeShipping">
           <header class="dialog-header">

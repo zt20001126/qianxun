@@ -37,8 +37,8 @@
 
     <view class="sticky-footer">
       <view class="footer-actions">
-        <button wx:if="{{order.status !== 'REFUNDED'}}" class="cancel-button {{order.status === 'PENDING_SHIPMENT' ? 'cancel-available' : 'cancel-unavailable'}}" loading="{{refunding}}" disabled="{{refunding}}" bindtap="onCancelTap">{{refunding ? '退款处理中' : '取消订单'}}</button>
-        <button class="contact-button" bindtap="onContactTap"><image class="contact-button-icon" src="/assets/orders-phone-call-white.svg" mode="aspectFit" /><text>联系商家</text></button>
+        <button wx:if="{{order.fulfillment_type !== 'OFFLINE' && order.status !== 'REFUNDED'}}" class="cancel-button {{order.status === 'PENDING_SHIPMENT' ? 'cancel-available' : 'cancel-unavailable'}}" loading="{{refunding}}" disabled="{{refunding}}" bindtap="onCancelTap">{{refunding ? '退款处理中' : '取消订单'}}</button>
+        <button class="contact-button" bindtap="onContactTap"><image class="contact-button-icon" src="/assets/orders-phone-call-white.svg" mode="aspectFit" /><text>{{order.fulfillment_type === 'OFFLINE' ? '联系客服' : '联系商家'}}</text></button>
       </view>
     </view>
   </block>

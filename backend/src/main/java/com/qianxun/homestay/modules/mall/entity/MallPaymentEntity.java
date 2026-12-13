@@ -1,10 +1,16 @@
 package com.qianxun.homestay.modules.mall.entity;
 
+import com.qianxun.homestay.modules.mall.enums.MallFulfillmentType;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /** 商城支付流水与待支付快照。 */
 public class MallPaymentEntity {
+    /** 商品履约类型，交易记录存储预支付快照。 */
+    private MallFulfillmentType fulfillmentType;
+    public MallFulfillmentType getFulfillmentType() { return fulfillmentType; }
+    public void setFulfillmentType(MallFulfillmentType type) { this.fulfillmentType = type; }
+
     /** 支付编号。 */
     private Long id;
     /** 支付单号。 */

@@ -4,6 +4,8 @@ import type { ApiResponse } from '../types/api'
 /** 商城后台列表统一每页展示的记录数。 */
 export const MALL_PAGE_SIZE = 10
 
+export type MallFulfillmentType = 'ONLINE' | 'OFFLINE'
+
 /** 商城商品维护所需的数据。 */
 export interface MallProduct {
   id: number
@@ -11,6 +13,7 @@ export interface MallProduct {
   description: string
   images: string[]
   price: string
+  fulfillment_type: MallFulfillmentType
   status: 'ON_SHELF' | 'OFF_SHELF'
 }
 
@@ -19,6 +22,7 @@ export interface MallProductInput {
   description: string
   images: string[]
   price: string
+  fulfillment_type: MallFulfillmentType
 }
 export interface MallProductPage { list: MallProduct[]; total: number; page: number; size: number }
 
@@ -29,9 +33,11 @@ export interface MallOrder {
   product_name: string
   quantity: number
   paid_amount: string
-  recipient_name: string
-  recipient_phone: string
-  shipping_address: string
+  fulfillment_type: MallFulfillmentType
+  refund_status: 'PENDING' | 'SUCCESS' | 'FAILED' | null
+  recipient_name: string | null
+  recipient_phone: string | null
+  shipping_address: string | null
   status: 'PENDING_SHIPMENT' | 'SHIPPED' | 'COMPLETED' | 'REFUNDED'
   express_company: string | null
   tracking_no: string | null
@@ -78,6 +84,14 @@ export const mallApi = {
       params: { ...query, size: query.size ?? MALL_PAGE_SIZE },
     })
     return result.data.data
+  },
+  async order(id: number): Promise<MallOrder> {
+    const response = await http.get<ApiResponse<MallOrder>>(`/api/admin/mall/orders/${id}`)
+    return response.data.data
+  },
+  async refund(id: number): Promise<NonNullable<MallOrder['refund_status']>> {
+    const response = await http.post<ApiResponse<{ status: NonNullable<MallOrder['refund_status']> }>>(`/api/admin/mall/orders/${id}/refund`)
+    return response.data.data.status
   },
   async ship(id: number, express_company: string, tracking_no: string): Promise<void> {
     await http.post(`/api/admin/mall/orders/${id}/ship`, { express_company, tracking_no })

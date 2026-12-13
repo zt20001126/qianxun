@@ -33,14 +33,14 @@ class MallProductCacheIntegrationTest {
     @org.springframework.test.context.bean.override.mockito.MockitoSpyBean
     com.qianxun.homestay.modules.mall.mapper.MallProductMapper mapper;
     @Test void updatesAndUnpublishesCachedProduct() {
-        var created = products.create(new MallProductSaveRequest("商品", "介绍", List.of("https://example.com/a.jpg"), new BigDecimal("10.00")));
+        var created = products.create(new MallProductSaveRequest("商品", "介绍", List.of("https://example.com/a.jpg"), new BigDecimal("10.00"), com.qianxun.homestay.modules.mall.enums.MallFulfillmentType.ONLINE));
         products.setStatus(created.id(), MallProductStatus.ON_SHELF);
         org.mockito.Mockito.clearInvocations(mapper);
         assertThat(products.getOnShelfProduct(created.id()).price()).isEqualTo("10.00");
         assertThat(products.getOnShelfProduct(created.id()).images()).containsExactly("https://example.com/a.jpg");
         org.mockito.Mockito.verify(mapper, org.mockito.Mockito.times(1)).findById(created.id());
         products.findOnShelfProducts(1, 20);
-        products.update(created.id(), new MallProductSaveRequest("商品", "介绍", List.of("https://example.com/b.jpg"), new BigDecimal("20.00")));
+        products.update(created.id(), new MallProductSaveRequest("商品", "介绍", List.of("https://example.com/b.jpg"), new BigDecimal("20.00"), com.qianxun.homestay.modules.mall.enums.MallFulfillmentType.ONLINE));
         assertThat(products.getOnShelfProduct(created.id()).price()).isEqualTo("20.00");
         assertThat(products.findOnShelfProducts(1, 20).list()).anyMatch(item -> item.id().equals(created.id()) && item.images().contains("https://example.com/b.jpg"));
         products.setStatus(created.id(), MallProductStatus.OFF_SHELF);

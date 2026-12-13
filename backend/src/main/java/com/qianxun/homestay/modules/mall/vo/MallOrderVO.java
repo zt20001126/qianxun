@@ -1,9 +1,12 @@
 package com.qianxun.homestay.modules.mall.vo;
 
+import com.qianxun.homestay.modules.mall.enums.MallFulfillmentType;
 import java.time.OffsetDateTime;
 
 /** 后台与订单所属会员查看的商城订单资料。 */
 public record MallOrderVO(
+        /** 商品履约类型。 */ MallFulfillmentType fulfillmentType,
+        /** 最近一笔退款状态，仅在后台详情返回。 */ String refundStatus,
         /** 订单编号。 */ Long id,
         /** 对外订单号。 */ String orderNo,
         /** 下单会员编号。 */ Long memberId,

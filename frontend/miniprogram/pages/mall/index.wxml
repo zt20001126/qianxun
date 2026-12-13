@@ -17,6 +17,7 @@
         <view wx:else class="product-cover product-cover-empty">暂无商品图片</view>
         <view class="product-info">
           <text class="product-name">{{item.name}}</text>
+          <text class="product-type">{{item.fulfillment_type === 'OFFLINE' ? '线下使用' : '线上发货'}}</text>
           <text wx:if="{{item.description}}" class="product-description">{{item.description}}</text>
           <view class="product-card-bottom">
             <view class="price"><text>¥{{item.price}}</text><text>/件</text></view>

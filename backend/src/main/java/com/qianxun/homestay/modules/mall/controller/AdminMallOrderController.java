@@ -5,6 +5,8 @@ import com.qianxun.homestay.modules.mall.dto.MallOrderQueryRequest;
 import com.qianxun.homestay.modules.mall.dto.MallShipRequest;
 import com.qianxun.homestay.modules.mall.enums.MallOrderStatus;
 import com.qianxun.homestay.modules.mall.service.MallOrderService;
+import com.qianxun.homestay.modules.mall.service.MallRefundFacadeService;
+import com.qianxun.homestay.modules.mall.vo.MallRefundVO;
 import com.qianxun.homestay.modules.mall.vo.MallOrderPageVO;
 import com.qianxun.homestay.modules.mall.vo.MallOrderVO;
 import jakarta.validation.Valid;
@@ -26,7 +28,18 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/admin/mall/orders")
 public class AdminMallOrderController {
     private final MallOrderService service;
-    public AdminMallOrderController(MallOrderService service) { this.service = service; }
+    private final MallRefundFacadeService refunds;
+
+    public AdminMallOrderController(MallOrderService service, MallRefundFacadeService refunds) {
+        this.service = service;
+        this.refunds = refunds;
+    }
+
+    /** 为已完成的线下订单发起整单退款。 */
+    @PostMapping("/{id}/refund")
+    public ApiResponse<MallRefundVO> refund(@PathVariable Long id) {
+        return ApiResponse.success(refunds.refundOffline(id));
+    }
     /** 按状态与关键词分页查询商城订单。 */
     @GetMapping public ApiResponse<MallOrderPageVO> list(
             @RequestParam(required = false) MallOrderStatus status,

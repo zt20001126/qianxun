@@ -3,9 +3,9 @@
 <mapper namespace="com.qianxun.homestay.modules.mall.mapper.MallOrderMapper">
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO mall_order (order_no, member_id, product_id, product_name, quantity, total_amount, paid_amount,
-            points_used, recipient_name, recipient_phone, shipping_address, status, paid_at)
+            points_used, recipient_name, recipient_phone, shipping_address, status, paid_at, completed_at, fulfillment_type)
         VALUES (#{orderNo}, #{memberId}, #{productId}, #{productName}, #{quantity}, #{totalAmount}, #{paidAmount},
-            #{pointsUsed}, #{recipientName}, #{recipientPhone}, #{shippingAddress}, #{status}, #{paidAt})
+            #{pointsUsed}, #{recipientName}, #{recipientPhone}, #{shippingAddress}, #{status}, #{paidAt}, #{completedAt}, #{fulfillmentType})
     </insert>
     <sql id="adminQueryFilters">
         <where>
@@ -64,5 +64,9 @@
         UPDATE mall_order SET status = 'COMPLETED', completed_at = CURRENT_TIMESTAMP(3)
         WHERE id = #{id} AND status = 'SHIPPED'
     </update>
-    <update id="markRefunded">UPDATE mall_order SET status = 'REFUNDED' WHERE id = #{id} AND status = 'PENDING_SHIPMENT'</update>
+    <update id="markRefunded">
+        UPDATE mall_order SET status = 'REFUNDED' WHERE id = #{id}
+        AND ((fulfillment_type = 'ONLINE' AND status = 'PENDING_SHIPMENT')
+          OR (fulfillment_type = 'OFFLINE' AND status = 'COMPLETED'))
+    </update>
 </mapper>
