@@ -401,3 +401,83 @@
   border-radius: 0 0 50% 50%;
   background: #8b4d25;
 }
+
+/* 绑定冲突弹窗沿用登录页的暖白和茶棕配色。 */
+.binding-conflict-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(41, 30, 24, 0.52);
+}
+
+.binding-conflict-dialog {
+  box-sizing: border-box;
+  width: 86%;
+  max-width: 640rpx;
+  padding: 38rpx;
+  border: 1rpx solid #e8e0d4;
+  border-radius: 32rpx;
+  background: #fffcf9;
+  box-shadow: 0 12rpx 32rpx rgba(54, 35, 24, 0.14);
+}
+
+.binding-conflict-title,
+.binding-conflict-message {
+  display: block;
+}
+
+.binding-conflict-title {
+  color: #512a18;
+  font-size: 36rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.binding-conflict-message {
+  margin-top: 16rpx;
+  color: #292522;
+  font-size: 28rpx;
+  line-height: 1.6;
+}
+
+.binding-conflict-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 32rpx;
+}
+
+.binding-conflict-button {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 88rpx;
+  min-height: max(88rpx, 44px);
+  margin: 0;
+  padding: 0;
+  border: 1rpx solid transparent;
+  border-radius: 20rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.binding-conflict-button::after {
+  border: 0;
+}
+
+.binding-conflict-close {
+  border-color: #a7805d;
+  background: #fffcf9;
+  color: #6f3b1a;
+}
+
+.binding-conflict-contact {
+  background: #8b4d25;
+  color: #fff;
+}
