@@ -39,6 +39,22 @@
       {
         "type": "file",
         "value": "assets/login-baijianlou-hero.webp"
+      },
+      {
+        "type": "file",
+        "value": "assets/avatar-default.webp"
+      },
+      {
+        "type": "file",
+        "value": "assets/decoration-baijianlou-houses.webp"
+      },
+      {
+        "type": "file",
+        "value": "assets/decoration-plum-branch.webp"
+      },
+      {
+        "type": "file",
+        "value": "assets/profile/header-bg.webp"
       }
     ],
     "include": [
