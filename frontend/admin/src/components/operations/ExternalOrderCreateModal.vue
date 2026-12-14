@@ -205,7 +205,7 @@ async function submit(): Promise<void> {
 
 <template>
   <Teleport to="body">
-    <div v-if="open" class="qx-modal-backdrop" @click.self="handleClose">
+    <div v-if="open" class="qx-modal-backdrop">
       <div class="qx-modal-panel qx-modal-lg" role="dialog" aria-modal="true" aria-labelledby="ext-order-title">
         <div class="qx-modal-header">
           <div>

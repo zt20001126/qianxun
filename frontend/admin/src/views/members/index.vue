@@ -235,7 +235,7 @@ function messageOf(error: unknown, fallback: string): string {
       <div class="member-pagination"><span>共 {{ total }} 位会员</span><div><button class="button button-outline" :disabled="page <= 1 || loading" @click="page--; loadMembers()">上一页</button><span>第 {{ page }} 页</span><button class="button button-outline" :disabled="page * pageSize >= total || loading" @click="page++; loadMembers()">下一页</button></div></div>
     </div>
 
-    <div v-if="createOpen" class="dialog-backdrop" @click.self="closeDialog">
+    <div v-if="createOpen" class="dialog-backdrop">
       <section class="form-dialog compact-dialog" role="dialog" aria-modal="true" aria-label="新增会员">
         <header class="dialog-header"><div><p class="page-eyebrow">NEW MEMBER</p><h2>新增会员</h2></div><button class="icon-button" type="button" aria-label="关闭" @click="closeDialog">×</button></header>
         <form class="catalog-form" @submit.prevent="createMember">
@@ -246,7 +246,7 @@ function messageOf(error: unknown, fallback: string): string {
       </section>
     </div>
 
-    <div v-if="grantOpen && grantTarget" class="dialog-backdrop" @click.self="closeDialog">
+    <div v-if="grantOpen && grantTarget" class="dialog-backdrop">
       <section class="form-dialog compact-dialog" role="dialog" aria-modal="true" aria-label="发放积分">
         <header class="dialog-header"><div><p class="page-eyebrow">POINTS GRANT</p><h2>发放积分</h2><p class="page-description">{{ grantTarget.nickname }} · {{ grantTarget.phone }}</p></div><button class="icon-button" type="button" aria-label="关闭" @click="closeDialog">×</button></header>
         <form class="catalog-form" @submit.prevent="submitGrant">

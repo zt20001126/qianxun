@@ -4,8 +4,20 @@
     <text class="qx-scroll-navigation-title">芊浔民宿</text>
   </view>
   <view class="home-hero" style="padding-top: {{statusBarHeight + navigationHeight}}px;">
-    <image class="home-hero-image" src="{{baijianlouHero}}" mode="aspectFill" />
+    <image class="home-hero-image" src="{{baijianlouHero}}" mode="aspectFill" bindload="onHeroLoad" />
     <view class="home-hero-shade"></view>
+    <view wx:if="{{heroReady}}" class="river-boat" aria-hidden="true">
+      <image class="boat-reflection" src="/assets/home-boat.png" />
+      <image class="boat-wake" src="/assets/home-wake.svg" />
+      <view class="boat-deck">
+        <image class="boat-hull" src="/assets/home-boat.png" />
+        <!-- 同一张船夫图分段显示，让脚踩稳甲板，上身绕腰部发力。 -->
+        <view class="boat-legs"><image class="boatman" src="/assets/home-boatman.png" /></view>
+        <view class="boat-torso"><image class="boatman" src="/assets/home-boatman.png" /></view>
+        <image class="boat-oar" src="/assets/home-oar.svg" />
+      </view>
+      <view class="oar-ripple"></view>
+    </view>
     <view class="home-brand">
       <view class="brand-title-row">
         <text class="brand-title">芊浔民宿</text>

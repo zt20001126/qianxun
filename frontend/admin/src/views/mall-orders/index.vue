@@ -291,8 +291,8 @@ function messageOf(error: unknown, fallback: string): string {
     </section>
 
     <Teleport to="body">
-      <div v-if="refundOrder" class="dialog-backdrop" @click.self="closeRefund">
-        <section class="form-dialog compact-dialog" role="dialog" aria-modal="true" aria-label="确认线下订单退款" @keydown.esc="closeRefund">
+      <div v-if="refundOrder" class="dialog-backdrop">
+        <section class="form-dialog compact-dialog" role="dialog" aria-modal="true" aria-label="确认线下订单退款">
           <header class="dialog-header">
             <h2>确认线下订单退款</h2>
             <button class="icon-button" type="button" aria-label="关闭" :disabled="busyOrderIds.includes(refundOrder.id)" @click="closeRefund">×</button>
@@ -312,8 +312,8 @@ function messageOf(error: unknown, fallback: string): string {
           </form>
         </section>
       </div>
-      <div v-if="shippingOrder" class="dialog-backdrop" @click.self="closeShipping">
-        <section class="form-dialog compact-dialog" role="dialog" aria-modal="true" aria-label="填写快递信息" @keydown.esc="closeShipping">
+      <div v-if="shippingOrder" class="dialog-backdrop">
+        <section class="form-dialog compact-dialog" role="dialog" aria-modal="true" aria-label="填写快递信息">
           <header class="dialog-header">
             <div>
               <p class="page-eyebrow">SHIPMENT</p>

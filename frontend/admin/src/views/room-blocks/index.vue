@@ -197,7 +197,7 @@ function messageOf(error: unknown, fallback: string): string {
       </div>
     </div>
 
-    <div v-if="dialogOpen" class="dialog-backdrop" @click.self="closeDialog">
+    <div v-if="dialogOpen" class="dialog-backdrop">
       <section class="form-dialog compact-dialog" role="dialog" aria-modal="true" aria-labelledby="room-block-title">
         <div class="dialog-header">
           <div><p class="page-eyebrow">ROOM BLOCK</p><h2 id="room-block-title">{{ editingBlock ? '调整封房' : '新增封房' }}</h2></div>

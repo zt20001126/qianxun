@@ -56,3 +56,78 @@
 .guide-close { display: flex; width: 280rpx; height: 76rpx; align-items: center; justify-content: center; margin: 36rpx auto 0; padding: 0; border: 1rpx solid #e7d4c2; border-radius: 999rpx; color: #80502f; background: #fbf5ef; box-shadow: 0 6rpx 16rpx rgba(100, 65, 39, .08); font-size: 26rpx; font-weight: 600; letter-spacing: 2rpx; line-height: 1; }
 .guide-close::after { border: 0; }
 .guide-close-hover { background: #f4e9de; box-shadow: 0 3rpx 10rpx rgba(100, 65, 39, .06); }
+/* 甲板在 63rpx，水线在 77rpx，倒影收在预订卡的上沿之前。 */
+.river-boat {
+  position: absolute;
+  left: 0;
+  bottom: 116rpx;
+  width: 180rpx;
+  height: 100rpx;
+  pointer-events: none;
+  transform-origin: left 77%;
+  transform: translate(140rpx, -12rpx) scale(1.09);
+  opacity: .8;
+  animation: river-crossing 26s linear -5s infinite;
+}
+.boat-deck { position: absolute; inset: 0; animation: boat-rock 3.6s ease-in-out infinite; }
+.boat-hull, .boat-reflection { position: absolute; left: 0; top: 18%; width: 100%; height: 65%; }
+.boat-reflection { top: 75%; height: 23%; transform: scaleY(-1); filter: blur(2rpx); opacity: .24; }
+.boat-wake { position: absolute; left: -17%; top: 72%; width: 120%; height: 24%; animation: wake-drift 3.6s ease-in-out infinite; }
+.boat-legs, .boat-torso { position: absolute; left: 24rpx; width: 24rpx; overflow: hidden; }
+.boat-legs { top: 49%; height: 14%; }
+.boat-torso { top: 26%; height: 24%; transform-origin: 32% 96%; animation: boat-push 3.6s ease-in-out infinite; }
+.boatman { position: absolute; left: 0; top: 0; width: 100%; height: 37rpx; }
+.boat-legs .boatman { top: auto; bottom: 0; }
+/* 桨柄跟随手掌，横向改变桨在水面上的投影长度。 */
+.boat-oar {
+  position: absolute;
+  left: -3rpx;
+  top: 46%;
+  width: 46rpx;
+  height: 39%;
+  transform-origin: right top;
+  animation: rowing 3.6s ease-in-out infinite;
+}
+.oar-ripple {
+  position: absolute;
+  left: -8rpx;
+  top: 78%;
+  width: 42rpx;
+  height: 6rpx;
+  border: 1rpx solid #fff7de;
+  border-radius: 50%;
+  opacity: 0;
+  animation: ripple-spread 3.6s ease-out infinite;
+}
+@keyframes boat-push {
+  0%, 100% { transform: rotate(7deg); }
+  58% { transform: rotate(-5deg); }
+}
+@keyframes rowing {
+  0%, 100% { transform: translateY(1rpx) scale(.82, .96); }
+  58% { transform: translateY(-1rpx) scale(1.16, 1.04); }
+  80% { transform: translateY(-1rpx) scale(1, .86); }
+}
+@keyframes ripple-spread {
+  0% { transform: scale(.2); opacity: 0; }
+  14% { opacity: .85; }
+  85%, 100% { transform: translateX(-28rpx) scale(1.7); opacity: 0; }
+}
+@keyframes boat-rock {
+  0%, 100% { transform: rotate(.35deg); }
+  52% { transform: translateY(1rpx) rotate(-.45deg); }
+}
+@keyframes wake-drift {
+  0%, 100% { opacity: .46; transform: scaleX(.96); }
+  65% { opacity: .8; transform: translateX(-4rpx); }
+}
+@keyframes river-crossing {
+  0% { transform: translate(6rpx, -44rpx) scale(.87); opacity: 0; }
+  12% { opacity: .64; }
+  55% { transform: translate(254rpx, -7rpx) scale(1.23); opacity: .84; }
+  82% { opacity: .76; }
+  100% { transform: translate(515rpx, -4rpx) scale(1.28); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .river-boat, .boat-deck, .boat-torso, .boat-oar, .boat-wake, .oar-ripple { animation: none; }
+}

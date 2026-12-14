@@ -109,7 +109,7 @@ async function removeBlock(): Promise<void> {
 
 <template>
   <Teleport to="body">
-    <div v-if="open" class="qx-modal-backdrop" @click.self="handleClose">
+    <div v-if="open" class="qx-modal-backdrop">
       <div class="qx-modal-panel qx-modal-md" role="dialog" aria-modal="true" aria-labelledby="room-block-title">
         <div class="qx-modal-header">
           <div>

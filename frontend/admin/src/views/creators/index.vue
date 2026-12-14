@@ -167,7 +167,7 @@ function messageOf(error: unknown, fallback: string): string {
       </div>
     </div>
 
-    <div v-if="dialogOpen" class="dialog-backdrop" @click.self="closeDialog">
+    <div v-if="dialogOpen" class="dialog-backdrop">
       <section class="form-dialog compact-dialog" role="dialog" aria-modal="true" :aria-label="editingCreator ? '编辑达人' : '新增达人'">
         <header class="dialog-header">
           <div><p class="page-eyebrow">CREATOR PROFILE</p><h2>{{ editingCreator ? '编辑达人' : '新增达人' }}</h2></div>
