@@ -239,13 +239,12 @@ function messageOf(error: unknown, fallback: string): string {
     </section>
 
     <Teleport to="body">
-      <div v-if="dialogOpen" class="dialog-backdrop" @click.self="closeDialog">
+      <div v-if="dialogOpen" class="dialog-backdrop">
         <section
           class="form-dialog"
           role="dialog"
           aria-modal="true"
           :aria-label="editingProduct ? '编辑商品' : '新建商品'"
-          @keydown.esc="closeDialog"
         >
           <header class="dialog-header">
             <div>

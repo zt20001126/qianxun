@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100">
+  <!-- 桨柄接在船夫下方的手掌，桨叶末端没入水中。 -->
+  <path fill="#432e20" d="M113 7L116 10 44 73Q40 82 23 93L11 92 36 75Z"/>
+  <path stroke="#c29a74" stroke-width="1.3" d="M113 7L36 75 14 91"/>
+</svg>

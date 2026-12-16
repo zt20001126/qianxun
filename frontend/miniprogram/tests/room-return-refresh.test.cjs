@@ -31,7 +31,13 @@ function createPage(name, roomService, wx = {}) {
     exports: {},
     require: id => modules[id] || {},
     Page: value => { definition = value },
-    wx: { setNavigationBarTitle() {}, ...wx },
+    // 首页头图依据状态栏和胶囊位置预留导航高度。
+    wx: {
+      setNavigationBarTitle() {},
+      getSystemInfoSync: () => ({ statusBarHeight: 20 }),
+      getMenuButtonBoundingClientRect: () => ({ top: 26, height: 32 }),
+      ...wx,
+    },
   })
   return {
     ...definition,
@@ -45,6 +51,13 @@ function createPage(name, roomService, wx = {}) {
     },
   }
 }
+
+test('首页头图加载成功后才显示划船动效', () => {
+  const page = createPage('home', {})
+  assert.equal(page.data.heroReady, false)
+  page.onHeroLoad()
+  assert.equal(page.data.heroReady, true)
+})
 
 for (const name of ['home', 'rooms', 'room-detail']) {
   test(name + ' 返回页面时刷新原行程的锁房或退款状态', async () => {

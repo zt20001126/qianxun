@@ -13,6 +13,7 @@ interface GuideContent {
 }
 
 interface HomePageData {
+  heroReady: boolean
   statusBarHeight: number
   navigationHeight: number
   navigationBackgroundOpacity: number
@@ -60,6 +61,7 @@ Page({
 
   data: {
     baijianlouHero: PAGE_PHOTOS.baijianlouHero,
+    heroReady: false,
     promoVideo: PROMO_VIDEO_URL,
     promoPoster: PAGE_PHOTOS.promoCover,
     promoPlaying: false,
@@ -86,6 +88,11 @@ Page({
   } as HomePageData,
 
   roomLoadSequence: 0,
+
+  // 水乡实景加载后再显示小船，避免弱网下船浮在空白背景上。
+  onHeroLoad() {
+    this.setData({ heroReady: true })
+  },
 
   onShow() {
     void consumePendingInvitation()

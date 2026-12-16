@@ -208,7 +208,7 @@ function emptyPortrait(): BookerPortraitInput {
 
 <template>
   <Teleport to="body">
-    <div v-if="open" class="qx-modal-backdrop" @click.self="handleClose">
+    <div v-if="open" class="qx-modal-backdrop">
       <div class="qx-modal-panel qx-modal-lg" role="dialog" aria-modal="true" aria-labelledby="order-detail-title">
         <div class="qx-modal-header">
           <div>

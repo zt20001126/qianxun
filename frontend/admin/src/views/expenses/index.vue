@@ -202,7 +202,7 @@ onMounted(() => void load())
       </div>
     </section>
 
-    <div v-if="dialogOpen" class="dialog-backdrop" @click.self="dialogOpen = false">
+    <div v-if="dialogOpen" class="dialog-backdrop">
       <section class="form-dialog compact-dialog" role="dialog" aria-modal="true" aria-labelledby="expense-dialog-title">
         <header class="dialog-header">
           <div><p class="page-eyebrow">NEW EXPENSE</p><h2 id="expense-dialog-title">新增经营支出</h2></div>

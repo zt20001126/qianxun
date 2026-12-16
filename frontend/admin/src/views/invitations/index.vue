@@ -126,7 +126,7 @@ async function saveIssued(row: InvitationRecord): Promise<void> {
       <div class="member-pagination"><span>共 {{ total }} 条</span><div><button class="button button-outline" :disabled="page <= 1 || loading" @click="page--; load()">上一页</button><span>第 {{ page }} 页</span><button class="button button-outline" :disabled="page * size >= total || loading" @click="page++; load()">下一页</button></div></div>
     </div>
     <Teleport to="body">
-      <div v-if="confirmationTarget" class="dialog-backdrop" @click.self="closeConfirmation" @keydown.esc="closeConfirmation">
+      <div v-if="confirmationTarget" class="dialog-backdrop">
         <section class="form-dialog compact-dialog" role="dialog" aria-modal="true" aria-labelledby="invitation-confirm-title" aria-describedby="invitation-confirm-help">
           <header class="dialog-header">
             <div><h2 id="invitation-confirm-title">确认发放邀请奖励</h2></div>

@@ -285,7 +285,7 @@ function messageOf(error: unknown, fallback: string): string {
       </div>
     </div>
 
-    <div v-if="dialogOpen" class="dialog-backdrop" @click.self="closeDialog">
+    <div v-if="dialogOpen" class="dialog-backdrop">
       <section class="form-dialog" role="dialog" aria-modal="true" :aria-label="editingRoom ? '编辑客房' : '新增客房'">
         <header class="dialog-header">
           <div><p class="page-eyebrow">ROOM PROFILE</p><h2>{{ editingRoom ? '编辑客房' : '新增客房' }}</h2></div>
