@@ -10,7 +10,7 @@ const audio = new Audio('/assets/audio/new-order.mp3')
 audio.loop = true
 const pending = ref<OrderNotification[]>([])
 const current = ref<OrderNotification | null>(null)
-const soundReady = ref(false)
+let prepared = false
 const soundBlocked = ref(false)
 const disconnected = ref(false)
 const gap = ref(false)
@@ -55,12 +55,18 @@ function startNext(): void {
 async function playCurrent(): Promise<void> {
   if (!current.value || playing.value) return
   const attempt = ++generation
+  // 新订单可能在静音准备期间到达，立即接管播放器并从头播报。
+  if (audio.muted) {
+    audio.pause()
+    audio.currentTime = 0
+    audio.muted = false
+  }
+  soundBlocked.value = false
   try {
     await audio.play()
     if (disposed || attempt !== generation || !current.value) return
     playing.value = true
-    soundReady.value = true
-    soundBlocked.value = false
+    prepared = true
     stopTimer = setTimeout(acknowledge, MAX_PLAY_MS)
   } catch {
     if (attempt === generation && !disposed) soundBlocked.value = true
@@ -79,27 +85,39 @@ function acknowledge(): void {
   startNext()
 }
 
-async function enableSound(): Promise<void> {
+/** 借首次正常操作静音准备播放器，若已有受阻的来单则直接重试。 */
+async function onInteraction(event: Event): Promise<void> {
+  if (event instanceof KeyboardEvent && (event.repeat || event.isComposing)) return
+  if (event.target instanceof Element && event.target.closest('.order-alert-actions')) return
   if (current.value) {
-    await playCurrent()
+    if (soundBlocked.value) await playCurrent()
     return
   }
+  if (prepared) return
+  prepared = true
+  const attempt = ++generation
+  audio.muted = true
   try {
-    audio.loop = false
     await audio.play()
-    audio.pause()
-    audio.currentTime = 0
-    audio.loop = true
-    soundReady.value = true
-    soundBlocked.value = false
   } catch {
-    audio.loop = true
-    soundBlocked.value = true
+    if (attempt === generation) prepared = false
+  } finally {
+    if (attempt === generation) {
+      audio.pause()
+      audio.currentTime = 0
+      audio.muted = false
+    }
   }
 }
 
-onMounted(() => void poll())
+onMounted(() => {
+  document.addEventListener('click', onInteraction, true)
+  document.addEventListener('keydown', onInteraction, true)
+  void poll()
+})
 onUnmounted(() => {
+  document.removeEventListener('click', onInteraction, true)
+  document.removeEventListener('keydown', onInteraction, true)
   disposed = true
   generation += 1
   clearTimeout(pollTimer)
@@ -114,16 +132,14 @@ onUnmounted(() => {
     <div v-if="current" class="order-alert-card" role="alert">
       <strong>微信小程序来订单了</strong>
       <span>{{ label }}<template v-if="pending.length">，还有 {{ pending.length }} 笔待提醒</template></span>
-      <span v-if="soundBlocked">浏览器阻止了声音，请点击启用声音。</span>
+      <span v-if="soundBlocked">声音未能播放，点击页面可重试。</span>
       <div class="order-alert-actions">
-        <button v-if="soundBlocked" type="button" @click="enableSound">启用声音</button>
+        <button v-if="soundBlocked" type="button" @click="playCurrent">重试播放</button>
         <button type="button" @click="acknowledge">我知道了</button>
       </div>
     </div>
     <div v-if="gap" class="order-alert-status">通知连接曾中断，可能有遗漏，请查看订单列表。<button type="button" @click="gap = false">关闭</button></div>
     <div v-if="disconnected" class="order-alert-status">订单通知连接中断，正在重试。</div>
-    <button v-if="!soundReady && !current" class="order-alert-enable" type="button" @click="enableSound">启用订单声音提醒</button>
-    <div v-if="soundBlocked && !current" class="order-alert-status">声音启用失败，请检查浏览器声音权限后重试。</div>
   </aside>
 </template>
 
