@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** 后台壳层，集中提供模块导航、管理员身份和退出入口。 */
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import SidebarIcon from '../components/SidebarIcon.vue'
 import FloatingAssistant from '../components/FloatingAssistant.vue'
@@ -11,7 +11,40 @@ import { formatChineseDate, shanghaiDate } from '../utils/operations'
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
-const mallExpanded = ref(route.path.startsWith('/mall-'))
+// 分组仅决定导航层级，保留原有页面地址。
+const groups = [
+  { title: '客房管理', icon: 'room', links: [
+    ['/rooms', '客房信息'], ['/room-blocks', '封房管理'],
+  ] },
+  { title: '商城管理', icon: 'orders', links: [
+    ['/mall-products', '商品管理'], ['/mall-orders', '商城订单'],
+  ] },
+  { title: '会员管理', icon: 'members', links: [
+    ['/members', '会员列表'], ['/portraits', '顾客画像'], ['/invitations', '邀请记录'], ['/points', '积分流水'],
+  ] },
+  { title: '渠道管理', icon: 'channels', links: [
+    ['/channels', '渠道列表'], ['/creators', '达人管理'],
+  ] },
+  { title: '财务管理', icon: 'expenses', links: [
+    ['/payments', '支付流水'], ['/refunds', '退款流水'], ['/expenses', '经营支出'], ['/reports', '经营报表'],
+  ] },
+] as const
+const activeGroup = computed(() => groups.find(group => group.links.some(([path]) => path === route.path)))
+const expanded = shallowRef(activeGroup.value)
+const navigation = ref<HTMLElement>()
+
+// 切换页面时恢复当前分组，同一页面仍允许手动收起或查看其他分组。
+watch(() => route.path, () => { expanded.value = activeGroup.value })
+
+// 矮屏和横向导航中，让刷新后的选中项和新展开的子菜单可见。
+function revealMenu(): void {
+  const nav = navigation.value
+  const target = nav?.querySelector('.menu-toggle[aria-expanded="true"]')?.parentElement
+    ?? nav?.querySelector('a.router-link-active')
+  target?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+}
+onMounted(revealMenu)
+
 const isPrototypeShell = computed(() =>
   route.path === '/home' || route.path === '/room-calendar' || route.path === '/orders',
 )
@@ -34,32 +67,29 @@ function openExternalOrder(): void {
         <img class="sidebar-mark" src="/assets/qianxun-logo.jpg" alt="芊浔民宿标志" />
         <div><strong>芊浔民宿</strong><small>经营管理后台</small></div>
       </div>
-      <nav class="sidebar-nav" aria-label="主导航">
+      <nav ref="navigation" class="sidebar-nav" aria-label="主导航">
         <RouterLink to="/home" class="sidebar-nav-primary"><SidebarIcon name="overview" />经营总览</RouterLink>
         <RouterLink to="/assistant" class="sidebar-nav-assistant"><SidebarIcon name="assistant" />智能助手</RouterLink>
         <RouterLink to="/room-calendar" class="sidebar-nav-primary"><SidebarIcon name="calendar" />房态日历</RouterLink>
-        <RouterLink to="/rooms"><SidebarIcon name="room" />客房管理</RouterLink>
-        <div class="mall-navigation">
-          <button class="mall-toggle" type="button" :aria-expanded="mallExpanded" @click="mallExpanded = !mallExpanded">
-            <SidebarIcon name="orders" />商城管理 <span>{{ mallExpanded ? '▾' : '▸' }}</span>
+        <RouterLink to="/orders" class="sidebar-nav-primary"><SidebarIcon name="orders" />订单管理</RouterLink>
+        <div v-for="group in groups" :key="group.icon" class="menu-group">
+          <button
+            type="button" class="menu-toggle" :class="{ 'is-active': activeGroup === group }"
+            :aria-expanded="expanded === group" :aria-controls="'menu-' + group.icon"
+            @click="expanded = expanded === group ? undefined : group"
+          >
+            <SidebarIcon :name="group.icon" />{{ group.title }}
+            <span aria-hidden="true">{{ expanded === group ? '▾' : '▸' }}</span>
           </button>
-          <div v-if="mallExpanded" class="mall-children">
-            <RouterLink to="/mall-products">商品管理</RouterLink>
-            <RouterLink to="/mall-orders">商品订单</RouterLink>
+          <div
+            :id="'menu-' + group.icon" class="menu-children" :inert="expanded !== group"
+            @transitionend.self="expanded === group && revealMenu()"
+          >
+            <div>
+              <RouterLink v-for="[path, label] in group.links" :key="path" :to="path">{{ label }}</RouterLink>
+            </div>
           </div>
         </div>
-        <RouterLink to="/orders" class="sidebar-nav-primary"><SidebarIcon name="orders" />订单管理</RouterLink>
-        <RouterLink to="/invitations" class="sidebar-nav-primary"><SidebarIcon name="members" />邀请记录</RouterLink>
-        <RouterLink to="/members" class="sidebar-nav-primary"><SidebarIcon name="members" />会员管理</RouterLink>
-        <RouterLink to="/portraits" class="sidebar-nav-primary"><SidebarIcon name="portraits" />顾客画像</RouterLink>
-        <RouterLink to="/points"><SidebarIcon name="points" />积分流水</RouterLink>
-        <RouterLink to="/payments"><SidebarIcon name="payments" />支付流水</RouterLink>
-        <RouterLink to="/refunds"><SidebarIcon name="refunds" />退款流水</RouterLink>
-        <RouterLink to="/room-blocks"><SidebarIcon name="room-blocks" />封房管理</RouterLink>
-        <RouterLink to="/channels"><SidebarIcon name="channels" />渠道管理</RouterLink>
-        <RouterLink to="/creators"><SidebarIcon name="creators" />达人管理</RouterLink>
-        <RouterLink to="/expenses"><SidebarIcon name="expenses" />经营支出</RouterLink>
-        <RouterLink to="/reports" class="sidebar-nav-primary"><SidebarIcon name="reports" />经营报表</RouterLink>
       </nav>
       <div class="admin-account sidebar-account">
         <img class="account-avatar" src="/assets/qianxun-logo.jpg" alt="芊浔民宿标志" />
@@ -91,8 +121,26 @@ function openExternalOrder(): void {
 </template>
 
 <style scoped>
-.mall-toggle { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 45px; padding: 0 12px; border: 0; border-radius: 11px; background: transparent; color: var(--qx-primary-dark); font-size: 14px; font-weight: 600; cursor: pointer; text-align: left; }
-.mall-toggle span { margin-left: auto; }
-.mall-toggle:hover { background: #f3f7f7; }
-.mall-children { padding-left: 24px; }
+.menu-toggle { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 45px; padding: 0 12px; border: 0; border-radius: 11px; background: transparent; color: var(--qx-primary-dark); font-size: 14px; font-weight: 600; cursor: pointer; text-align: left; }
+.menu-toggle span { margin-left: auto; }
+.menu-toggle:hover { background: #f3f7f7; }
+.menu-toggle.is-active { background: #eaf2f3; }
+.menu-toggle.is-active .sidebar-icon { color: var(--qx-primary); }
+/* 以实际内容高度展开，折叠时禁止键盘进入隐藏链接。 */
+.menu-children { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .2s ease; }
+.menu-children[inert] { grid-template-rows: 0fr; }
+.menu-children > div { min-height: 0; overflow: hidden; padding-left: 24px; }
+@media (max-width: 850px) {
+  /* 仅让横向菜单内部滚动，避免展开分组撑宽整个页面。 */
+  .admin-sidebar { min-width: 0; }
+  .sidebar-nav { align-items: flex-start; }
+  .menu-group { flex: none; white-space: nowrap; }
+  .menu-toggle { min-height: 39px; padding: 0 10px; }
+}
+@media (max-width: 560px) {
+  .menu-toggle { gap: 6px; padding: 0 7px; font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-children { transition: none; }
+}
 </style>
