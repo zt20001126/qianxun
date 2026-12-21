@@ -10,17 +10,28 @@
     <view class="mall-title-row"><view class="title-rail"></view><text class="mall-title">芊浔好物</text><image class="mall-cloud" src="/assets/mall-cloud.svg" mode="aspectFit" /></view>
     <view wx:if="{{loading}}" class="mall-state">正在加载好物…</view>
     <view wx:elif="{{error}}" class="mall-state mall-error"><text>{{error}}</text><button class="retry-button" bindtap="onRetry">重新加载</button></view>
-    <view wx:elif="{{!products.length}}" class="mall-state">暂无上架商品，敬请期待</view>
+    <view wx:elif="{{!products.length}}" class="mall-state">
+      <image class="empty-gift" src="/assets/empty-mall-orders.svg" mode="aspectFit" aria-hidden="true" />
+      <text>暂无上架商品，敬请期待</text>
+    </view>
     <view wx:else class="product-list">
       <view wx:for="{{products}}" wx:key="id" class="product-card" data-id="{{item.id}}" bindtap="onDetailTap" hover-class="product-card-pressed" aria-role="button" aria-label="{{item.name}}，每件 {{item.price}} 元，查看详情">
         <image wx:if="{{item.images.length}}" class="product-cover" src="{{item.images[0]}}" mode="aspectFill" />
-        <view wx:else class="product-cover product-cover-empty">暂无商品图片</view>
+        <view wx:else class="product-cover product-cover-empty">
+          <image src="/assets/mall-bag.svg" mode="aspectFit" aria-hidden="true" />
+          <text>暂无商品图片</text>
+        </view>
         <view class="product-info">
           <text class="product-name">{{item.name}}</text>
-          <text class="product-type">{{item.fulfillment_type === 'OFFLINE' ? '线下使用' : '线上发货'}}</text>
+          <view class="product-type {{item.fulfillment_type === 'OFFLINE' ? 'type-offline' : 'type-shipping'}}">
+            <image src="{{item.fulfillment_type === 'OFFLINE' ? '/assets/icons/ticket.svg' : '/assets/mall-parcel.svg'}}" mode="aspectFit" aria-hidden="true" />
+            <text>{{item.fulfillment_type === 'OFFLINE' ? '线下使用' : '线上发货'}}</text>
+          </view>
           <text wx:if="{{item.description}}" class="product-description">{{item.description}}</text>
           <view class="product-card-bottom">
-            <view class="price"><text>¥{{item.price}}</text><text>/件</text></view>
+            <view class="price {{item.price.length > 7 ? 'price-long' : ''}}">
+              <text class="currency">¥</text><text class="amount">{{item.price}}</text><text class="unit">/件</text>
+            </view>
             <button class="detail-button" hover-class="detail-button-pressed" hover-start-time="0" aria-label="查看{{item.name}}详情" data-id="{{item.id}}" catchtap="onDetailTap"><text class="detail-button-label">查看详情</text></button>
           </view>
         </view>
