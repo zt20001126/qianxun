@@ -2,10 +2,10 @@
   <image class="logs-bottom-art" src="/assets/login-card-river.svg" mode="scaleToFill" />
   <view class="logs-heading">
     <view class="heading-left">
-      <view class="heading-mark"></view>
       <text class="heading-title">积分记录</text>
+      <text class="heading-count">共 {{total}} 条</text>
     </view>
-    <text class="heading-count">共 {{total}} 条</text>
+    <image class="ledger-art" src="/assets/profile/points-ledger.svg" mode="aspectFit" aria-hidden="true" />
   </view>
 
   <view wx:if="{{loading && logs.length === 0}}" class="logs-state">正在读取积分流水…</view>
@@ -14,24 +14,32 @@
     <button class="retry-button" bindtap="onRetryTap">重新加载</button>
   </view>
   <view wx:elif="{{logs.length === 0}}" class="logs-empty">
-    <text class="empty-title">暂无积分流水</text>
+    <image class="empty-art" src="/assets/profile/points-ledger.svg" mode="aspectFit" aria-hidden="true" />
+    <text class="empty-title">暂无积分记录</text>
     <text class="empty-desc">完成订单或积分抵扣后将自动记录在此</text>
   </view>
   <view wx:else class="month-groups">
     <view wx:for="{{monthGroups}}" wx:key="month" class="month-card">
-      <view class="month-header">{{item.month}}</view>
+      <view class="month-header">
+        <image src="/assets/orders-calendar.svg" mode="aspectFit" aria-hidden="true" />
+        <text>{{item.month}}</text>
+      </view>
       <view class="month-list">
-        <view wx:for="{{item.items}}" wx:for-item="log" wx:key="id" class="log-row" bindtap="onLogTap" data-source="{{log.source_label}}">
+        <view wx:for="{{item.items}}" wx:for-item="log" wx:key="id" class="log-row" hover-class="log-pressed" hover-stay-time="100" aria-role="button" bindtap="onLogTap" data-source="{{log.source_label}}">
           <view class="log-left">
             <view class="log-icon-wrap {{log.is_positive ? 'is-positive' : 'is-negative'}}">
-              <qx-icon name="{{log.icon_name}}" size="32" />
+              <qx-icon name="{{log.icon_name}}" size="38" />
             </view>
             <view class="log-copy">
               <text class="log-title">{{log.type_label}}</text>
-              <text class="log-meta">{{log.created_label}} · 余额 {{log.balance_label}}</text>
+              <text class="log-meta">{{log.created_label}}</text>
             </view>
           </view>
-          <text class="log-delta {{log.is_positive ? 'delta-positive' : 'delta-negative'}}">{{log.points_label}}</text>
+          <view class="log-values">
+            <text class="log-delta {{log.is_positive ? 'delta-positive' : 'delta-negative'}}">{{log.points_label}}</text>
+            <text class="log-meta">余额 {{log.balance_label}}</text>
+          </view>
+          <view class="log-arrow" aria-hidden="true" />
         </view>
       </view>
     </view>

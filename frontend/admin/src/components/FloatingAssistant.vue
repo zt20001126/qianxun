@@ -44,13 +44,13 @@ watch(visible, (isVisible) => { if (!isVisible) opened.value = false })
 
 <style scoped>
 .assistant-float-root { position: fixed; right: 24px; bottom: 24px; z-index: 19; }
-.assistant-window { display: flex; width: min(460px, calc(100vw - 48px)); height: min(700px, calc(100dvh - 48px)); min-height: 0; flex-direction: column; overflow: hidden; border: 1px solid #dbe7e8; border-radius: 14px; background: #fff; box-shadow: 0 16px 48px rgba(25, 55, 61, .2); }
-.window-header { display: flex; min-height: 58px; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px 0 20px; border-bottom: 1px solid #e5eded; }
-.window-title { display: flex; align-items: center; gap: 10px; color: #226b7b; }
-.window-title h2 { margin: 0; color: #263c40; font-size: 16px; }
+.assistant-window { display: flex; width: min(460px, calc(100vw - 48px)); height: min(700px, calc(100dvh - 48px)); min-height: 0; flex-direction: column; overflow: hidden; border: 1px solid #dbe7e8; border-radius: 22px; background: #fff; box-shadow: 0 18px 60px #0d333944, 0 3px 10px #12363b12; }
+.window-header { display: flex; min-height: 58px; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px 0 20px; background: linear-gradient(115deg,#287b81,#184b59); }
+.window-title { display: flex; align-items: center; gap: 10px; color: #ffdfaa; }
+.window-title h2 { margin: 0; color: white; font-size: 16px; }
 .window-title svg, .assistant-launcher svg, .window-close svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.window-close { display: grid; width: 36px; height: 36px; place-items: center; border: 0; border-radius: 7px; color: #526a6e; background: transparent; }
-.window-close:hover { background: #edf5f5; }
+.window-close { display: grid; width: 36px; height: 36px; place-items: center; border: 0; border-radius: 10px; color: white; background: #ffffff16; }
+.window-close:hover { background: #ffffff30; }
 .assistant-launcher { display: flex; width: 72px; height: 72px; align-items: center; justify-content: center; flex-direction: column; gap: 4px; border: 0; border-radius: 50%; color: #fff; background: #286e7f; box-shadow: 0 8px 22px rgba(35, 92, 104, .25); font-size: 11px; font-weight: 600; }
 .assistant-launcher:hover { background: #205868; }
 button:focus-visible { outline: 3px solid #78b6c2; outline-offset: 3px; }

@@ -206,7 +206,17 @@ function messageOf(error: unknown, fallback: string): string {
           </thead>
           <tbody>
             <tr v-for="product in products" :key="product.id">
-              <td><strong>{{ product.name }}</strong> · {{ product.fulfillment_type === 'OFFLINE' ? '线下商品' : '线上商品' }}</td>
+              <td>
+                <div class="catalog-identity">
+                  <span class="catalog-thumb" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+                      <rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-4 3 2 5-6 4 5"/>
+                    </svg>
+                    <img v-if="product.images?.[0]" :src="product.images[0]" loading="lazy" alt="" @error="($event.target as HTMLImageElement).hidden = true" @load="($event.target as HTMLImageElement).hidden = false" />
+                  </span>
+                  <div><strong>{{ product.name }}</strong><small>{{ product.fulfillment_type === 'OFFLINE' ? '线下商品' : '线上商品' }}</small></div>
+                </div>
+              </td>
               <td class="price-cell">¥{{ product.price }}</td>
               <td>
                 <span class="status-pill" :class="product.status === 'ON_SHELF' ? 'is-enabled' : 'is-disabled'">
@@ -314,3 +324,5 @@ function messageOf(error: unknown, fallback: string): string {
 .product-image-list img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; }
 .product-image-list span { flex: 1; min-width: 42px; }
 </style>
+
+<style scoped src="../../styles/catalog-workspace.css"></style>

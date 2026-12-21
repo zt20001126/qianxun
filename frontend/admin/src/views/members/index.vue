@@ -224,9 +224,18 @@ function messageOf(error: unknown, fallback: string): string {
           <thead><tr><th>会员</th><th>手机号</th><th>等级</th><th>成长积分</th><th>可用积分</th><th>注册时间</th><th class="actions-column">操作</th></tr></thead>
           <tbody>
             <tr v-for="member in rows" :key="member.id">
-              <td><strong>{{ member.nickname }}</strong><small>#{{ member.id }}</small></td>
+              <td>
+                <div class="member-identity">
+                  <span class="member-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                      <circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>
+                    </svg>
+                  </span>
+                  <div><strong>{{ member.nickname }}</strong><small>#{{ member.id }}</small></div>
+                </div>
+              </td>
               <td>{{ member.phone }}</td><td><span class="member-level-pill">{{ member.level }}</span></td>
-              <td>{{ member.growth_points }}</td><td>{{ member.points }}</td><td>{{ member.created_at.replace('T', ' ').slice(0, 16) }}</td>
+              <td class="growth-points">{{ member.growth_points }}</td><td class="available-points">{{ member.points }}</td><td>{{ member.created_at.replace('T', ' ').slice(0, 16) }}</td>
               <td class="row-actions"><button class="button button-quiet" type="button" @click="showDetail(member)">详情</button><button class="button button-quiet" type="button" @click="beginGrant(member)">发放积分</button></td>
             </tr>
           </tbody>
@@ -248,7 +257,7 @@ function messageOf(error: unknown, fallback: string): string {
 
     <div v-if="grantOpen && grantTarget" class="dialog-backdrop">
       <section class="form-dialog compact-dialog" role="dialog" aria-modal="true" aria-label="发放积分">
-        <header class="dialog-header"><div><p class="page-eyebrow">POINTS GRANT</p><h2>发放积分</h2><p class="page-description">{{ grantTarget.nickname }} · {{ grantTarget.phone }}</p></div><button class="icon-button" type="button" aria-label="关闭" @click="closeDialog">×</button></header>
+        <header class="dialog-header"><div><p class="page-eyebrow">POINTS GRANT</p><h2>发放积分</h2><p class="page-description grant-recipient">{{ grantTarget.nickname }} · {{ grantTarget.phone }}</p></div><button class="icon-button" type="button" aria-label="关闭" @click="closeDialog">×</button></header>
         <form class="catalog-form" @submit.prevent="submitGrant">
           <label>积分类型<select v-model="grantForm.type" required><option value="" disabled>请选择类型</option><option value="HISTORY_REWARD">历史消费补发（计入成长积分）</option><option value="GIFT">赠送/补偿（不计成长积分）</option></select></label>
           <label>发放积分<input v-model="grantForm.points" type="number" min="1" step="1" inputmode="numeric" placeholder="请输入正整数" required /></label>
@@ -262,7 +271,7 @@ function messageOf(error: unknown, fallback: string): string {
 
     <div v-if="detailOpen" class="dialog-backdrop" @click.self="closeDialog">
       <section class="form-dialog member-detail-dialog" role="dialog" aria-modal="true" aria-label="会员详情">
-        <header class="dialog-header"><div><p class="page-eyebrow">MEMBER PROFILE</p><h2>会员详情</h2></div><button class="icon-button" type="button" aria-label="关闭" @click="closeDialog">×</button></header>
+        <header class="dialog-header"><div><p class="page-eyebrow">MEMBER PROFILE</p><h2>会员详情</h2><p v-if="detail" class="page-description">{{ detail.nickname }} · #{{ detail.id }}</p></div><button class="icon-button" type="button" aria-label="关闭" @click="closeDialog">×</button></header>
         <div v-if="detailLoading" class="table-state">正在读取会员详情…</div>
         <template v-else-if="detail">
           <div class="member-detail-summary"><div><small>手机号</small><strong>{{ detail.phone }}</strong></div><div><small>会员等级</small><strong>{{ detail.level }}</strong></div><div><small>成长积分</small><strong>{{ detail.growth_points }}</strong></div><div><small>可用积分</small><strong>{{ detail.points }}</strong></div></div>
@@ -283,3 +292,36 @@ function messageOf(error: unknown, fallback: string): string {
     </div>
   </section>
 </template>
+
+
+
+<style scoped src="../../styles/catalog-workspace.css"></style>
+
+<style scoped>
+.members-table { min-width: 936px; font-variant-numeric: tabular-nums; }
+.member-identity { display: flex; gap: 12px; align-items: center; }
+.member-identity strong { max-width: 170px; white-space: normal; overflow-wrap: anywhere; }
+.member-mark { display: grid; place-items: center; width: 38px; height: 38px; flex: none; color: #286d73; background: #e6f3f1; border-radius: 50%; }
+.member-mark svg { width: 22px; }
+.member-level-pill { padding: 5px 11px; background: #fbf1db; color: #805316; font-size: 12px; border-radius: 8px; }
+.available-points { color: #176768; font-size: 16px; font-weight: 700; }
+.growth-points { color: #40565e; font-weight: 600; }
+.grant-recipient { color: #245c63; font-weight: 600; overflow-wrap: anywhere; }
+.member-detail-dialog { width: min(100%, 1040px); --gutter: 24px; padding-inline: var(--gutter); }
+.member-detail-dialog .dialog-header { margin: 0 calc(-1 * var(--gutter)) 20px; }
+.member-detail-dialog .dialog-actions { margin-top: 20px; }
+.member-detail-summary > div { border-color: #dce9e7; border-radius: 12px; background: #f4f9f8; }
+.member-detail-summary strong { color: #25474b; font-size: 16px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.member-detail-summary small, .detail-title-row span { font-size: 12px; color: #54676c; }
+.member-detail-summary > div:last-child { background: linear-gradient(120deg,#287782,#194e5b); }
+.member-detail-summary > div:last-child :is(strong,small) { color: white; }
+.detail-title-row h3 { font-size: 15px; padding-left: 9px; border-left: 3px solid #327d84; color: #21464d; }
+.detail-table-wrap { border-color: #dce7e6; max-height: 270px; }
+.detail-table-wrap td { height: 56px; }
+.member-detail-dialog .points-positive, .member-detail-dialog .points-negative { font-size: 15px; font-variant-numeric: tabular-nums; }
+.detail-table-wrap td:last-child small { white-space: normal; max-width: 260px; overflow-wrap: anywhere; }
+@media (max-width: 680px) {
+  .member-detail-dialog { --gutter: 16px; }
+  .member-detail-summary strong { font-size: 14px; }
+}
+</style>

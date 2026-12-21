@@ -37,16 +37,16 @@
       aria-label="入住 {{checkInLabel}} {{checkInWeek}}，退房 {{checkOutLabel}} {{checkOutWeek}}，共 {{nights}} 晚，选择日期"
       bindtap="onCalendarOpen">
       <view class="date-side">
-        <text class="date-caption">入住日期</text>
+        <view class="date-caption"><image src="/assets/orders-calendar.svg" mode="aspectFit" aria-hidden="true" /><text>入住日期</text></view>
         <text class="date-main">{{checkInLabel}}</text>
         <text class="date-week">{{checkInWeek}}</text>
       </view>
       <view class="stay-summary">
-        <qx-icon name="arrow-right" size="28" />
+        <image class="stay-bridge" src="/assets/home-booking/bridge.svg" mode="aspectFit" aria-hidden="true" />
         <text class="nights-pill">共 {{nights}} 晚</text>
       </view>
       <view class="date-side date-side-out">
-        <text class="date-caption">退房日期</text>
+        <view class="date-caption"><image src="/assets/orders-calendar.svg" mode="aspectFit" aria-hidden="true" /><text>退房日期</text></view>
         <text class="date-main">{{checkOutLabel}}</text>
         <text class="date-week">{{checkOutWeek}}</text>
       </view>
@@ -60,6 +60,7 @@
       bindtap="onSearchTap">
       <text wx:if="{{roomsLoading}}">正在查询房态…</text>
       <block wx:else>
+        <image class="search-icon" src="/assets/home-booking/search.svg" mode="aspectFit" aria-hidden="true" />
         <text>查询房间</text>
         <text wx:if="{{!roomsError}}" class="search-room-count">{{roomCount}} 间可订</text>
       </block>
@@ -68,37 +69,37 @@
   </view>
 
   <view class="quick-entries">
-    <button class="quick-entry" data-type="intro" bindtap="onGuideTap">
-      <view class="quick-icon"><qx-icon name="landmark" size="40" /></view>
+    <button class="quick-entry" hover-class="quick-entry-pressed" data-type="intro" bindtap="onGuideTap">
+      <view class="quick-icon"><image src="/assets/home-booking/inn.svg" mode="aspectFit" aria-hidden="true" /></view>
       <text>民宿介绍</text>
     </button>
-    <button class="quick-entry" aria-label="房型一览，查看所选日期的可订房间" bindtap="onSearchTap">
-      <view class="quick-icon"><qx-icon name="bed-double" size="40" /></view>
+    <button class="quick-entry" hover-class="quick-entry-pressed" aria-label="房型一览，查看所选日期的可订房间" bindtap="onSearchTap">
+      <view class="quick-icon"><image src="/assets/home-booking/room.svg" mode="aspectFit" aria-hidden="true" /></view>
       <text>房型一览</text>
     </button>
-    <button class="quick-entry" data-type="around" bindtap="onGuideTap">
-      <view class="quick-icon"><qx-icon name="sprout" size="40" /></view>
+    <button class="quick-entry" hover-class="quick-entry-pressed" data-type="around" bindtap="onGuideTap">
+      <view class="quick-icon"><image src="/assets/home-booking/around.svg" mode="aspectFit" aria-hidden="true" /></view>
       <text>周边游玩</text>
     </button>
     <navigator class="quick-entry" url="/packages/traffic-guide-2/index" aria-label="交通指引，查看古镇游览地图" hover-class="quick-entry-pressed">
-      <view class="quick-icon"><qx-icon name="map-pin" size="40" /></view>
+      <view class="quick-icon"><image src="/assets/home-booking/directions.svg" mode="aspectFit" aria-hidden="true" /></view>
       <text>交通指引</text>
     </navigator>
     <!-- 与现有导览入口共用圆形图标样式。 -->
     <navigator class="quick-entry" url="/packages/boat-guide/index" hover-class="quick-entry-pressed">
-      <view class="quick-icon"><qx-icon name="boat" size="40" /></view>
+      <view class="quick-icon"><image src="/assets/home-booking/boat.svg" mode="aspectFit" aria-hidden="true" /></view>
       <text>坐船路线</text>
     </navigator>
     <navigator class="quick-entry" url="/packages/parking-guide/index" hover-class="quick-entry-pressed">
-      <view class="quick-icon"><qx-icon name="parking" size="40" /></view>
+      <view class="quick-icon"><image src="/assets/home-booking/parking.svg" mode="aspectFit" aria-hidden="true" /></view>
       <text>停车场</text>
     </navigator>
     <navigator class="quick-entry" url="/packages/traffic-guide-2/inn" hover-class="quick-entry-pressed">
-      <view class="quick-icon"><qx-icon name="home" size="40" /></view>
+      <view class="quick-icon"><image src="/assets/home-booking/location.svg" mode="aspectFit" aria-hidden="true" /></view>
       <text>民宿位置</text>
     </navigator>
     <navigator class="quick-entry" url="/pages/nanxun-intro/index" hover-class="quick-entry-pressed">
-      <view class="quick-icon"><qx-icon name="file-text" size="40" /></view>
+      <view class="quick-icon"><image src="/assets/home-booking/guide.svg" mode="aspectFit" aria-hidden="true" /></view>
       <text>入住指南</text>
     </navigator>
   </view>
@@ -123,6 +124,7 @@
   </navigator>
 
   <booking-calendar
+    scenic="{{true}}"
     visible="{{calendarVisible}}"
     check-in="{{checkIn}}"
     check-out="{{checkOut}}"

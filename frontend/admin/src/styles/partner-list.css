@@ -1,0 +1,14 @@
+.partner { display: flex; align-items: center; gap: 12px; }
+.partner svg { width: 38px; height: 38px; padding: 9px; flex: none; border-radius: 12px; background: #e3f3f0; color: #216770; }
+.partner strong { min-width: 92px; max-width: 320px; white-space: normal; overflow-wrap: anywhere; }
+.inactive .partner svg { color: #758183; background: #eff1f2; }
+.inactive .partner strong, .inactive td { color: #687879; }
+.channel-label { display: inline-flex; padding: 5px 10px; border-radius: 7px; background: #f9f2e5; color: #775321; font-size: 12px; }
+.data-table .row-actions .button.toggle-partner { min-width: 60px; border: 1px solid #e2e8e7; background: white; color: #5c686d; }
+.data-table .inactive .row-actions .button.toggle-partner { color: #205d65; background: #e7f3f2; border-color: #cee5e3; }
+.data-table .row-actions .toggle-partner:hover:not(:disabled) { color: #15555f; background: #d8efeb; }
+.data-table .row-actions button + button { margin-left: 6px; }
+@media (max-width: 680px) {
+  .data-table .row-actions button + button { margin-left: 0; }
+  .data-table td:nth-child(3) { min-width: 120px; white-space: normal; line-height: 1.6; }
+}

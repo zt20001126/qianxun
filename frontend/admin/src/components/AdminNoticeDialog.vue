@@ -5,6 +5,7 @@ import { computed, nextTick, ref, useId, watch } from 'vue'
 const props = withDefaults(
   defineProps<{
     message: string
+    financeTheme?: boolean
     kind?: 'error' | 'success' | 'info'
   }>(),
   { kind: 'error' },
@@ -36,7 +37,7 @@ watch(() => props.message, focusConfirmButton, { immediate: true })
 
 <template>
   <Teleport to="body">
-    <div v-if="message" class="admin-notice-backdrop">
+    <div v-if="message" class="admin-notice-backdrop" :class="{ 'finance-notice': financeTheme }">
       <section
         class="admin-notice-dialog"
         :class="`is-${kind}`"
@@ -57,3 +58,13 @@ watch(() => props.message, focusConfirmButton, { immediate: true })
     </div>
   </Teleport>
 </template>
+
+<style scoped>
+.finance-notice { background: #102f36a1; backdrop-filter: blur(4px); }
+.finance-notice .admin-notice-dialog { border: 0; padding: 30px 26px 24px; border-radius: 21px; box-shadow: 0 24px 80px #0b262d45; }
+.finance-notice .admin-notice-icon { width: 50px; height: 50px; margin-bottom: 16px; }
+.finance-notice h2 { color: #194f57; font-size: 19px; }
+.finance-notice .is-error h2 { color: #973b2d; }
+.finance-notice p { color: #465e62; font-size: 14px; }
+.finance-notice button { min-width: 120px; border-radius: 10px; background: #256c76; }
+</style>

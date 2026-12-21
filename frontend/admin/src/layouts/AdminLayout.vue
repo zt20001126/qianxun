@@ -143,4 +143,41 @@ function openExternalOrder(): void {
 @media (prefers-reduced-motion: reduce) {
   .menu-children { transition: none; }
 }
+
+.admin-sidebar { border-color: #dce8e7; background: linear-gradient(175deg, #f4faf9, #fff 33%, #fff 85%, #f4f8f7); }
+.sidebar-mark { border-color: #dec79e; box-shadow: 0 0 0 3px #fff, 0 4px 12px #325e601c; }
+.sidebar-brand strong { color: #184e56; letter-spacing: .1em; }
+.sidebar-brand small { color: #687c7c; letter-spacing: .14em; }
+.sidebar-nav a, .menu-toggle { transition: background .18s, color .18s; }
+.sidebar-nav a.router-link-active, .sidebar-nav a.sidebar-nav-assistant.router-link-active {
+  color: #155665;
+  background: linear-gradient(100deg, #d7eeeb, #edf6f5);
+  box-shadow: inset 3px 0 #247a83;
+}
+.sidebar-nav a.router-link-active .sidebar-icon { color: #196c76; }
+.menu-toggle.is-active { background: #f0f6f6; }
+.menu-toggle span { font-size: 0; width: 7px; height: 7px; border: solid #729296; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform .2s; }
+.menu-toggle[aria-expanded="true"] span { transform: rotate(45deg); }
+.sidebar-account { background: #fff; border-color: #dde9e7; box-shadow: 0 4px 15px #264f5009; }
+.admin-topbar { border-color: #dce7e6; background: #fff; }
+.topbar-title-line strong { color: #163f46; letter-spacing: .05em; }
+.beijing-date { color: #546d70; background: #f3f8f8; border-color: #e2eded; }
+.topbar-actions .button-primary { border: 0; border-radius: 10px; background: linear-gradient(115deg, #318793, #216573); box-shadow: 0 4px 10px #205e7024; }
+.topbar-actions .button-primary:hover { filter: brightness(.94); }
+@media (min-width: 851px) {
+  .sidebar-brand { padding-bottom: 21px; margin-bottom: 16px; border-bottom: 1px solid #deeae8; }
+  .sidebar-brand strong { font-size: 19px; }
+  .sidebar-mark { width: 46px; height: 46px; }
+  .sidebar-nav { min-height: 0; padding-bottom: 10px; }
+  .sidebar-nav a.sidebar-nav-assistant:not(.router-link-active):not(:hover) { background: #faf6ed; color: #75532c; }
+  .sidebar-nav a.sidebar-nav-assistant:not(.router-link-active):not(:hover) .sidebar-icon { color: #9b733b; }
+  .menu-group:first-of-type { padding-top: 12px; border-top: 1px solid #e4edec; }
+  .menu-children > div { margin-left: 21px; border-left: 1px solid #d9e8e6; padding-left: 10px; }
+  .menu-children a { min-height: 38px; margin-top: 4px; font-size: 13px; }
+  .topbar-title-line strong { font-size: 21px; }
+  .beijing-date { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-nav a, .menu-toggle, .menu-toggle span { transition: none; }
+}
 </style>

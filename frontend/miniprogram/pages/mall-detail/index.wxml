@@ -16,22 +16,24 @@
       <view wx:if="{{imageCount > 1}}" class="gallery-control gallery-next" aria-role="button" aria-label="下一张商品图片" data-delta="1" bindtap="onGalleryStep"><qx-icon name="chevron-right-white" size="32" /></view>
       <view wx:if="{{imageCount > 1}}" class="gallery-count">{{imageIndex + 1}} / {{imageCount}}</view>
     </view>
-    <view wx:else class="gallery-empty"><text>芊浔好物</text></view>
+    <view wx:else class="gallery-empty"><image src="/assets/mall-bag.svg" mode="aspectFit" aria-hidden="true" /><text>暂无商品图片</text></view>
 
     <view class="detail-card">
+      <text class="product-title">{{product.name}}</text>
       <view class="detail-heading">
-        <text class="product-title">{{product.name}}</text>
-        <text class="product-description">{{product.fulfillment_type === 'OFFLINE' ? '线下使用' : '线上发货'}}</text>
+        <view class="delivery-tag {{product.fulfillment_type === 'OFFLINE' ? 'offline' : ''}}">
+          <image src="{{product.fulfillment_type === 'OFFLINE' ? '/assets/icons/ticket.svg' : '/assets/mall-parcel.svg'}}" mode="aspectFit" aria-hidden="true" />
+          <text>{{product.fulfillment_type === 'OFFLINE' ? '线下使用' : '线上发货'}}</text>
+        </view>
         <text class="product-label">芊浔好物</text>
       </view>
-
+      <view class="footer-price {{priceLabel.length > 10 ? 'compact-price' : ''}}"><text class="currency">¥</text><text class="price-number">{{priceLabel}}</text><text class="per-unit">/件</text></view>
       <view class="product-facts">
-        <view class="product-fact"><qx-icon name="gift" size="28" /><text>芊浔好物</text></view>
-        <view class="product-fact"><qx-icon name="coins" size="28" /><text>支持积分抵扣</text></view>
-        <view class="product-fact"><qx-icon name="map-pin" size="28" /><text>付款后发货</text></view>
+        <view class="product-fact"><qx-icon name="coins" size="32" /><text>支持积分抵扣</text></view>
+        <view wx:if="{{product.fulfillment_type === 'OFFLINE'}}" class="product-fact"><qx-icon name="map-pin" size="32" /><text>线下使用</text></view>
+        <view wx:else class="product-fact"><image src="/assets/mall-parcel.svg" mode="aspectFit" aria-hidden="true" /><text>付款后发货</text></view>
       </view>
-
-      <view class="detail-section">
+      <view wx:if="{{product.description}}" class="detail-section">
         <view class="section-heading"><view class="section-rail"></view><text>商品介绍</text></view>
         <text class="product-description">{{product.description}}</text>
       </view>
@@ -41,7 +43,7 @@
   </view>
 
   <view wx:if="{{product && !loading && !errorMessage}}" class="detail-footer">
-    <view class="footer-price"><text class="currency">¥</text><text class="price-number">{{priceLabel}}</text><text class="per-unit">/件</text></view>
-    <button class="buy-button" loading="{{buying}}" disabled="{{buying}}" bindtap="onBuyTap">立即购买</button>
+    <view class="footer-price {{priceLabel.length > 10 ? 'compact-price' : ''}}"><text class="currency">¥</text><text class="price-number">{{priceLabel}}</text><text class="per-unit">/件</text></view>
+    <button class="buy-button" hover-class="purchase-pressed" loading="{{buying}}" disabled="{{buying}}" bindtap="onBuyTap">立即购买</button>
   </view>
 </view>

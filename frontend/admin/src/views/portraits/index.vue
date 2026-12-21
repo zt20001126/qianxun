@@ -122,18 +122,25 @@ function combinedUserRemarks(profile: BookerPortraitListItem): string {
 
 <template>
   <section class="operation-page portrait-page">
+    <div class="page-heading-row">
+      <div>
+        <p class="page-eyebrow">GUEST PROFILES</p>
+        <h1>顾客画像</h1>
+        <p class="page-description">按姓名或手机号查找预订人，在“显示字段”中选择要查看的资料。</p>
+      </div>
+    </div>
     <AdminNoticeDialog v-model:message="successMessage" kind="success" />
     <AdminNoticeDialog v-model:message="errorMessage" />
 
     <section class="table-card portrait-table-card" aria-label="顾客画像列表">
-    <form class="portrait-filter" @submit.prevent="search">
+    <form class="portrait-filter filter-card" @submit.prevent="search">
       <label>预订人姓名<input v-model="guestName" maxlength="80" placeholder="输入姓名或部分姓名" /></label>
       <label>预订人手机号<input v-model="phone" maxlength="20" inputmode="tel" placeholder="输入完整或部分手机号" /></label>
       <button class="button button-outline" type="submit" :disabled="loading">查询</button>
       <button class="button button-quiet" type="button" :disabled="loading" @click="resetFilters">重置</button>
     </form>
       <div class="portrait-table-toolbar">
-        <span>共 {{ total }} 位预订人</span>
+        <span>共 <strong>{{ total }}</strong> 位预订人</span>
         <div class="portrait-toolbar-actions">
           <details class="portrait-column-picker">
             <summary>显示字段</summary>
@@ -150,12 +157,12 @@ function combinedUserRemarks(profile: BookerPortraitListItem): string {
         <strong>没有匹配的顾客画像</strong>
         <span>调整姓名或手机号条件后重试。</span>
       </div>
-      <div v-else ref="tableViewport" class="portrait-table-scroll" tabindex="0" @scroll="syncScroll('table')" aria-label="可横向滚动的顾客画像表格">
+      <div v-else ref="tableViewport" class="portrait-table-scroll table-scroll" tabindex="0" @scroll="syncScroll('table')" aria-label="可横向滚动的顾客画像表格">
         <table class="data-table portrait-table">
           <thead>
             <tr>
-              <th v-if="visibleColumns.includes('name')">预订人姓名</th>
-              <th v-if="visibleColumns.includes('phone')">预订人手机号</th>
+              <th v-if="visibleColumns.includes('name')" class="identity-heading">预订人姓名</th>
+              <th v-if="visibleColumns.includes('phone')" class="identity-heading">预订人手机号</th>
               <th v-if="visibleColumns.includes('age')">年龄</th>
               <th v-if="visibleColumns.includes('party')">用户群体</th>
               <th v-if="visibleColumns.includes('region')">地区</th>
@@ -166,7 +173,7 @@ function combinedUserRemarks(profile: BookerPortraitListItem): string {
               <th v-if="visibleColumns.includes('orders')">已完成订单及实付金额</th>
               <th v-if="visibleColumns.includes('notes')">用户下单备注汇总</th>
               <th v-if="visibleColumns.includes('admin')">画像管理员备注</th>
-              <th class="portrait-action-column">操作</th>
+              <th class="portrait-action-column actions-column">操作</th>
             </tr>
           </thead>
           <tbody>
@@ -197,7 +204,7 @@ function combinedUserRemarks(profile: BookerPortraitListItem): string {
                 <span v-else class="portrait-muted">暂无备注</span>
               </td>
               <td v-if="visibleColumns.includes('admin')" class="portrait-profile-admin-remark">{{ profile.admin_remark || '暂无备注' }}</td>
-              <td class="portrait-row-actions"><button class="button button-quiet" type="button" @click="editProfile(profile)">编辑画像</button></td>
+              <td class="portrait-row-actions row-actions"><button class="button button-quiet" type="button" @click="editProfile(profile)">编辑画像</button></td>
             </tr>
           </tbody>
         </table>
@@ -221,8 +228,10 @@ function combinedUserRemarks(profile: BookerPortraitListItem): string {
   </section>
 </template>
 
+<style scoped src="../../styles/catalog-workspace.css"></style>
+
 <style scoped>
-.portrait-page { gap: 16px; }
+.portrait-page { gap: 16px; padding-bottom: 96px; grid-template-columns: minmax(0, 1fr); }
 .portrait-page-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .portrait-page-heading h1 { margin: 0; color: #1f2426; font-family: "Noto Serif SC", "Songti SC", serif; font-size: 23px; }
 .portrait-page-heading .page-description { margin: 5px 0 0; }
@@ -241,7 +250,7 @@ function combinedUserRemarks(profile: BookerPortraitListItem): string {
 .portrait-scroll-controls button { width: 30px; height: 28px; border: 1px solid #dce3e3; border-radius: 6px; color: #337a8b; background: #fff; font-size: 17px; line-height: 1; }
 .portrait-scroll-controls button:disabled { opacity: .45; }
 .portrait-table-scroll { max-width: 100%; overflow-x: auto; scrollbar-width: none; overscroll-behavior-inline: contain; scrollbar-color: #aababc #f0f3f3; scrollbar-width: auto; }
-.portrait-table-scroll::-webkit-scrollbar { display: none; }
+.portrait-table-scroll::-webkit-scrollbar:horizontal { height: 0; }
 .portrait-bottom-scroll { overflow-x: scroll; scrollbar-color: #aababc #f0f3f3; }
 .portrait-bottom-scroll > div { height: 1px; }
 .portrait-table { width: 100%; table-layout: auto; }
@@ -281,5 +290,42 @@ function combinedUserRemarks(profile: BookerPortraitListItem): string {
   .portrait-filter label { min-width: 0; }
   .portrait-table-toolbar, .portrait-pagination { align-items: flex-start; flex-direction: column; }
   .portrait-pagination > div { align-self: stretch; justify-content: space-between; }
+}
+
+.portrait-table-card { overflow: visible; }
+.portrait-filter.filter-card { border: 0; border-bottom: 1px solid #dce8e7; border-radius: 16px 16px 0 0; box-shadow: none; }
+.portrait-table-toolbar { padding: 12px 20px; color: #456469; font-size: 13px; }
+.portrait-table-toolbar strong { font-size: 18px; color: #1c6872; }
+.portrait-column-picker summary { background: #ebf6f4; border-color: #cee6e2; border-radius: 9px; }
+.portrait-column-options { margin-top: 5px; border-radius: 12px; gap: 4px; padding: 10px; box-shadow: 0 12px 30px #173a4621; }
+.portrait-column-options label { padding: 6px; border-radius: 6px; cursor: pointer; }
+.portrait-column-options label:hover { background: #eef7f6; }
+.portrait-column-options input { accent-color: #24717a; }
+.portrait-table td { vertical-align: middle; }
+.portrait-table td:not(.portrait-tags-cell, .portrait-orders-cell, .portrait-remarks-cell, .portrait-profile-admin-remark, .portrait-identity) { white-space: nowrap; }
+.portrait-table .portrait-identity { max-width: 170px; overflow-wrap: anywhere; }
+.portrait-table .portrait-tag-pill { white-space: normal; overflow-wrap: anywhere; }
+.portrait-table-scroll { max-height: max(340px, 57vh); isolation: isolate; }
+.portrait-table .portrait-phone { font-weight: 600; color: #24575e; }
+.portrait-table .portrait-action-column { width: 108px; }
+.portrait-member-pill, .portrait-tag-pill { font-size: 12px; border-radius: 7px; padding: 4px 9px; }
+.portrait-member-pill.is-member { background: #fbf1db; color: #805316; }
+.portrait-order-card { background: #f5faf9; border-color: #dce8e6; line-height: 1.5; }
+.portrait-order-card b, .portrait-money { color: #20685f; font-size: 14px; }
+.portrait-combined-user-remark, .portrait-muted { font-size: 12px; color: #627477; }
+.portrait-profile-admin-remark { line-height: 1.65; }
+.portrait-bottom-scroll { border-radius: 0 0 16px 16px; }
+@media (min-width: 850px) {
+  .portrait-table :is(.portrait-identity, .portrait-phone):first-child, .portrait-table .identity-heading:first-child {
+    position: sticky;
+    left: 0;
+    box-shadow: 4px 0 8px #163d430e;
+  }
+  .portrait-table tbody td:first-child:is(.portrait-identity, .portrait-phone) { z-index: 1; }
+}
+@media (max-width: 700px) {
+  .portrait-table-toolbar { flex-direction: row; align-items: center; padding-inline: 12px; }
+  .portrait-filter.filter-card label { flex: auto; }
+  .portrait-pagination > div { flex-wrap: wrap; }
 }
 </style>

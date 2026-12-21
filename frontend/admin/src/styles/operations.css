@@ -1422,3 +1422,52 @@
   .cal-room-th,
   .cal-room-td { width: 132px; min-width: 132px; padding: 10px 10px; }
 }
+
+/* Opt-in for dialogs launched from the calendar and orders views. */
+.operations-dialog { background: #102f36a1; backdrop-filter: blur(4px); }
+.operations-dialog .qx-modal-panel { padding: 0; border: 0; box-shadow: 0 24px 80px #0b262d45; }
+.operations-dialog .qx-modal-lg { max-width: 744px; }
+.operations-dialog .qx-modal-header {
+  padding: 22px 26px;
+  background: linear-gradient(110deg, #e8f5f2, #fbfdfd);
+  border-radius: 22px 22px 0 0;
+  border-bottom: 1px solid #dbe9e7;
+}
+.operations-dialog .qx-modal-header h3 { color: #194f57; font-size: 19px; }
+.operations-dialog .qx-modal-header p { font-size: 12px; overflow-wrap: anywhere; }
+.operations-dialog .qx-modal-close { flex: none; background: white; color: #37636a; border: 1px solid #dce8e7; }
+.operations-dialog .qx-modal-form { padding: 20px 26px 0; margin: 0; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+.operations-dialog .qx-form-grid-2 { gap: 15px 18px; }
+.operations-dialog .qx-field { min-width: 0; gap: 7px; }
+.operations-dialog .qx-field > span { font-size: 13px; }
+.operations-dialog .qx-field :is(input, select, textarea) { min-width: 0; border: 1px solid #d6e3e2; background: #fafcfc; min-height: 38px; border-radius: 9px; font-size: 13px; }
+.operations-dialog .qx-field :is(input, select, textarea):focus { border-color: #337a8b; box-shadow: 0 0 0 3px #24778315; background: white; }
+.operations-dialog :is(.qx-amount-box, .qx-snapshot-box) { background: #f2f8f7; border: 1px solid #daeae7; padding: 16px; border-radius: 14px; }
+.operations-dialog .qx-snapshot-head strong { font-size: 14px; }
+.operations-dialog .qx-snapshot-item { padding: 12px; border-radius: 10px; overflow-wrap: anywhere; }
+.operations-dialog .qx-snapshot-item small { font-size: 12px; }
+.operations-dialog .qx-snapshot-item strong { font-size: 15px; font-variant-numeric: tabular-nums; }
+.operations-dialog .qx-snapshot-item.is-net { background: #215e68; border-color: transparent; }
+.operations-dialog .qx-snapshot-item.is-net :is(strong, small) { color: white; }
+.operations-dialog .qx-amount-preview strong.is-lg { font-size: 17px; }
+.operations-dialog .qx-modal-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: white;
+  margin: 0 -26px;
+  padding: 16px 26px;
+  border-radius: 0 0 22px 22px;
+  box-shadow: 0 -6px 18px #123e4808;
+}
+.operations-dialog .qx-modal-footer button { min-height: 38px; border-radius: 9px; font-size: 13px; }
+.operations-dialog .qx-btn-primary { background: #256c76; }
+.operations-dialog .qx-cancel-confirm { border-left: 4px solid #bd543c; }
+.operations-dialog :is(input, select, textarea, button) { scroll-margin-bottom: 100px; }
+@media (max-width: 680px) {
+  .operations-dialog { padding: 8px; }
+  .operations-dialog .qx-modal-header { padding: 18px 16px; }
+  .operations-dialog .qx-modal-form { padding: 16px 16px 0; }
+  .operations-dialog .qx-snapshot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .operations-dialog .qx-modal-footer { position: static; padding: 14px 16px; margin: 0 -16px; flex-wrap: wrap; }
+}

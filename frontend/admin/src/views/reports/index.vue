@@ -117,7 +117,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <section class="operation-page">
+  <section class="operation-page catalog-page">
     <div class="page-heading-row">
       <div>
         <p class="page-eyebrow">OPERATING REPORTS</p>
@@ -126,9 +126,20 @@ onMounted(async () => {
       </div>
     </div>
 
-    <AdminNoticeDialog v-model:message="error" />
+    <AdminNoticeDialog finance-theme v-model:message="error" />
 
-    <section class="operation-card">
+    <nav class="dimension-tabs" aria-label="报表维度">
+      <button
+        v-for="tab in dimensionTabs"
+        :key="tab.value"
+        type="button"
+        :class="{ 'is-active': dimension === tab.value }"
+        :aria-pressed="dimension === tab.value"
+        @click="selectDimension(tab.value)"
+      >{{ tab.label }}</button>
+    </nav>
+
+    <section class="report-filters">
       <div class="filter-card order-filter-card">
         <label>统计月份<input v-model="month" type="month" @change="load" /></label>
         <label>订单范围
@@ -163,30 +174,24 @@ onMounted(async () => {
     <section v-if="overview" class="operation-card">
       <div class="operation-card-heading">
         <h2>{{ overview.month }} · {{ scope === 'ALL' ? '全部有效订单' : scope === 'CHECKED_IN' ? '已入住订单' : '未入住订单' }}</h2>
-        <span class="operation-muted">已入住入住率 {{ formatPercent(overview.occupancy_rate) }}</span>
+        <span class="occupancy">
+          <span v-if="overview.occupancy_rate != null" class="rate-ring" aria-hidden="true"
+            :style="{ '--rate': formatPercent(overview.occupancy_rate) }"></span>
+          入住率（已入住）<strong>{{ formatPercent(overview.occupancy_rate) }}</strong>
+        </span>
       </div>
       <div class="operation-kpis">
-        <article class="operation-kpi"><small>订单数</small><strong>{{ overview.order_count }} 笔</strong></article>
-        <article class="operation-kpi"><small>间夜数</small><strong>{{ overview.night_count }} 间夜</strong></article>
         <article class="operation-kpi is-highlight"><small>顾客实付</small><strong class="money-value">¥ {{ overview.paid_amount }}</strong></article>
-        <article class="operation-kpi"><small>商家到手</small><strong class="money-value">¥ {{ overview.net_amount }}</strong></article>
+        <article class="operation-kpi is-net"><small>商家到手</small><strong class="money-value">¥ {{ overview.net_amount }}</strong></article>
+        <article class="operation-kpi is-profit" :class="{ 'is-loss': Number(overview.operating_profit) < 0 }"><small>经营净利润（固定口径）</small><strong class="money-value">¥ {{ overview.operating_profit }}</strong></article>
         <article class="operation-kpi"><small>平台手续费</small><strong class="money-value">¥ {{ overview.platform_fee }}</strong></article>
         <article class="operation-kpi"><small>平台达人提成</small><strong class="money-value">¥ {{ overview.platform_commission }}</strong></article>
         <article class="operation-kpi"><small>达人额外提成</small><strong class="money-value">¥ {{ overview.extra_commission }}</strong></article>
+        <article class="operation-kpi"><small>订单数</small><strong>{{ overview.order_count }} 笔</strong></article>
+        <article class="operation-kpi"><small>间夜数</small><strong>{{ overview.night_count }} 间夜</strong></article>
         <article class="operation-kpi"><small>经营支出</small><strong class="money-value">¥ {{ overview.expense_amount }}</strong></article>
-        <article class="operation-kpi is-profit"><small>经营净利润（固定口径）</small><strong class="money-value">¥ {{ overview.operating_profit }}</strong></article>
       </div>
     </section>
-
-    <nav class="dimension-tabs" aria-label="报表维度">
-      <button
-        v-for="tab in dimensionTabs"
-        :key="tab.value"
-        type="button"
-        :class="{ 'is-active': dimension === tab.value }"
-        @click="selectDimension(tab.value)"
-      >{{ tab.label }}</button>
-    </nav>
 
     <section v-if="dimension !== 'overview'" class="table-card">
       <div class="table-scroll">
@@ -216,8 +221,8 @@ onMounted(async () => {
               <td class="money-value">¥ {{ row.platform_commission }}</td>
               <td class="money-value">¥ {{ row.extra_commission }}</td>
               <td class="money-value">¥ {{ row.total_commission }}</td>
-              <td class="money-value">¥ {{ row.net_amount }}</td>
-              <td v-if="dimension === 'rooms'" class="money-value">¥ {{ row.room_profit || '0.00' }}</td>
+              <td class="money-value net-cell">¥ {{ row.net_amount }}</td>
+              <td v-if="dimension === 'rooms'" class="money-value" :class="{ 'loss-cell': Number(row.room_profit) < 0 }">¥ {{ row.room_profit || '0.00' }}</td>
               <td v-if="dimension === 'rooms'" class="rate-cell">{{ formatPercent(row.occupancy_rate) }}</td>
             </tr>
           </tbody>
@@ -232,3 +237,45 @@ onMounted(async () => {
     <section v-else-if="!loading && !overview" class="operation-card operation-empty">没有可展示的报表数据。</section>
   </section>
 </template>
+
+<style scoped src="../../styles/catalog-workspace.css"></style>
+
+<style scoped>
+.dimension-tabs { background: #e8f0ef; border-color: #dce7e6; }
+.dimension-tabs button { font-size: 13px; color: #456368; font-weight: 600; }
+.dimension-tabs button:hover { background: #f6fbfa; }
+.dimension-tabs button.is-active { background: #246b76; color: white; box-shadow: 0 3px 9px #19566025; }
+.operation-card { border-color: #dce7e6; box-shadow: 0 4px 16px #1841450b; }
+.operation-card-heading { flex-wrap: wrap; }
+.operation-card-heading h2 { padding-left: 10px; border-left: 4px solid #2b7880; color: #20434b; }
+.occupancy { display: inline-flex; align-items: center; gap: 8px; color: #49676c; font-size: 13px; }
+.occupancy strong { color: #1b626a; font-size: 17px; font-variant-numeric: tabular-nums; }
+.rate-ring { width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(closest-side, white 64%, transparent 69%), conic-gradient(#247983 var(--rate), #e2eeec 0); }
+.operation-kpis { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.operation-kpi { min-height: 0; gap: 8px; padding: 14px 18px; background: #f9fbfb; border-color: #e5eeec; box-shadow: none; }
+.operation-kpi small { font-size: 13px; color: #53696e; }
+.operation-kpi strong { color: #344e54; font-size: 18px; }
+.operation-kpi:is(.is-highlight,.is-net,.is-profit) strong { font-size: clamp(21px,1.8vw,27px); font-weight: 700; }
+.operation-kpi.is-highlight { background: linear-gradient(120deg,#fff5e3,#fffcf7); border-color: #edddbe; }
+.is-highlight strong { color: #845420; }
+.operation-kpi.is-net { background: linear-gradient(120deg,#e5f5f2,#f5fbfa); border-color: #d1e8e3; }
+.is-net strong { color: #1a6566; }
+.operation-kpi.is-profit { background: linear-gradient(120deg,#287982,#194b58); border-color: transparent; }
+.operation-kpi.is-loss { background: linear-gradient(120deg,#ab4a37,#7f382d); }
+.is-profit small, .is-profit strong { color: white; }
+.report-table :is(th,td) { text-align: right; font-variant-numeric: tabular-nums; padding-inline: 10px; }
+.report-table :is(th,td):first-child { position: sticky; left: 0; text-align: left; padding-left: 16px; font-weight: 600; box-shadow: 4px 0 8px #163d430c; }
+.report-table th:first-child { z-index: 3; }
+.report-table td:first-child { min-width: 94px; max-width: 180px; white-space: normal; overflow-wrap: anywhere; }
+.report-table .price-cell { font-size: 13px; color: #845420; }
+.report-table .net-cell { color: #176362; font-weight: 700; background: #f1faf8; }
+.report-table .loss-cell { color: #a33629; }
+@media (max-width: 740px) {
+  .operation-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .operation-kpi { padding: 12px; }
+  .operation-kpi.is-profit { grid-column: 1 / -1; }
+  .operation-kpi:is(.is-highlight,.is-net) strong { font-size: 17px; }
+  .dimension-tabs { gap: 3px; }
+  .dimension-tabs button { flex: 1; padding: 3px; white-space: nowrap; font-size: 12px; }
+}
+</style>

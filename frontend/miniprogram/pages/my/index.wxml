@@ -24,27 +24,27 @@
     <view class="contact-list">
       <view class="contact-card" bindtap="onPersonalInfoTap" hover-class="entry-pressed" hover-start-time="0" hover-stay-time="100" aria-role="button" aria-label="编辑个人信息">
         <image class="contact-art" src="/assets/icons/user.svg" mode="aspectFit" />
-        <view class="contact-main"><view class="contact-icon-box"><image class="contact-icon" src="/assets/icons/user.svg" mode="aspectFit" /></view><text class="contact-title">个人信息</text></view><view class="contact-arrow" />
+        <view class="contact-main"><view class="contact-icon-box"><image class="contact-icon" src="/assets/my-menu-profile.svg" aria-hidden="true" mode="aspectFit" /></view><text class="contact-title">个人信息</text></view><view class="contact-arrow" />
       </view>
       <view class="contact-card" bindtap="onRoomOrdersTap" hover-class="entry-pressed" hover-start-time="0" hover-stay-time="100" aria-role="button" aria-label="查看房间订单">
         <image class="contact-art" src="/assets/icons/bed-double.svg" mode="aspectFit" />
-        <view class="contact-main"><view class="contact-icon-box"><image class="contact-icon" src="/assets/my-room-orders.svg" mode="aspectFit" /></view><text class="contact-title">房间订单</text></view><view class="contact-arrow" />
+        <view class="contact-main"><view class="contact-icon-box"><image class="contact-icon" src="/assets/my-menu-inn.svg" aria-hidden="true" mode="aspectFit" /></view><text class="contact-title">房间订单</text></view><view class="contact-arrow" />
       </view>
       <view class="contact-card" bindtap="onMallOrdersTap" hover-class="entry-pressed" hover-start-time="0" hover-stay-time="100" aria-role="button" aria-label="查看商城订单">
         <image class="contact-art" src="/assets/icons/gift.svg" mode="aspectFit" />
-        <view class="contact-main"><view class="contact-icon-box"><image class="contact-icon" src="/assets/my-mall-orders.svg" mode="aspectFit" /></view><text class="contact-title">商城订单</text></view><view class="contact-arrow" />
+        <view class="contact-main"><view class="contact-icon-box"><image class="contact-icon" src="/assets/my-menu-bag.svg" aria-hidden="true" mode="aspectFit" /></view><text class="contact-title">商城订单</text></view><view class="contact-arrow" />
       </view>
       <view class="contact-card" bindtap="onInvitationTap" hover-class="entry-pressed" hover-start-time="0" hover-stay-time="100" aria-role="button" aria-label="邀请好友">
         <image class="contact-art" src="/assets/icons/users.svg" mode="aspectFit" />
-        <view class="contact-main"><view class="contact-icon-box"><image class="contact-icon" src="/assets/my-invitation.svg" mode="aspectFit" /></view><text class="contact-title">邀请好友</text></view><view class="contact-arrow" />
+        <view class="contact-main"><view class="contact-icon-box"><image class="contact-icon" src="/assets/my-menu-invite.svg" aria-hidden="true" mode="aspectFit" /></view><text class="contact-title">邀请好友</text></view><view class="contact-arrow" />
       </view>
       <view class="contact-card" bindtap="onContactTap" hover-class="entry-pressed" hover-start-time="0" hover-stay-time="100" aria-role="button" aria-label="拨打民宿电话">
         <image class="contact-art bamboo-art" src="/assets/login-card-bamboo.svg" mode="aspectFit" />
-        <view class="contact-main"><view class="contact-icon-box"><image class="contact-icon" src="/assets/my-headphones.svg" mode="aspectFit" /></view><text class="contact-title">联系我们</text></view><view class="contact-arrow" />
+        <view class="contact-main"><view class="contact-icon-box"><image class="contact-icon" src="/assets/my-menu-service.svg" aria-hidden="true" mode="aspectFit" /></view><text class="contact-title">联系我们</text></view><view class="contact-arrow" />
       </view>
       <view class="contact-card" bindtap="onFeedbackTap" hover-class="entry-pressed" hover-start-time="0" hover-stay-time="100" aria-role="button" aria-label="提交意见反馈">
         <image class="contact-art" src="/assets/icons/message-circle.svg" mode="aspectFit" aria-hidden="true" />
-        <view class="contact-main"><view class="contact-icon-box"><image class="contact-icon" src="/assets/icons/message-circle.svg" mode="aspectFit" /></view><text class="contact-title">意见反馈</text></view><view class="contact-arrow" />
+        <view class="contact-main"><view class="contact-icon-box"><image class="contact-icon" src="/assets/my-menu-feedback.svg" aria-hidden="true" mode="aspectFit" /></view><text class="contact-title">意见反馈</text></view><view class="contact-arrow" />
       </view>
     </view>
     <button class="logout-button" bindtap="onLogoutTap"><view class="logout-line" /><image class="logout-icon" src="/assets/my-logout.svg" mode="aspectFit" /><text>退出登录</text><view class="logout-line logout-line-right" /></button>

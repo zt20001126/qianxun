@@ -185,8 +185,8 @@ function messageOf(error: unknown, fallback: string): string {
           <tbody>
             <tr v-for="block in blocks" :key="block.id">
               <td><strong>{{ roomName(block.room_id) }}</strong></td>
-              <td><strong>{{ block.start_date }} 至 {{ block.end_date }}</strong><small>住宿区间左闭右开，结束日期当晚可重新入住</small></td>
-              <td>{{ block.reason || '未填写' }}</td>
+              <td><strong class="block-range"><time>{{ block.start_date }}</time> 至 <time>{{ block.end_date }}</time></strong><small>住宿区间左闭右开，结束日期当晚可重新入住</small></td>
+              <td class="block-reason">{{ block.reason || '未填写' }}</td>
               <td class="row-actions">
                 <button class="button button-quiet" type="button" @click="beginEdit(block)">调整</button>
                 <button class="button button-quiet danger-action" type="button" @click="removeBlock(block)">整段解封</button>
@@ -224,3 +224,5 @@ function messageOf(error: unknown, fallback: string): string {
     </div>
   </section>
 </template>
+
+<style scoped src="../../styles/catalog-workspace.css"></style>

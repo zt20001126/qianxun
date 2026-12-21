@@ -555,6 +555,8 @@ onMounted(() => {
             <div class="room-rate-line">
               <span>入住率</span>
               <strong>{{ occupancyRateDisplay }}</strong>
+              <span v-if="occupancyRateDisplay.endsWith('%')" class="rate-ring" aria-hidden="true"
+                :style="{ '--rate': occupancyRateDisplay }"></span>
             </div>
           </div>
         </article>
@@ -564,7 +566,7 @@ onMounted(() => {
           v-for="card in summaryCards"
           :key="card.key"
           class="dashboard-kpi"
-          :class="{ 'is-highlight': card.highlight }"
+          :class="{ 'is-highlight': card.highlight, 'is-revenue': card.key === 'paid' }"
         >
           <div class="dashboard-kpi-heading">
             <span>{{ card.label }}</span>
@@ -640,7 +642,11 @@ onMounted(() => {
                   class="dashboard-room-image"
                   @error="markImageFailed(view.room.room_id)"
                 />
-                <span v-else class="dashboard-room-image-placeholder">{{ view.room.room_number }}</span>
+                <span v-else class="dashboard-room-image-placeholder" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+                    <path d="M2 11 12 3l10 8M5 9v11h14V9M10 20v-7h4v7" />
+                  </svg>
+                </span>
                 <span class="dashboard-room-name-wrap">
                   <span class="dashboard-room-number">{{ view.room.room_number }}</span>
                   <strong class="dashboard-room-name">{{ view.room.room_name }}</strong>
@@ -734,3 +740,57 @@ onMounted(() => {
     <AdminNoticeDialog v-model:message="successMessage" kind="success" />
   </section>
 </template>
+
+<style scoped>
+.dashboard-control-card, .dashboard-rooms-card, .dashboard-kpi {
+  border-color: #dce7e6;
+  box-shadow: 0 4px 16px rgba(24, 65, 69, .045);
+}
+.dashboard-control-card { background: linear-gradient(105deg, #eff8f6, white 56%); }
+.dashboard-section-title :is(h1, h2) { color: #173e44; letter-spacing: .035em; }
+.dashboard-title-mark { background: #287782; border-radius: 3px; }
+.dashboard-kpis { gap: 12px; }
+.dashboard-kpi { padding: 15px; justify-content: flex-start; }
+.dashboard-kpi-heading { color: #4e6569; font-size: 13px; font-weight: 600; }
+.kpi-svg { width: 30px; height: 30px; padding: 6px; border-radius: 10px; background: #eef3f5; color: #53717b; }
+.kpi-svg.is-teal { background: #e0f1ed; color: #24716f; }
+.dashboard-kpi-body { display: flex; flex: 1; flex-direction: column; gap: 12px; }
+.dashboard-kpi-value { font-size: clamp(19px, 1.42vw, 26px); color: #34494e; letter-spacing: -.02em; }
+.dashboard-kpi-note, .room-rate-line { margin-top: auto; color: #5c7174; font-size: 12px; }
+.dashboard-kpi.is-revenue { background: linear-gradient(145deg, #fffbf2, #fff); border-color: #eadac0; }
+.is-revenue .kpi-svg { background: #f9ebd1; color: #935f24; }
+.is-revenue .dashboard-kpi-value { color: #88511b; }
+.dashboard-kpi.is-highlight { background: linear-gradient(120deg, #246b72, #164a57); border-color: #215961; }
+.is-highlight .dashboard-kpi-heading, .is-highlight .dashboard-kpi-value { color: white; }
+.is-highlight .dashboard-kpi-note { color: #d6efeb; border-color: #ffffff38; }
+.is-highlight .kpi-svg { background: #ffffff20; color: #ffdfa6; }
+.room-count-line { gap: 4px; justify-content: space-between; }
+.room-count-line > strong { font-size: 14px; }
+.room-rate-line { gap: 6px; }
+.room-rate-line strong { margin-left: auto; font-size: 16px; }
+.rate-ring { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, white 65%, transparent 69%), conic-gradient(#247983 var(--rate), #e2eeec 0); }
+.dashboard-room { --tone: #647984; --wash: #f0f4f6; }
+.dashboard-room.is-available { --tone: #37755b; --wash: #e6f5ed; }
+.dashboard-room.is-reserved { --tone: #916018; --wash: #fff3d5; }
+.dashboard-room.is-pending { --tone: #ad4d1a; --wash: #ffebdb; }
+.dashboard-room.is-checked-in { --tone: #206578; --wash: #dff1f5; }
+.dashboard-room.is-completed { --tone: #526f64; --wash: #edf3ef; }
+.dashboard-room.is-blocked { --tone: #686565; --wash: #eeeded; }
+.dashboard-room-grid .dashboard-room {
+  background: linear-gradient(165deg, var(--wash), #fff 68%);
+  border-color: color-mix(in srgb, var(--tone) 23%, white);
+}
+.dashboard-room:hover, .dashboard-room:focus-visible { border-color: var(--tone); box-shadow: 0 5px 14px #173e4414; }
+.dashboard-room .proto-status-badge { display: inline-flex; align-items: center; gap: 5px; background: white; color: var(--tone); border: 1px solid var(--wash); }
+.proto-status-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.dashboard-room-number { background: var(--tone); color: white; font-size: 12px; }
+.dashboard-room-image-placeholder { background: white; color: var(--tone); border-color: var(--wash); }
+.proto-room-inner.is-available { border-color: #9ac8b3; color: #32684e; }
+.dashboard-room-name, .proto-guest-name { color: #203c40; }
+.proto-order-price { font-variant-numeric: tabular-nums; color: #185c65; }
+@media (min-width: 1281px) and (max-width: 1480px) {
+  .dashboard-kpi { padding: 12px; }
+  .room-count-line > strong { font-size: 13px; }
+  .room-count-sep { display: none; }
+}
+</style>

@@ -48,8 +48,8 @@ export interface PointsLog {
   type: PointsLogType
   points: number
   growth_points: number
-  amount: string | null
-  discount_amount: string | null
+  amount?: string | null
+  discount_amount?: string | null
   balance_after: number
   remark: string | null
   created_at: string

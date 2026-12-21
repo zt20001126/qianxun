@@ -405,7 +405,7 @@ onMounted(async () => {
 
       <div class="orders-filter-summary">
         共筛选出 <span class="is-mono">{{ filteredCount }}</span> 笔订单
-        <button type="button" class="orders-reset-btn" :disabled="exporting" @click="exportAllOrders">
+        <button type="button" class="orders-reset-btn orders-export-btn" :disabled="exporting" @click="exportAllOrders">
           {{ exporting ? '正在导出…' : '导出全部订单 Excel' }}
         </button>
       </div>
@@ -590,6 +590,7 @@ onMounted(async () => {
 
     <!-- 页内弹窗：创建第三方平台订单 -->
     <ExternalOrderCreateModal
+      operations-theme
       :open="createModalOpen"
       :channels="channels"
       :creators="creators"
@@ -602,6 +603,7 @@ onMounted(async () => {
 
     <!-- 页内弹窗：订单详情、资料编辑、状态流转与第三方取消 -->
     <OrderDetailModal
+      operations-theme
       :open="detailModalOpen"
       :order-id="activeOrderId"
       :rooms="rooms"
@@ -612,3 +614,64 @@ onMounted(async () => {
 
   </section>
 </template>
+
+<style scoped>
+.orders-proto-page { grid-template-columns: minmax(0, 1fr); }
+.orders-filter-card, .orders-table-card { border-color: #dce7e6; box-shadow: 0 4px 16px #1841450b; }
+.orders-filter-card { padding: 18px 20px; background: linear-gradient(115deg, #f1f9f8, white 65%); }
+.orders-filter-controls { display: grid; width: 100%; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.orders-filter-select, .orders-search-input, .orders-reset-btn {
+  min-width: 0;
+  width: 100%;
+  height: 38px;
+  border-radius: 9px;
+  border: 1px solid #d4e2e2;
+  background: white;
+  color: #28484c;
+  font-size: 13px;
+}
+.orders-search-box { grid-column: 1 / -2; min-width: 0; }
+.orders-filter-select:focus, .orders-search-input:focus { border-color: #287882; box-shadow: 0 0 0 3px #24778316; }
+.orders-filter-summary { width: 100%; display: flex; align-items: center; gap: 6px; color: #53676a; }
+.orders-filter-summary .is-mono { color: #1f6670; font-size: 17px; }
+.orders-export-btn { margin-left: auto; width: auto; color: white; background: #256c76; border-color: transparent; }
+.orders-export-btn:hover:not(:disabled) { color: white; background: #195761; }
+.orders-table-scroll { max-height: max(380px, 62vh); isolation: isolate; }
+.orders-proto-table { min-width: 1050px; }
+.orders-proto-table th, .orders-data-row td { padding-inline: 8px; }
+.orders-proto-table th { position: sticky; top: 0; z-index: 2; color: #39595d; background: #eff5f5; padding-block: 15px; }
+.orders-data-row td { padding-block: 16px; background: white; }
+.orders-data-row:is(:hover,:focus-within) td { background: #f1f8f7; }
+.orders-data-row td:last-child, .orders-proto-table .col-actions {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  box-shadow: -5px 0 12px #164d550d, inset 1px 0 #dfeae9;
+}
+.orders-proto-table .col-actions { z-index: 3; }
+.order-no-text { color: #285a61; font-size: 13px; }
+.order-room-row .order-room-num { color: #215962; background: #e0efee; }
+.order-room-name, .order-guest-name { color: #233e42; font-size: 14px; }
+.order-dates-row, .order-phone-row { color: #566e72; font-size: 12px; }
+.order-paid-text, .order-net-text { font-size: 15px; font-variant-numeric: tabular-nums; }
+.order-paid-text { color: #81511a; }
+.order-net-text { color: #1c6863; font-weight: 700; }
+.order-fee-lines { color: #5e7073; line-height: 1.65; }
+.order-status-capsule { border-radius: 8px; padding: 5px 9px; }
+.order-btn-detail, .order-btn-action { min-height: 32px; border-radius: 8px; font-size: 12px; }
+.order-btn-detail { border-color: #bdd9d9; color: #23626b; background: #f0f8f8; }
+.orders-pagination-bar { background: #fbfdfd; }
+@media (max-width: 1420px) {
+  .order-action-group { flex-direction: column; align-items: stretch; }
+}
+@media (max-width: 1180px) {
+  .orders-filter-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .orders-filter-card { padding: 12px; }
+  .orders-filter-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .orders-search-box { grid-row: 4; grid-column: 1 / -1; }
+  .orders-filter-summary { flex-wrap: wrap; }
+  .orders-data-row td:last-child { padding: 8px; }
+}
+</style>

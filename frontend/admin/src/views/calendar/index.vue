@@ -474,7 +474,7 @@ onMounted(() => {
                 v-for="d in dateCols"
                 :key="d"
                 class="cal-date-th"
-                :class="[`is-mode-${mode}`, { 'is-today': d === today }]"
+                :class="[`is-mode-${mode}`, { 'is-today': d === today, 'is-weekend': d !== today && isWeekendDate(d) }]"
               >
                 <div class="cal-date-th-inner">
                   <span class="cal-date-text is-mono">{{ formatHeaderDate(d) }}</span>
@@ -500,7 +500,8 @@ onMounted(() => {
                 </div>
               </td>
 
-              <td v-for="d in dateCols" :key="d" class="cal-cell-td">
+              <td v-for="d in dateCols" :key="d" class="cal-cell-td"
+                :class="{ 'is-today': d === today, 'is-weekend': d !== today && isWeekendDate(d) }">
                 <template v-for="info in [getCellInfo(room.id, d)]" :key="`${room.id}-${d}`">
                   <!-- 空房单元格 -->
                   <button
@@ -564,7 +565,7 @@ onMounted(() => {
                     v-else
                     type="button"
                     class="cal-cell-card is-order-grid"
-                    :class="orderToneClass(info.statusCode)"
+                    :class="[orderToneClass(info.statusCode), { 'is-continuation': !info.isFirstNight }]"
                     :aria-label="`${room.number} ${room.name}，${d}，${info.label}，${info.guestName}`"
                     @click="handleCellClick(room.id, d, info)"
                   >
@@ -587,6 +588,7 @@ onMounted(() => {
 
     <!-- 页内弹窗 -->
     <ExternalOrderCreateModal
+      operations-theme
       :open="createModalOpen"
       :channels="channels"
       :creators="creators"
@@ -598,6 +600,7 @@ onMounted(() => {
     />
 
     <OrderDetailModal
+      operations-theme
       :open="detailModalOpen"
       :order-id="activeOrderId"
       :rooms="rooms"
@@ -607,6 +610,7 @@ onMounted(() => {
     />
 
     <RoomBlockModal
+      operations-theme
       :open="blockModalOpen"
       :rooms="rooms"
       :block="editingBlock"
@@ -619,3 +623,55 @@ onMounted(() => {
     <AdminNoticeDialog v-model:message="successMessage" kind="success" />
   </section>
 </template>
+
+<style scoped>
+.cal-proto-page { gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.cal-toolbar-card, .cal-matrix-card {
+  border-color: #dce7e6;
+  box-shadow: 0 4px 16px #1841450b;
+}
+.cal-toolbar-card { background: linear-gradient(105deg, #eef8f6, white 60%); }
+.cal-mode-switch { background: #e2efee; padding: 4px; border-radius: 12px; }
+.cal-mode-switch button.is-active, .cal-add-block-btn {
+  color: white;
+  background: linear-gradient(115deg, #30838b, #22616f);
+  border-color: transparent;
+  box-shadow: 0 3px 8px #18536121;
+}
+.cal-add-block-btn:hover { filter: brightness(.94); }
+.cal-legend-bar { gap: 10px; padding: 12px 16px; }
+.cal-legend-pill { font-size: 12px; border-radius: 7px; }
+.cal-legend-hint { color: #586f73; }
+.cal-table-scroll { max-height: max(360px, 68vh); isolation: isolate; }
+.cal-matrix-table thead th { position: sticky; top: 0; z-index: 12; background: #eff5f5; box-shadow: inset 0 -1px #dbe6e5; }
+.cal-matrix-table .cal-room-th { z-index: 14; color: #244f56; }
+.cal-room-td, .cal-room-th { box-shadow: 4px 0 9px #143f4510; }
+.cal-room-name { color: #233e42; font-size: 13px; }
+.dashboard-room-number { color: #215962; background: #e0efee; font-size: 12px; }
+.cal-matrix-table .cal-date-th.is-weekend { background: #faf3e7; }
+.cal-cell-td.is-weekend { background: #fffcf6; }
+.cal-matrix-table .cal-date-th.is-today { color: white; background: #246875; }
+.cal-date-th.is-today :is(.cal-week-text, .cal-date-text) { color: white; }
+.cal-today-chip { color: #22585f; background: #fff3d7; }
+.cal-cell-td.is-today { background: #edf8f8; box-shadow: inset 1px 0 #acd3d5, inset -1px 0 #acd3d5; }
+.cal-matrix-table tbody tr:is(:hover, :focus-within) > td { background-color: #eaf4f3; }
+.cal-date-th.is-mode-month { min-width: 112px; }
+.cal-cell-card { border-radius: 10px; transition: box-shadow .15s, border-color .15s; }
+.cal-cell-card.is-available { background: #fafdfb; color: #41745e; border-color: #c4dfd1; }
+.cal-cell-card.is-available:hover { background: #e7f6ee; border-color: #619c80; }
+.cal-cell-card.is-blocked { background: repeating-linear-gradient(-45deg,#f4f5f5 0 6px,#eff1f1 6px 8px); }
+.cal-cell-card.is-reserved { --accent: #c89436; background: #fff7e2; border-color: #ead7a8; }
+.cal-cell-card.is-pending { --accent: #cd7538; background: #fff1e6; border-color: #efc9a9; }
+.cal-cell-card.is-checked-in { --accent: #267987; background: #e4f2f5; }
+.cal-cell-card.is-completed { --accent: #749486; background: #edf4ef; }
+.cal-cell-card:is(.is-order-grid, .is-order-day) { border-left: 3px solid var(--accent); }
+.cal-cell-card.is-continuation { border-left-style: dotted; border-top-left-radius: 3px; border-bottom-left-radius: 3px; }
+.cal-cell-card:is(:hover,:focus-visible) { box-shadow: 0 0 0 2px var(--accent, #78a69f); }
+.cal-mini-badge, .cal-source-chip { font-size: 11px; }
+.cal-day-right strong { color: #81511a; font-size: 16px; }
+@media (max-width: 600px) {
+  .cal-room-td, .cal-room-th { width: 96px; min-width: 96px; padding: 8px; }
+  .cal-room-identity { flex-direction: column; align-items: start; gap: 5px; }
+  .cal-room-name { max-width: 80px; }
+}
+</style>

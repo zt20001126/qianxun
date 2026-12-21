@@ -38,10 +38,12 @@
     </view>
     <view class="boat-facts">
       <view class="boat-fact">
+        <image class="fact-art" src="/assets/home-booking/boat.svg" mode="aspectFit" aria-hidden="true" />
         <text class="fact-label">乘船时间</text>
         <text class="fact-value">09:00–16:00</text>
       </view>
       <view class="boat-fact">
+        <image class="fact-art" src="/assets/orders-clock.svg" mode="aspectFit" aria-hidden="true" />
         <text class="fact-label">预约提醒</text>
         <text class="fact-value">提前半小时预约</text>
       </view>

@@ -3,153 +3,84 @@
   box-sizing: border-box;
   padding: 24rpx 32rpx calc(64rpx + env(safe-area-inset-bottom));
   color: #231f1d;
+  position: relative;
   background: #faf7f2;
 }
 
+.logs-bottom-art {
+  position:absolute;
+  bottom:0;
+  left:0;
+  width:100%;
+  height:200rpx;
+  opacity:.35;
+  pointer-events:none;
+}
+.logs-heading,.month-groups,.logs-state,.logs-empty { position:relative; }
 .logs-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 0 0 24rpx;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:28rpx;
+  padding:16rpx 28rpx 16rpx 36rpx;
+  border:1rpx solid #eddbc2;
+  border-radius:32rpx;
+  background:linear-gradient(110deg,#fffdf8,#f7e7d0);
 }
-
-.heading-left {
-  display: flex;
-  align-items: center;
-  gap: 16rpx;
-}
-
-.heading-mark {
-  width: 8rpx;
-  height: 32rpx;
-  border-radius: 8rpx;
-  background: #8b4d25;
-}
-
-.heading-title {
-  color: #6f3b1a;
-  font-family: "Songti SC", "Noto Serif SC", serif;
-  font-size: 28rpx;
-  font-weight: 700;
-}
-
-.heading-count {
-  color: #7a726b;
-  font-size: 22rpx;
-}
-
-.month-groups {
-  display: flex;
-  flex-direction: column;
-  gap: 32rpx;
-}
-
+.heading-left,.log-copy,.log-values { display:flex; flex-direction:column; min-width:0; gap:8rpx; }
+.heading-title { font:600 38rpx/1.4 "Songti SC",serif; color:#4a2d1d; letter-spacing:3rpx; }
+.heading-count { color:#79583d; font-size:26rpx; }
+.ledger-art { width:206rpx; height:134rpx; opacity:.8; }
+.month-groups { display:flex; flex-direction:column; gap:28rpx; }
 .month-card {
-  overflow: hidden;
-  border: 2rpx solid rgba(232, 224, 212, 0.7);
-  border-radius: 32rpx;
-  background: #ffffff;
-  box-shadow: 0 8rpx 40rpx -4rpx rgba(35, 31, 29, 0.05);
+  overflow:hidden;
+  border:1rpx solid #ebdecc;
+  border-radius:32rpx;
+  background:white;
+  box-shadow:0 6rpx 20rpx rgba(93,56,31,.05);
 }
-
 .month-header {
-  padding: 16rpx 32rpx;
-  border-bottom: 2rpx solid rgba(232, 224, 212, 0.6);
-  color: #6f3b1a;
-  background: rgba(247, 239, 232, 0.8);
-  font-size: 24rpx;
-  font-weight: 700;
+  display:flex;
+  align-items:center;
+  gap:14rpx;
+  padding:22rpx 28rpx;
+  color:#6f3b1a;
+  background:linear-gradient(90deg,#fbf1e4,#fffdf9);
+  font-size:28rpx;
+  font-weight:600;
 }
-
-.month-list {
-  display: flex;
-  flex-direction: column;
+.month-header image { width:34rpx; height:34rpx; }
+.log-row,.log-left,.log-icon-wrap { display:flex; align-items:center; }
+.log-row { position:relative; gap:16rpx; padding:26rpx 28rpx; }
+.log-row + .log-row::before {
+  content:"";
+  position:absolute;
+  left:120rpx;
+  right:28rpx;
+  top:0;
+  height:1rpx;
+  background:#f0e8de;
 }
-
-.log-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16rpx;
-  padding: 32rpx;
+.log-pressed { background:#fcf3e8; }
+.log-left { min-width:0; flex:1; gap:20rpx; }
+.log-icon-wrap { width:72rpx; height:72rpx; flex:none; justify-content:center; border-radius:50%; }
+.is-positive { background:#ebf3ed; }
+.is-negative { background:#fbecde; }
+.log-title { font-size:30rpx; font-weight:500; line-height:1.4; }
+.log-meta { font-size:24rpx; color:#7a726b; line-height:1.4; overflow-wrap:anywhere; }
+.log-values { align-items:flex-end; text-align:right; max-width:42%; font-variant-numeric:tabular-nums; }
+.log-delta { max-width:100%; font-size:36rpx; line-height:1.17; font-weight:600; overflow-wrap:anywhere; }
+.delta-positive { color:#376d57; }
+.delta-negative { color:#ad4937; }
+.log-arrow {
+  flex:none;
+  width:12rpx;
+  height:12rpx;
+  border-top:2rpx solid #b39981;
+  border-right:2rpx solid #b39981;
+  transform:rotate(45deg);
 }
-
-.log-row + .log-row {
-  border-top: 2rpx solid rgba(232, 224, 212, 0.6);
-}
-
-.log-left {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  align-items: center;
-  gap: 24rpx;
-}
-
-.log-icon-wrap {
-  display: flex;
-  width: 72rpx;
-  height: 72rpx;
-  flex: 0 0 72rpx;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-}
-
-.log-icon-wrap.is-positive {
-  background: #ebf2ee;
-}
-
-.log-icon-wrap.is-negative {
-  background: #f7efe8;
-}
-
-.log-copy {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  flex-direction: column;
-}
-
-.log-title {
-  overflow: hidden;
-  color: #231f1d;
-  font-size: 24rpx;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.log-source {
-  overflow: hidden;
-  margin-top: 4rpx;
-  color: #7a726b;
-  font-size: 22rpx;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.log-meta {
-  margin-top: 4rpx;
-  color: rgba(122, 114, 107, 0.8);
-  font-size: 20rpx;
-}
-
-.log-delta {
-  flex: 0 0 auto;
-  margin-left: 16rpx;
-  font-family: monospace;
-  font-size: 30rpx;
-  font-weight: 700;
-}
-
-.delta-positive {
-  color: #4e7a65;
-}
-
-.delta-negative {
-  color: #b83b2a;
-}
+.empty-art { width:240rpx; height:156rpx; margin-bottom:12rpx; }
 
 .logs-state,
 .logs-empty {
@@ -181,11 +112,11 @@
 
 .empty-desc {
   color: #7a726b;
-  font-size: 22rpx;
+  font-size: 24rpx;
 }
 
 .retry-button {
-  min-height: 68rpx;
+  min-height: 44px;
   margin: 0;
   padding: 0 32rpx;
   border-radius: 999rpx;
@@ -202,19 +133,6 @@
 .logs-footer {
   padding: 12rpx 0;
   color: #7a726b;
-  font-size: 22rpx;
+  font-size: 24rpx;
   text-align: center;
 }
-
-/* 浅色水乡装饰不参与布局，也不遮挡流水操作。 */
-.logs-page { position:relative; overflow:hidden; background:linear-gradient(#faecde,#faf7f2 480rpx); }
-.logs-bottom-art { position:absolute; bottom:0; left:0; width:100%; height:200rpx; opacity:.35; pointer-events:none; }
-.logs-heading,.month-groups,.logs-state,.logs-empty { position:relative; }
-.month-card { background:#fffcf9; border-color:rgba(255,255,255,.85); }
-.log-delta { font-family:serif; }
-.month-header { position:relative; background:#f7e9da; font-family:serif; font-size:27rpx; }
-.log-row { padding:25rpx 28rpx; }
-.log-title { font-size:26rpx; }
-.log-meta { color:#7a726b; font-size:21rpx; }
-.log-icon-wrap.is-negative { background:#faeadb; }
-.log-icon-wrap.is-positive { background:#ecf2e9; }

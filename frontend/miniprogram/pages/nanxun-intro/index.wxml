@@ -5,12 +5,14 @@
         <text class="guide-label">入住时间</text>
         <view class="stay-value"><text>{{checkInTime}}</text><text class="stay-qualifier">后</text></view>
       </view>
+      <image class="stay-bridge" src="/assets/home-booking/bridge.svg" mode="aspectFit" aria-hidden="true" />
       <view class="stay-time">
         <text class="guide-label">退房时间</text>
         <view class="stay-value"><text>{{checkOutTime}}</text><text class="stay-qualifier">前</text></view>
       </view>
     </view>
     <view class="breakfast-row">
+      <image class="breakfast-art" src="/assets/guide-breakfast.svg" mode="aspectFit" aria-hidden="true" />
       <text class="guide-label">早餐时间</text>
       <text class="breakfast-value">{{breakfastEndTime}} 前</text>
     </view>
@@ -18,7 +20,7 @@
 
   <view class="services-card">
     <view class="service-row">
-      <qx-icon class="service-icon" name="wifi" size="40" aria-hidden="true" />
+      <image class="service-icon" src="/assets/guide-wifi.svg" mode="aspectFit" aria-hidden="true" />
       <view class="service-copy">
         <text class="guide-label" aria-role="heading">Wi-Fi 密码</text>
         <text class="wifi-password" selectable="true">{{wifiPassword}}</text>
@@ -34,7 +36,7 @@
 
   <view class="voice-card">
     <view class="service-row">
-      <qx-icon class="service-icon" name="sparkles-celadon" size="40" aria-hidden="true" />
+      <image class="service-icon" src="/assets/guide-speaker.svg" mode="aspectFit" aria-hidden="true" />
       <view class="service-copy">
         <text class="guide-label" aria-role="heading">智能客控</text>
         <text class="service-description">点击试听，或直接对房内小度说</text>

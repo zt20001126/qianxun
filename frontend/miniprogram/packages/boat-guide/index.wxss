@@ -1,18 +1,18 @@
 .boat-guide { padding: 28rpx 32rpx calc(48rpx + env(safe-area-inset-bottom)); }
-.boat-facts { display: grid; grid-template-columns: 1fr 1.2fr; margin-bottom: 18rpx; padding: 24rpx 0; border: 1rpx solid #e8e0d4; border-radius: 28rpx; background: #f7efe8; }
+.boat-facts { display: grid; grid-template-columns: 1fr 1.2fr; margin-bottom: 28rpx; padding: 24rpx 0; border: 1rpx solid #ebdecc; border-radius: 32rpx; background: linear-gradient(120deg, #ffefd7, #fffaf3); box-shadow: 0 10rpx 30rpx rgba(83, 47, 21, .065); }
 .boat-fact { display: flex; flex-direction: column; align-items: center; gap: 6rpx; padding: 0 8rpx; text-align: center; }
 .boat-fact + .boat-fact { border-left: 1rpx solid #e1d0bf; }
 .fact-label, .section-hint, .step-description, .route-stops { color: #6f645a; font-size: 24rpx; line-height: 1.5; }
-.fact-value { color: #512a18; font-size: 34rpx; font-weight: 700; }
+.fact-value { color: #713718; font-size: 34rpx; font-weight: 700; }
 .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12rpx; margin: 36rpx 0 18rpx; }
 /* 实拍标题与位置卡采用相同的左侧标记。 */
 .section-title { padding-left: 16rpx; border-left: 5rpx solid #8b4d25; color: #512a18; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 34rpx; line-height: 1.2; font-weight: 700; }
-.walk-card, .map-card { padding: 18rpx; border: 1rpx solid #e8e0d4; border-radius: 26rpx; background: #fffcf9; }
-.walk-card + .walk-card { margin-top: 20rpx; }
-.step-copy { display: flex; align-items: flex-start; gap: 16rpx; margin-bottom: 14rpx; }
-.step-number { display: grid; width: 56rpx; height: 52rpx; flex: 0 0 56rpx; place-items: center; box-sizing: border-box; border: 1rpx solid #e6d3c0; border-radius: 12rpx; color: #6f3b1a; background: #f7efe8; font-family: Georgia, serif; font-size: 26rpx; font-weight: 700; }
-.step-title { display: block; color: #512a18; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 30rpx; font-weight: 700; line-height: 1.4; }
-.step-description { display: block; margin-top: 2rpx; }
+.walk-card, .map-card { padding: 20rpx; border: 1rpx solid #ebdecc; border-radius: 32rpx; background: linear-gradient(160deg, #fffaf1, #fff 42%); box-shadow: 0 10rpx 30rpx rgba(83, 47, 21, .065); position: relative; }
+.walk-card + .walk-card { margin-top: 30rpx; }
+.step-copy { display: flex; align-items: flex-start; gap: 16rpx; margin-bottom: 20rpx; }
+.step-number { display: grid; width: 56rpx; height: 56rpx; flex: 0 0 56rpx; place-items: center; box-sizing: border-box; border: 2rpx solid #f2d299; border-radius: 48rpx; color: #fff4d8; background: linear-gradient(108deg, #a15c2e, #733917); font-family: Georgia, serif; font-size: 26rpx; font-weight: 700; box-shadow: 0 8rpx 18rpx rgba(115, 57, 23, .16); }
+.step-title { display: block; color: #492914; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 32rpx; font-weight: 700; line-height: 1.4; }
+.step-description { display: block; margin-top: 6rpx; font-size: 26rpx; line-height: 1.65; }
 .image-frame { position: relative; width: 100%; overflow: hidden; border-radius: 16rpx; background: #f5e5d6; }
 /* 让卡片决定图片宽度，原生按钮只覆盖点击区域。 */
 .image-hit-area { position: absolute; top: 0; left: 0; width: 100%; min-width: 100%; max-width: none; height: 100%; margin: 0; padding: 0; border-radius: 0; background: transparent; }
@@ -27,14 +27,14 @@
 .marker-1 .walk-marker { top: 38%; left: 60%; }
 .marker-2 .walk-marker { top: 40%; left: 60%; }
 .marker-3 .walk-marker { top: 18%; left: 16%; }
-.image-action { right: 12rpx; bottom: 12rpx; padding: 7rpx 12rpx; border-radius: 12rpx; background: rgba(35, 31, 29, .91); }
+.image-action { right: 12rpx; bottom: 12rpx; padding: 10rpx 20rpx; border-radius: 40rpx; background: rgba(47, 29, 16, .78); font-size: 23rpx; }
 
 .map-frame { aspect-ratio: 1650 / 800; }
 /* 聚焦新导览图中从乘船位置到丝绸码头的蓝色航线。 */
 .route-map { position: absolute; top: 0; left: -39.39%; display: block; width: 181.82%; transform: translateY(-19.55%); }
 .map-legend { display: flex; align-items: center; gap: 12rpx; margin: 14rpx 4rpx 8rpx; color: #1c6a89; font-size: 24rpx; }
 .legend-line { width: 44rpx; border-top: 4rpx dashed #1c6a89; }
-.route-stops, .route-end { display: block; margin: 4rpx; }
+.route-stops, .route-end { display: block; margin: 10rpx 4rpx; line-height: 1.75; font-size: 26rpx; }
 .route-end { color: #512a18; font-size: 26rpx; font-weight: 700; }
 
 .preview { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; color: #fff; background: #231f1d; }
@@ -48,3 +48,5 @@
 .photo-frame-full .arrow-layer { top: 44.89%; bottom: auto; height: 39.36%; }
 .full-map { display: block; width: 100%; }
 .preview-hint { padding: 16rpx 16rpx calc(20rpx + env(safe-area-inset-bottom)); color: #f5e5d6; font-size: 24rpx; text-align: center; }
+.walk-card + .walk-card::before { content: ""; position: absolute; top: -31rpx; left: 47rpx; height: 30rpx; border-left: 3rpx dotted #cfab76; }
+.fact-art { width: 52rpx; height: 52rpx; margin-bottom: 6rpx; }

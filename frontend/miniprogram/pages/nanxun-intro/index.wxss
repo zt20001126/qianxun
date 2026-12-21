@@ -15,28 +15,29 @@
 }
 
 .schedule-card {
-  background: #f7efe8;
+  background: linear-gradient(130deg, #ffedd2, #fffbf4);
+  border: 1rpx solid #ebdecc;
+  border-radius: 32rpx;
+  box-shadow: 0 10rpx 30rpx rgba(83, 47, 21, .065);
 }
 
 .services-card,
 .voice-card {
   margin-top: 24rpx;
-  background: #fffcf9;
+  background: #fff;
+  box-shadow: 0 10rpx 30rpx rgba(83, 47, 21, .06);
 }
 
 .stay-times {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding: 28rpx 0;
+  grid-template-columns: 1fr 120rpx 1fr;
+  padding: 36rpx 0;
+  align-items: center;
 }
 
 .stay-time {
   min-width: 0;
   text-align: center;
-}
-
-.stay-time + .stay-time {
-  border-left: 1rpx solid #e8e0d4;
 }
 
 .stay-time .guide-label,
@@ -59,8 +60,8 @@
   justify-content: center;
   gap: 10rpx;
   margin-top: 10rpx;
-  color: #8b4d25;
-  font-size: 52rpx;
+  color: #763912;
+  font-size: 48rpx;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
@@ -97,8 +98,10 @@
   height: 52rpx;
   align-items: center;
   justify-content: center;
-  border-radius: 16rpx;
-  background: #f7efe8;
+  border-radius: 50%;
+  background: #fff0dc;
+  padding: 7rpx;
+  box-sizing: border-box;
 }
 
 .service-copy {
@@ -139,7 +142,8 @@
 }
 
 .voice-row-playing {
-  background: #f7efe8;
+  background: linear-gradient(90deg, #fff, #fff0d9);
+  color: #783b18;
 }
 
 .voice-command {
@@ -180,13 +184,14 @@
   align-items: center;
   justify-content: center;
   gap: 8rpx;
-  border-radius: 999rpx;
+  border-radius: 38rpx;
   background: #f7efe8;
 }
 
 .voice-button-pressed .voice-button-label,
 .voice-row-playing .voice-button-label {
-  background: #f5e5d6;
+  background: #804421;
+  color: white;
 }
 
 .voice-icon-play {
@@ -233,8 +238,8 @@
   align-items: center;
   justify-content: center;
   gap: 8rpx;
-  border-radius: 16rpx;
-  background: #f7efe8;
+  border-radius: 40rpx;
+  background: #fff0dc;
 }
 
 .copy-button-pressed .copy-label {
@@ -250,8 +255,9 @@
   gap: 16rpx;
   margin-top: 24rpx;
   padding: 0 24rpx;
-  border-radius: 24rpx;
-  background: #8b4d25;
+  border-radius: 48rpx;
+  background: linear-gradient(108deg, #a15c2e, #733917);
+  box-shadow: 0 8rpx 18rpx rgba(115, 57, 23, .16);
   color: #fff;
   font-size: 30rpx;
 }
@@ -265,3 +271,6 @@
   width: 36rpx;
   height: 36rpx;
 }
+.stay-bridge { width: 120rpx; height: 68rpx; }
+.breakfast-art { width: 44rpx; height: 44rpx; }
+.breakfast-row .guide-label { margin-right: auto; }

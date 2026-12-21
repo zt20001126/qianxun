@@ -96,7 +96,7 @@ Page({
       if (state.status === 'CLOSED' || state.status === 'FAILED') {
         if (this.timerId) clearInterval(this.timerId)
         this.timerId = 0
-        wx.setNavigationBarTitle({ title: '购买商品' })
+        wx.setNavigationBarTitle({ title: '确认订单' })
         this.setData({ pending: null, expired: false, error: '该交易已关闭，请重新提交订单。' })
         return
       }

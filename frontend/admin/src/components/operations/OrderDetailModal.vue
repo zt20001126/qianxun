@@ -12,6 +12,7 @@ import { dayDifference } from '../../utils/operations'
 
 interface Props {
   open: boolean
+  operationsTheme?: boolean
   orderId: number | null
   rooms: Room[]
   creators: Creator[]
@@ -208,7 +209,7 @@ function emptyPortrait(): BookerPortraitInput {
 
 <template>
   <Teleport to="body">
-    <div v-if="open" class="qx-modal-backdrop">
+    <div v-if="open" class="qx-modal-backdrop" :class="{ 'operations-dialog': operationsTheme }">
       <div class="qx-modal-panel qx-modal-lg" role="dialog" aria-modal="true" aria-labelledby="order-detail-title">
         <div class="qx-modal-header">
           <div>

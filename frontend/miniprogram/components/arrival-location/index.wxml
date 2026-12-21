@@ -2,7 +2,11 @@
   <text class="section-title">位置</text>
   <view class="location-card">
     <view class="destination">
-      <view class="location-icon"><qx-icon name="map-pin" size="34" /></view>
+      <view class="location-icon">
+        <image wx:if="{{place === 'boarding'}}" class="place-art" src="/assets/home-booking/boat.svg" mode="aspectFit" aria-hidden="true" />
+        <image wx:elif="{{place === 'parking'}}" class="place-art" src="/assets/home-booking/parking.svg" mode="aspectFit" aria-hidden="true" />
+        <image wx:else class="place-art" src="/assets/home-booking/location.svg" mode="aspectFit" aria-hidden="true" />
+      </view>
       <view class="destination-copy">
         <text class="destination-name">{{locations[place].name}}</text>
         <text class="destination-address">{{locations[place].address}}</text>

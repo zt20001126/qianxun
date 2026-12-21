@@ -24,8 +24,8 @@ test('首页两个入口都打开已注册的独立入住指南', () => {
 
   assert.ok(JSON.parse(read('app.json')).pages.includes(guideRoute))
   assert.equal(home.split(`url="/${guideRoute}"`).length - 1, 2)
-  assert.match(home, /<qx-icon name="file-text" size="40" \/><\/view>\s*<text>入住指南<\/text>/)
-  assert.match(read('assets/icons/file-text.svg'), /stroke="#8B4D25"/)
+  assert.match(home, /<image src="\/assets\/home-booking\/guide\.svg"[^>]*\/><\/view>\s*<text>入住指南<\/text>/)
+  assert.match(read('assets/home-booking/guide.svg'), /stroke="#804421"/)
   assert.doesNotMatch(home, /了解南浔/)
   assert.equal(pageConfig.navigationBarTitleText, '入住指南')
   assert.doesNotMatch(template, /南浔古镇/)

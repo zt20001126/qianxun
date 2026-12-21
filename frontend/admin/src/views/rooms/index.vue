@@ -265,11 +265,21 @@ function messageOf(error: unknown, fallback: string): string {
           <tbody>
             <tr v-for="room in rooms" :key="room.id">
               <td><strong class="room-number">{{ room.number }}</strong></td>
-              <td><strong>{{ room.name }}</strong><small>{{ room.bed_info || '未填写床型' }}</small></td>
+              <td>
+                <div class="catalog-identity">
+                  <span class="catalog-thumb" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+                      <rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-4 3 2 5-6 4 5"/>
+                    </svg>
+                    <img v-if="room.images?.[0]" :src="room.images[0]" loading="lazy" alt="" @error="($event.target as HTMLImageElement).hidden = true" @load="($event.target as HTMLImageElement).hidden = false" />
+                  </span>
+                  <div><strong>{{ room.name }}</strong><small>{{ room.bed_info || '未填写床型' }}</small></div>
+                </div>
+              </td>
               <td>{{ room.floor }} 楼</td>
               <td>{{ room.capacity }} 人</td>
               <td class="price-cell">¥{{ room.price }} <small>/ 晚</small></td>
-              <td v-if="room.holiday_price != null" class="price-cell">¥{{ room.holiday_price }} <small>/ 晚</small></td>
+              <td v-if="room.holiday_price != null" class="price-cell holiday-price">¥{{ room.holiday_price }} <small>/ 晚</small></td>
               <td v-else>沿用平时价</td>
               <td>{{ room.facilities.length }} 项设施 · {{ room.images.length }} 张图片</td>
               <td><span class="status-pill" :class="room.enabled ? 'is-enabled' : 'is-disabled'">{{ room.enabled ? '已上架' : '已下架' }}</span></td>
@@ -396,3 +406,5 @@ function messageOf(error: unknown, fallback: string): string {
 .room-image-field details[open] > label { margin-top: 8px; }
 .room-image-error { margin: 0; color: var(--qx-danger); font-size: 12px; overflow-wrap: anywhere; }
 </style>
+
+<style scoped src="../../styles/catalog-workspace.css"></style>

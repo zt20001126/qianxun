@@ -48,23 +48,19 @@
       <view class="points-summary-card">
         <view class="points-grid">
           <view class="points-item growth-item">
-            <view class="points-icon growth-icon">
-              <image src="/assets/profile/points-growth.svg" mode="aspectFit" />
+            <view class="points-label">
+              <image src="/assets/profile/center-growth.svg" mode="aspectFit" aria-hidden="true" />
+              <text>成长积分</text>
             </view>
-            <view class="points-copy">
-              <text class="points-label">成长积分</text>
-              <text class="points-number growth-number">{{growthPointsDisplay}}</text>
-            </view>
+            <text class="points-number {{growthPointsDisplay.length > 9 ? 'points-long' : ''}}">{{growthPointsDisplay}}</text>
           </view>
 
           <view class="points-item available-item">
-            <view class="points-icon available-icon">
-              <image src="/assets/profile/points-available.svg" mode="aspectFit" />
+            <view class="points-label">
+              <image src="/assets/profile/center-available.svg" mode="aspectFit" aria-hidden="true" />
+              <text>可用积分</text>
             </view>
-            <view class="points-copy">
-              <text class="points-label">可用积分</text>
-              <text class="points-number available-number">{{availablePointsDisplay}}</text>
-            </view>
+            <text class="points-number {{availablePointsDisplay.length > 9 ? 'points-long' : ''}}">{{availablePointsDisplay}}</text>
           </view>
         </view>
       </view>
@@ -73,25 +69,23 @@
         <view class="feature-row" bindtap="onPointsLogsTap" hover-class="feature-row-pressed" aria-role="button" aria-label="查看积分明细">
           <view class="feature-main">
             <view class="feature-icon-box">
-              <image src="/assets/member-coins.svg" mode="aspectFit" />
+              <image src="/assets/profile/center-ledger.svg" mode="aspectFit" aria-hidden="true" />
             </view>
             <text class="feature-title">积分明细</text>
           </view>
-          <view class="feature-extra">
-            <image src="/assets/member-chevron-right.svg" mode="aspectFit" />
-          </view>
+          <image class="feature-art" src="/assets/member-coins.svg" mode="aspectFit" aria-hidden="true" />
+          <view class="feature-arrow" aria-hidden="true" />
         </view>
 
         <view class="feature-row" bindtap="onPointsRuleTap" hover-class="feature-row-pressed" aria-role="button" aria-label="查看积分规则">
           <view class="feature-main">
             <view class="feature-icon-box">
-              <image src="/assets/member-book-open.svg" mode="aspectFit" />
+              <image src="/assets/profile/center-scroll.svg" mode="aspectFit" aria-hidden="true" />
             </view>
             <text class="feature-title">积分规则</text>
           </view>
-          <view class="feature-extra">
-            <image src="/assets/member-chevron-right.svg" mode="aspectFit" />
-          </view>
+          <image class="feature-art" src="/assets/member-book-open.svg" mode="aspectFit" aria-hidden="true" />
+          <view class="feature-arrow" aria-hidden="true" />
         </view>
       </view>
 
@@ -106,14 +100,13 @@
 
         <view class="tier-grid">
           <view wx:for="{{tierRows}}" wx:key="min_points" class="tier-item tier-{{index}} {{item.is_current ? 'tier-current' : ''}}" aria-label="{{item.member_name}}，成长积分 {{item.range_label}}，{{item.points_per_yuan}} 积分抵 1 元{{item.is_current ? '，当前等级' : ''}}">
+            <text wx:if="{{item.is_current}}" class="tier-badge">当前</text>
             <image wx:if="{{item.icon}}" class="tier-icon" src="{{item.icon}}" mode="aspectFit" />
             <text class="tier-name">{{item.matrix_name}}</text>
             <text class="tier-threshold">{{item.range_label}}</text>
-            <view class="tier-rate"><text>{{item.points_per_yuan}}积分抵¥1</text></view>
+            <view class="tier-rate"><text>{{item.points_per_yuan}}积分</text><text>抵¥1</text></view>
           </view>
         </view>
-
-
       </view>
     </view>
   </block>
@@ -122,24 +115,26 @@
     <view class="points-modal">
       <view class="modal-heading"><text class="points-modal-title">会员与积分规则</text></view>
 
-      <view class="points-modal-table">
-        <view class="points-modal-table-header">
-          <text>会员等级</text>
-          <text>成长积分</text>
-          <text>抵扣比例</text>
+      <view class="modal-body">
+        <view class="points-modal-table">
+          <view class="points-modal-table-header">
+            <text>会员等级</text>
+            <text>成长积分</text>
+            <text>抵扣比例</text>
+          </view>
+          <view wx:for="{{tierRows}}" wx:key="min_points" class="points-modal-table-row {{item.is_current ? 'modal-current' : ''}}">
+            <view class="modal-tier-name"><image wx:if="{{item.icon}}" class="modal-tier-icon" src="{{item.icon}}" mode="aspectFit" /><text>{{item.member_name}}</text></view>
+            <text class="modal-tier-range">{{item.modal_range_label}}</text>
+            <text class="modal-tier-rate">{{item.points_per_yuan}}积分抵¥1</text>
+          </view>
         </view>
-        <view wx:for="{{tierRows}}" wx:key="min_points" class="points-modal-table-row">
-          <view class="modal-tier-name"><image wx:if="{{item.icon}}" class="modal-tier-icon" src="{{item.icon}}" mode="aspectFit" /><text>{{item.member_name}}</text></view>
-          <text class="modal-tier-range">{{item.modal_range_label}}</text>
-          <text class="modal-tier-rate">{{item.points_per_yuan}}积分抵¥1</text>
-        </view>
-      </view>
 
-      <view class="points-modal-rules">
-        <view class="points-modal-rule"><image src="/assets/member-coins.svg" /><view><text class="points-modal-rule-title">积分获取</text><text>实付每满 1 元，得 1 积分。</text></view></view>
-        <view class="points-modal-rule"><image src="/assets/icons/ticket.svg" /><view><text class="points-modal-rule-title">积分抵扣</text><text>单笔最高抵扣房费的 <text class="points-modal-discount">{{maxDiscountRateLabel}}</text>。</text></view></view>
-        <view class="points-modal-rule"><image src="/assets/orders-rotate-ccw.svg" /><view><text class="points-modal-rule-title">积分返还</text><text>自助取消退款成功后，抵扣积分全额退回。</text></view></view>
-        <view class="points-modal-rule"><image src="/assets/icons/award-celadon.svg" /><view><text class="points-modal-rule-title">永久有效</text><text>积分永久有效，消费积分不影响会员等级。</text></view></view>
+        <view class="points-modal-rules">
+          <view class="points-modal-rule"><image src="/assets/member-coins.svg" /><view><text class="points-modal-rule-title">积分获取</text><text>实付每满 1 元，得 1 积分。</text></view></view>
+          <view class="points-modal-rule"><image src="/assets/icons/ticket.svg" /><view><text class="points-modal-rule-title">积分抵扣</text><text>单笔最高抵扣房费的 <text class="points-modal-discount">{{maxDiscountRateLabel}}</text>。</text></view></view>
+          <view class="points-modal-rule"><image src="/assets/orders-rotate-ccw.svg" /><view><text class="points-modal-rule-title">积分返还</text><text>自助取消退款成功后，抵扣积分全额退回。</text></view></view>
+          <view class="points-modal-rule"><image src="/assets/icons/award-celadon.svg" /><view><text class="points-modal-rule-title">永久有效</text><text>积分永久有效，消费积分不影响会员等级。</text></view></view>
+        </view>
       </view>
       <button class="points-modal-close" bindtap="onPointsRuleClose">我知道了</button>
     </view>

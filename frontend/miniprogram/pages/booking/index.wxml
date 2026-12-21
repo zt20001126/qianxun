@@ -5,20 +5,23 @@
     <view class="booking-card room-summary-card">
       <view class="room-summary-top">
         <image wx:if="{{room.images.length}}" class="summary-image" src="{{room.images[0]}}" mode="aspectFill" />
-        <view wx:else class="summary-image summary-image-empty">暂无房间图片</view>
+        <view wx:else class="summary-image summary-image-empty"><image src="/assets/empty-orders.svg" mode="aspectFit" /><text>暂无房间图片</text></view>
         <view class="summary-room-info">
           <text class="summary-room-name">{{room.name}}</text>
-        <text class="summary-room-meta">{{room.bed_info || '雅致客房'}} · 可住{{room.capacity}}人 · {{room.area || '—'}}㎡</text>
+          <text class="summary-room-meta">{{room.bed_info || '雅致客房'}}</text>
+          <text class="summary-room-meta">可住{{room.capacity}}人 · {{room.area || '—'}}㎡</text>
         </view>
       </view>
-      <view class="summary-stay-row {{stayHighlighted ? 'stay-updated' : ''}}" role="button" aria-label="入住 {{checkInLabel}}，退房 {{checkOutLabel}}，共 {{nights}} 晚，修改日期" bindtap="onCalendarOpen">
-        <view class="summary-stay-dates">
-          <qx-icon name="calendar" size="28" />
-          <view><text class="summary-date-label">入住：</text><text class="summary-date-value">{{checkInLabel}}</text><text class="summary-date-week"> {{checkInWeek}}</text></view>
-          <text class="summary-stay-arrow">→</text>
-          <view><text class="summary-date-label">退房：</text><text class="summary-date-value">{{checkOutLabel}}</text><text class="summary-date-week"> {{checkOutWeek}}</text></view>
+      <view hover-class="stay-pressed" class="selected-stay {{stayHighlighted ? 'stay-updated' : ''}}" role="button" aria-label="入住 {{checkInLabel}}，退房 {{checkOutLabel}}，共 {{nights}} 晚，修改日期" bindtap="onCalendarOpen">
+        <view class="stay-dates">
+          <view class="stay-side"><text class="stay-date">{{checkInLabel}}</text><text>入住 · {{checkInWeek}}</text></view>
+          <view class="stay-center">
+            <image src="/assets/home-booking/bridge.svg" mode="aspectFit" aria-hidden="true" />
+            <text>共 {{nights}} 晚</text>
+          </view>
+          <view class="stay-side"><text class="stay-date">{{checkOutLabel}}</text><text>退房 · {{checkOutWeek}}</text></view>
         </view>
-        <view class="summary-stay-action"><text class="summary-nights">共{{nights}}晚</text><text class="summary-change">修改日期</text></view>
+        <view class="stay-change">修改入住日期<view class="change-arrow" /></view>
       </view>
     </view>
 
@@ -28,14 +31,14 @@
         <view id="booking-guest-name">
           <view class="form-row">
             <label for="guest-name"><qx-icon name="user" size="28" />预订人 <text class="required">*</text></label>
-            <input id="guest-name" focus="{{guestNameFocus}}" cursor-spacing="44" maxlength="80" placeholder="请输入预订人姓名" value="{{guestName}}" bindinput="onGuestNameInput" bindblur="onGuestNameBlur" />
+            <input id="guest-name" focus="{{guestNameFocus}}" cursor-spacing="100" maxlength="80" placeholder="请输入预订人姓名" value="{{guestName}}" bindinput="onGuestNameInput" bindblur="onGuestNameBlur" />
           </view>
           <text wx:if="{{guestNameError}}" class="form-error">{{guestNameError}}</text>
         </view>
         <view id="booking-phone">
           <view class="form-row">
             <label for="contact-phone"><qx-icon name="phone" size="28" />手机号码 <text class="required">*</text></label>
-            <input id="contact-phone" focus="{{phoneFocus}}" cursor-spacing="44" bindblur="onPhoneBlur" type="number" maxlength="11" placeholder="请输入手机号码" value="{{phone}}" bindinput="onPhoneInput" />
+            <input id="contact-phone" focus="{{phoneFocus}}" cursor-spacing="100" bindblur="onPhoneBlur" type="number" maxlength="11" placeholder="请输入手机号码" value="{{phone}}" bindinput="onPhoneInput" />
           </view>
           <text wx:if="{{phoneError}}" class="form-error phone-error">{{phoneError}}</text>
         </view>
@@ -47,9 +50,9 @@
             <button aria-label="增加入住人数" data-delta="1" disabled="{{guestCount >= room.capacity}}" bindtap="onGuestCountStep">+</button>
           </view>
         </view>
-        <view class="form-row">
-          <label><qx-icon name="file-text" size="28" />备注</label>
-          <input maxlength="500" placeholder="请输入备注（如有特殊需求）" value="{{remark}}" bindinput="onRemarkInput" />
+        <view class="remark-row">
+          <label for="remark"><qx-icon name="file-text" size="28" />备注</label>
+          <textarea id="remark" cursor-spacing="100" maxlength="500" placeholder="请输入备注（如有特殊需求）" value="{{remark}}" bindinput="onRemarkInput" />
         </view>
       </view>
     </view>
@@ -64,20 +67,21 @@
       <view wx:else class="fee-loading">{{previewLoading ? '正在试算费用…' : '费用暂不可用'}}</view>
 
       <view class="points-row">
-        <view class="points-description">
+        <view class="points-heading">
           <view class="points-title-row">
-            <text class="points-title">积分抵扣</text>
-            <view class="points-help" role="button" aria-label="查看积分抵扣规则" bindtap="onPointsRuleOpen"><qx-icon name="info" size="27" /></view>
+            <image src="/assets/member-coins.svg" mode="aspectFit" aria-hidden="true" />
+            <text>积分抵扣</text>
+            <view class="points-help" role="button" aria-label="查看积分抵扣规则" bindtap="onPointsRuleOpen"><qx-icon name="info" size="30" /></view>
           </view>
-          <text class="points-available">当前可用积分：{{preview ? availablePointsLabel : '—'}}</text>
-        </view>
-        <view class="points-controls">
-          <view wx:if="{{usePoints && preview.points_used > 0}}" class="points-used">－ {{pointsUsedLabel}} 积分</view>
-          <text wx:if="{{usePoints && preview.discount_amount !== '0.00'}}" class="discount-amount">−¥{{discountAmountLabel}}</text>
-          <text wx:else class="no-points">不使用积分</text>
           <view class="points-toggle {{usePoints ? 'is-on' : ''}} {{!preview || preview.max_points_usable === 0 || previewLoading ? 'is-disabled' : ''}}" role="button" aria-label="积分抵扣，{{usePoints ? '已开启' : '已关闭'}}{{!preview || previewLoading ? '，费用试算中或不可用' : preview.max_points_usable === 0 ? '，暂无可抵扣积分' : ''}}" bindtap="onPointsToggle">
             <view class="toggle-thumb"></view>
           </view>
+        </view>
+        <text class="points-available">当前可用积分：{{preview ? availablePointsLabel : '—'}}</text>
+        <view class="points-controls">
+          <text wx:if="{{usePoints && preview.points_used > 0}}">使用 {{pointsUsedLabel}} 积分</text>
+          <text wx:if="{{usePoints && preview.discount_amount !== '0.00'}}" class="discount-amount">−¥{{discountAmountLabel}}</text>
+          <text wx:else class="no-points">不使用积分</text>
         </view>
       </view>
 
@@ -94,13 +98,17 @@
   </view>
 
   <view wx:if="{{room}}" class="booking-footer">
-    <button class="pay-button" disabled="{{submitting || loading || previewLoading || !preview || !availabilityVerified || !availability || !availability.available}}" bindtap="onPayTap">
-      <qx-icon name="message-circle-white" size="38" />
-      <text>{{submitting ? '正在锁定客房…' : previewLoading ? '正在试算费用…' : !preview ? '费用暂不可用' : availabilityError ? '房态暂不可用' : !availabilityVerified ? '正在核实房态…' : !availability.available ? '所选日期不可订' : payButtonLabel}}</text>
+    <view class="footer-price">
+      <text class="price-caption">实付金额</text>
+      <text class="price-number {{payAmountLabel.length > 10 ? 'long-price' : ''}}">{{preview && !previewLoading ? '¥' + payAmountLabel : '—'}}</text>
+    </view>
+    <button class="pay-button" aria-label="{{preview && !previewLoading && availabilityVerified && availability.available && !submitting ? payButtonLabel : ''}}" hover-class="action-pressed" disabled="{{submitting || loading || previewLoading || !preview || !availabilityVerified || !availability || !availability.available}}" bindtap="onPayTap">
+      <text>{{submitting ? '正在锁定客房…' : previewLoading ? '正在试算费用…' : !preview ? '费用暂不可用' : availabilityError ? '房态暂不可用' : !availabilityVerified ? '正在核实房态…' : !availability.available ? '所选日期不可订' : '立即支付'}}</text>
     </button>
   </view>
 
   <booking-calendar
+    scenic="{{true}}"
     visible="{{calendarVisible}}"
     room-id="{{roomId}}"
     check-in="{{checkIn}}"
@@ -111,38 +119,40 @@
   <view wx:if="{{ruleVisible}}" class="rule-mask" catchtap="onPointsRuleClose">
     <view class="rule-dialog" catchtap="noop">
       <text class="rule-title">会员等级与积分规则</text>
-      <view class="rule-table">
-        <view class="rule-table-header">
-          <text>会员等级</text>
-          <text>成长积分门槛</text>
-          <text>抵扣比例</text>
+      <view class="rule-body">
+        <view class="rule-table">
+          <view class="rule-table-header">
+            <text>会员等级</text>
+            <text>成长积分门槛</text>
+            <text>抵扣比例</text>
+          </view>
+          <view class="rule-table-row">
+            <view class="rule-tier-name"><image src="/assets/profile/member-normal.svg" mode="aspectFit" aria-hidden="true" /><text>普通会员</text></view>
+            <text class="rule-tier-range">0 - 499</text>
+            <text class="rule-tier-rate">30积分 = ¥1</text>
+          </view>
+          <view class="rule-table-row">
+            <view class="rule-tier-name"><image src="/assets/profile/member-silver.svg" mode="aspectFit" aria-hidden="true" /><text>银卡会员</text></view>
+            <text class="rule-tier-range">500 - 999</text>
+            <text class="rule-tier-rate">25积分 = ¥1</text>
+          </view>
+          <view class="rule-table-row">
+            <view class="rule-tier-name"><image src="/assets/profile/member-gold.svg" mode="aspectFit" aria-hidden="true" /><text>金卡会员</text></view>
+            <text class="rule-tier-range">1000 - 1499</text>
+            <text class="rule-tier-rate">20积分 = ¥1</text>
+          </view>
+          <view class="rule-table-row">
+            <view class="rule-tier-name"><image src="/assets/profile/member-diamond.svg" mode="aspectFit" aria-hidden="true" /><text>钻石会员</text></view>
+            <text class="rule-tier-range">≥ 1500</text>
+            <text class="rule-tier-rate">15积分 = ¥1</text>
+          </view>
         </view>
-        <view class="rule-table-row">
-          <text class="rule-tier-name">普通会员</text>
-          <text class="rule-tier-range">0 - 499</text>
-          <text class="rule-tier-rate">30积分 = ¥1</text>
+        <view class="rule-list">
+          <view class="rule-item"><image src="/assets/member-coins.svg" mode="aspectFit" aria-hidden="true" /><text><text class="rule-strong">消费获得积分：</text>订单完成后按实付金额满 ¥1 发 1 积分（向下取整）。</text></view>
+          <view class="rule-item"><image src="/assets/icons/ticket.svg" mode="aspectFit" aria-hidden="true" /><text><text class="rule-strong">单笔抵扣上限：</text>可用积分最高抵扣单笔房费的 <text class="rule-accent">20%</text>。</text></view>
+          <view class="rule-item"><image src="/assets/orders-rotate-ccw.svg" mode="aspectFit" aria-hidden="true" /><text><text class="rule-strong">取消订单返还：</text>自助取消退款成功后，已抵扣积分全额退回账户。</text></view>
+          <view class="rule-item"><image src="/assets/icons/award-celadon.svg" mode="aspectFit" aria-hidden="true" /><text><text class="rule-strong">永久有效保级：</text>积分不设有效期，消耗可用积分不降低会员等级。</text></view>
         </view>
-        <view class="rule-table-row">
-          <text class="rule-tier-name">银卡会员</text>
-          <text class="rule-tier-range">500 - 999</text>
-          <text class="rule-tier-rate">25积分 = ¥1</text>
-        </view>
-        <view class="rule-table-row">
-          <text class="rule-tier-name">金卡会员</text>
-          <text class="rule-tier-range">1000 - 1499</text>
-          <text class="rule-tier-rate">20积分 = ¥1</text>
-        </view>
-        <view class="rule-table-row">
-          <text class="rule-tier-name">钻石会员</text>
-          <text class="rule-tier-range">≥ 1500</text>
-          <text class="rule-tier-rate">15积分 = ¥1</text>
-        </view>
-      </view>
-      <view class="rule-list">
-        <view class="rule-item"><text class="rule-bullet">• </text><text><text class="rule-strong">消费获得积分：</text>订单完成后按实付金额满 ¥1 发 1 积分（向下取整）。</text></view>
-        <view class="rule-item"><text class="rule-bullet">• </text><text><text class="rule-strong">单笔抵扣上限：</text>可用积分最高抵扣单笔房费的 <text class="rule-accent">20%</text>。</text></view>
-        <view class="rule-item"><text class="rule-bullet">• </text><text><text class="rule-strong">取消订单返还：</text>自助取消退款成功后，已抵扣积分全额退回账户。</text></view>
-        <view class="rule-item"><text class="rule-bullet">• </text><text><text class="rule-strong">永久有效保级：</text>积分不设有效期，消耗可用积分不降低会员等级。</text></view>
       </view>
       <button class="rule-close" bindtap="onPointsRuleClose">我明白了</button>
     </view>

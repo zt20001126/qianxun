@@ -11,6 +11,7 @@
 
   <view class="intro-content">
     <view class="intro-story card">
+      <image class="story-bamboo" src="/assets/login-card-bamboo.svg" mode="aspectFit" aria-hidden="true" />
       <text class="story-title">宝善街上的一座小院</text>
       <text class="story-body">芊浔民宿坐落于南浔古镇宝善街，邻近百间楼。从沿河老街回来，推开木门，就能在庭院里坐一会儿。</text>
     </view>
@@ -27,17 +28,17 @@
       <text class="section-title">入住服务</text>
       <view class="feature-grid">
         <view class="feature-card">
-          <view class="feature-icon"><qx-icon name="landmark" size="34" /></view>
+          <view class="feature-icon"><image class="feature-art" src="/assets/home-booking/parking.svg" mode="aspectFit" aria-hidden="true" /></view>
           <text class="feature-title">免费停车</text>
           <text class="feature-caption">自驾出行更从容</text>
         </view>
         <view class="feature-card">
-          <view class="feature-icon"><qx-icon name="sparkles-celadon" size="34" /></view>
+          <view class="feature-icon"><image class="feature-art" src="/assets/guide-speaker.svg" mode="aspectFit" aria-hidden="true" /></view>
           <text class="feature-title">智能客控</text>
           <text class="feature-caption">客房体验更便捷</text>
         </view>
         <view class="feature-card">
-          <view class="feature-icon"><qx-icon name="sprout" size="34" /></view>
+          <view class="feature-icon"><image class="feature-art" src="/assets/guide-paw.svg" mode="aspectFit" aria-hidden="true" /></view>
           <text class="feature-title">宠物友好</text>
           <text class="feature-caption">携宠入住请先联系</text>
         </view>

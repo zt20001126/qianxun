@@ -1,15 +1,23 @@
 <view wx:if="{{visible}}" class="calendar-mask" catchtouchmove="noop">
-  <view class="calendar-sheet">
+  <view class="calendar-sheet {{scenic ? 'scenic' : ''}}">
     <view class="calendar-header">
       <button class="calendar-close" aria-label="关闭日历" bindtap="onCloseTap"><text class="calendar-close-glyph">×</text></button>
       <view class="calendar-heading">
         <text class="calendar-title">选择入住与退房日期</text>
         <text class="calendar-step">{{selectingStep === 'checkout' ? '请选择退房日期' : '点击日期修改入住'}}</text>
       </view>
-      <view class="nights-badge"><qx-icon name="moon" size="24" /><text wx:if="{{nights > 0}}">共 {{nights}} 晚</text><text wx:else>待选退房</text></view>
+      <view wx:if="{{!scenic}}" class="nights-badge"><qx-icon name="moon" size="24" /><text wx:if="{{nights > 0}}">共 {{nights}} 晚</text><text wx:else>待选退房</text></view>
     </view>
 
-    <view class="calendar-preview">
+    <view wx:if="{{scenic}}" class="stay-preview">
+      <view class="preview-side"><text>入住</text><text class="stay-date">{{checkInPreview}}</text></view>
+      <view class="preview-center">
+        <image src="/assets/home-booking/bridge.svg" mode="aspectFit" aria-hidden="true" />
+        <text>{{nights > 0 ? '共 ' + nights + ' 晚' : '待选退房'}}</text>
+      </view>
+      <view class="preview-side"><text>退房</text><text class="stay-date">{{tempCheckOut ? checkOutPreview : '请选择日期'}}</text></view>
+    </view>
+    <view wx:else class="calendar-preview">
       <view><text>入住：</text><text class="preview-value">{{checkInPreview}}</text></view>
       <qx-icon name="arrow-right" size="28" />
       <view><text>退房：</text><text class="preview-value">{{checkOutPreview}}</text></view>
@@ -29,12 +37,12 @@
           <button wx:elif="{{item.error}}" class="month-retry" data-month="{{item.month}}" bindtap="onRetryMonth" aria-label="{{item.title}}房态读取失败，重新加载">读取失败 · 重试</button>
         </view>
         <view class="calendar-grid">
-          <text wx:for="{{weekdays}}" wx:for-item="weekday" wx:key="*this" class="calendar-weekday">{{weekday}}</text>
+          <text wx:for="{{weekdays}}" wx:for-item="weekday" wx:key="*this" class="calendar-weekday {{scenic && (index === 0 || index === 6) ? 'weekend' : ''}}">{{weekday}}</text>
           <button
             wx:for="{{item.days}}"
             wx:for-item="day"
             wx:key="key"
-            class="calendar-day {{day.empty ? 'is-empty' : ''}} {{day.unavailable ? 'is-unavailable' : ''}} {{day.disabled ? 'is-disabled' : ''}} {{day.selected ? 'is-selected' : ''}} {{day.inRange ? 'is-in-range' : ''}}"
+            class="calendar-day {{scenic && day.isToday ? 'today' : ''}} {{scenic && day.isCheckIn && tempCheckOut ? 'range-start' : ''}} {{scenic && day.isCheckOut ? 'range-end' : ''}} {{day.empty ? 'is-empty' : ''}} {{day.unavailable ? 'is-unavailable' : ''}} {{day.disabled ? 'is-disabled' : ''}} {{day.selected ? 'is-selected' : ''}} {{day.inRange ? 'is-in-range' : ''}}"
             disabled="{{day.disabled || item.loading}}"
             aria-label="{{day.date}} {{day.isCheckIn ? '入住' : day.isCheckOut ? '退房' : day.inRange ? '已选区间' : day.unavailable ? '已满' : day.disabled ? '不可选择' : day.priceLabel}}"
             data-date="{{day.date}}"
@@ -44,7 +52,7 @@
             <text wx:if="{{day.isCheckIn}}" class="day-caption">入住</text>
             <text wx:elif="{{day.isCheckOut}}" class="day-caption">退房</text>
             <text wx:elif="{{day.unavailable}}" class="day-caption day-full-caption">已满</text>
-            <text wx:elif="{{day.priceLabel}}" class="day-caption day-price">{{day.priceLabel}}</text>
+            <text wx:elif="{{day.priceLabel}}" class="day-caption day-price {{scenic && day.priceLabel.length > 5 ? 'small-price' : ''}}">{{day.priceLabel}}</text>
           </button>
         </view>
       </view>
