@@ -5,20 +5,29 @@
   </view>
 
   <view class="rooms-content">
-    <view class="stay-summary" role="button" aria-label="入住 {{checkInLabel}}，退房 {{checkOutLabel}}，共 {{nights}} 晚，修改日期" bindtap="onCalendarOpen">
-      <qx-icon name="calendar" size="32" />
-      <view class="stay-summary-dates">
-        <text>{{checkInLabel}} <text class="weekday">{{checkInWeek}}</text></text>
-        <text class="stay-arrow">→</text>
-        <text>{{checkOutLabel}} <text class="weekday">{{checkOutWeek}}</text></text>
+    <view class="stay-summary" hover-class="stay-pressed" role="button" aria-label="入住 {{checkInLabel}}，退房 {{checkOutLabel}}，共 {{nights}} 晚，修改日期" bindtap="onCalendarOpen">
+      <view class="stay-dates">
+        <view class="stay-side">
+          <text class="stay-date">{{checkInLabel}}</text>
+          <text>入住 · {{checkInWeek}}</text>
+        </view>
+        <view class="stay-center">
+          <image src="/assets/home-booking/bridge.svg" mode="aspectFit" aria-hidden="true" />
+          <text>共 {{nights}} 晚</text>
+        </view>
+        <view class="stay-side">
+          <text class="stay-date">{{checkOutLabel}}</text>
+          <text>退房 · {{checkOutWeek}}</text>
+        </view>
       </view>
-      <view class="stay-summary-action"><text class="stay-nights">共{{nights}}晚</text><text class="stay-change">修改日期</text></view>
+      <view class="stay-change">修改入住日期<view class="change-arrow" /></view>
     </view>
 
     <view class="rooms-title-row">
-      <view class="rooms-title-left"><view class="title-rail"></view><text class="rooms-title">可订房间<text wx:if="{{!loading && !errorMessage}}">（{{rooms.length}}/6间）</text></text></view>
+      <view class="rooms-title-left"><view class="title-rail"></view><text class="rooms-title">可订房间</text></view>
+      <view wx:if="{{!loading && !errorMessage}}" class="room-count"><text>{{rooms.length}}</text> / 6 间</view>
     </view>
-    <text class="rooms-date-hint">显示所选入住至退房日期可订的房间</text>
+    <text class="rooms-date-hint">所选日期可连续入住的房间</text>
 
     <view wx:if="{{loading}}" class="rooms-state">正在为你寻一间雅室…</view>
     <view wx:elif="{{errorMessage}}" class="rooms-state rooms-error">
@@ -26,23 +35,28 @@
       <button class="retry-button" bindtap="loadRooms">重新加载</button>
     </view>
     <view wx:elif="{{rooms.length === 0}}" class="rooms-empty">
-      <text>所选日期区间内全部 6 间客房均已满房</text>
+      <image class="empty-art" src="/assets/rooms-calendar.svg" mode="aspectFit" aria-hidden="true" />
+      <text class="empty-title">所选日期暂无可订房间</text>
+      <text>换个日期，期待与您相遇芊浔</text>
       <button class="change-date-button" bindtap="onCalendarOpen">更换入住日期</button>
     </view>
 
     <view wx:else class="room-list">
       <view wx:for="{{rooms}}" wx:key="id" class="room-card" hover-class="room-card-pressed" hover-start-time="25" hover-stay-time="90" data-room-id="{{item.id}}" bindtap="onRoomTap">
         <image wx:if="{{item.images.length}}" class="room-cover" src="{{item.images[0]}}" mode="aspectFill" />
-        <view wx:else class="room-cover room-cover-empty">暂无房间图片</view>
+        <view wx:else class="room-cover room-cover-empty">
+          <image class="empty-art" src="/assets/empty-orders.svg" mode="aspectFit" aria-hidden="true" />
+          <text>暂无房间图片</text>
+        </view>
         <view class="room-info">
           <text class="room-name">{{item.name}}</text>
           <view class="room-facts">
-            <view><qx-icon name="user" size="24" /><text>可住{{item.capacity}}人</text></view>
-            <view><qx-icon name="bed-double" size="24" /><text>{{item.bed_info || '床型详见详情'}}</text></view>
-            <view><qx-icon name="maximize-2" size="24" /><text>{{item.areaLabel}}</text></view>
+            <view><qx-icon name="user" size="30" /><text>可住{{item.capacity}}人</text></view>
+            <view><qx-icon name="bed-double" size="30" /><text>{{item.bed_info || '床型详见详情'}}</text></view>
+            <view><qx-icon name="maximize-2" size="30" /><text>{{item.areaLabel}}</text></view>
           </view>
           <view class="room-card-bottom">
-            <view class="price"><text>¥{{item.priceLabel}}</text><text>/晚{{item.room_amount == null ? '（平时价）' : nights > 1 ? '（均价）' : ''}}</text></view>
+            <view class="price"><text class="currency">¥</text><text class="price-value">{{item.priceLabel}}</text><text class="price-note">/晚{{item.room_amount == null ? '（平时价）' : nights > 1 ? '（均价）' : ''}}</text></view>
             <button class="detail-button" hover-class="detail-button-pressed" hover-start-time="0" aria-label="查看{{item.name}}详情" data-room-id="{{item.id}}" catchtap="onRoomTap"><text class="detail-button-label">查看详情</text></button>
           </view>
         </view>
@@ -51,6 +65,7 @@
   </view>
 
   <booking-calendar
+    scenic="{{true}}"
     visible="{{calendarVisible}}"
     check-in="{{checkIn}}"
     check-out="{{checkOut}}"

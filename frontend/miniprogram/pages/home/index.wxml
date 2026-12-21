@@ -124,6 +124,7 @@
   </navigator>
 
   <booking-calendar
+    scenic="{{true}}"
     visible="{{calendarVisible}}"
     check-in="{{checkIn}}"
     check-out="{{checkOut}}"

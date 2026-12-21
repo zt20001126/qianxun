@@ -46,6 +46,7 @@ interface CalendarPageData {
 
 Component({
   properties: {
+    scenic: { type: Boolean, value: false },
     visible: {
       type: Boolean,
       value: false,

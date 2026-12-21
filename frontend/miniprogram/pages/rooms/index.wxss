@@ -5,36 +5,94 @@
 .rooms-hero-image { width: 100%; height: 100%; }
 .rooms-hero-shade { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(180deg, rgba(250, 247, 242, .4), rgba(250, 247, 242, .68) 62%, #faf7f2 100%); }
 .rooms-content { position: relative; z-index: 1; margin: -96rpx 32rpx 0; }
-.stay-summary { display: flex; align-items: center; justify-content: space-between; gap: 20rpx; padding: 28rpx; border: 1rpx solid rgba(232, 224, 212, .8); border-radius: 32rpx; background: #fff; box-shadow: 0 16rpx 48rpx rgba(139, 77, 37, .08); }
-.stay-summary-dates { display: flex; flex: 1; align-items: center; justify-content: flex-start; gap: 12rpx; color: #231f1d; font-size: 26rpx; font-weight: 700; white-space: nowrap; }
-.weekday { color: #7a726b; font-size: 24rpx; font-weight: 400; }
-.stay-arrow { color: #8b4d25; font-weight: 400; }
-.stay-nights { flex: none; padding: 8rpx 20rpx; border-radius: 999rpx; color: #8b4d25; background: #f7efe8; font-size: 21rpx; font-weight: 600; }
-.stay-summary-action { display: flex; flex: none; flex-direction: column; align-items: center; gap: 6rpx; }
-.stay-change { color: #8b4d25; font-size: 22rpx; }
-.rooms-title-row { display: flex; align-items: center; margin: 40rpx 0 8rpx; }
-.rooms-date-hint { display: block; margin-bottom: 24rpx; color: #7a726b; font-size: 24rpx; line-height: 1.5; }
-.rooms-title-left { display: flex; align-items: center; gap: 16rpx; }
-.title-rail { width: 8rpx; height: 34rpx; border-radius: 6rpx; background: #8b4d25; }
-.rooms-title { color: #6f3b1a; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 32rpx; font-weight: 700; }
-.room-list { display: flex; flex-direction: column; gap: 28rpx; }
-.room-card { display: flex; align-items: stretch; gap: 28rpx; min-height: 206rpx; padding: 24rpx; border: 1rpx solid rgba(232, 224, 212, .7); border-radius: 32rpx; background: #fff; box-shadow: 0 8rpx 40rpx rgba(35, 31, 29, .05); }
-/* 按压反馈只改变底色，卡片和相邻房间保持原位。 */
-.room-card-pressed { background: #f7efe8; }
-.room-cover { flex: none; width: 216rpx; height: 188rpx; border-radius: 24rpx; background: #f3ede2; }
-.room-cover-empty { display: flex; align-items: center; justify-content: center; color: #8b4d25; font-family: "Songti SC", serif; font-size: 22rpx; }
-.room-info { display: flex; flex: 1; flex-direction: column; justify-content: space-between; min-width: 0; padding: 4rpx 0; }
-.room-name { overflow: hidden; color: #231f1d; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 32rpx; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.room-facts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8rpx 16rpx; margin-top: 12rpx; color: #7a726b; font-size: 22rpx; }
-.room-facts view { display: flex; align-items: center; gap: 4rpx; min-width: 0; }
-.room-facts text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.room-card-bottom { display: flex; flex-wrap: wrap; width: 100%; min-width: 0; align-items: center; justify-content: space-between; gap: 8rpx; box-sizing: border-box; margin-top: 20rpx; }
-.price { display: flex; align-items: baseline; white-space: nowrap; }
-.price text:first-child { color: #b83b2a; font-size: 34rpx; font-weight: 700; }
-.price text:last-child { margin-left: 5rpx; color: #7a726b; font-size: 22rpx; }
-.rooms-state, .rooms-empty { display: flex; min-height: 260rpx; flex-direction: column; align-items: center; justify-content: center; gap: 24rpx; padding: 40rpx; border: 1rpx solid #e8e0d4; border-radius: 32rpx; color: #7a726b; background: #fff; font-size: 22rpx; text-align: center; }
-.rooms-error { color: #b83b2a; }
-.rooms-empty { min-height: 300rpx; }
-.retry-button, .change-date-button { display: flex; height: 88rpx; min-height: 44px; align-items: center; justify-content: center; box-sizing: border-box; margin: 0; padding: 0 36rpx; border: 1rpx solid #e8e0d4; border-radius: 24rpx; color: #8b4d25; background: #fff; font-size: 22rpx; line-height: 1; }
-.change-date-button { border: 0; color: #fff; background: #8b4d25; }
-
+.stay-summary {
+  padding:18rpx 28rpx 0;
+  border:1rpx solid #e5cfac;
+  border-radius:34rpx;
+  background:linear-gradient(155deg,#fffefb,#fff8ec);
+  box-shadow:0 12rpx 34rpx rgba(102,61,28,.09);
+  color:#795839;
+  font-size:24rpx;
+}
+.stay-pressed { background:#faedda; }
+.stay-dates {
+  display:grid;
+  grid-template-columns:1fr 134rpx 1fr;
+  align-items:center;
+  padding:4rpx 0 18rpx;
+  text-align:center;
+}
+.stay-side,.stay-center { display:flex; flex-direction:column; align-items:center; gap:6rpx; }
+.stay-date { font:600 36rpx/1.3 "Songti SC",serif; color:#4a2d1d; }
+.stay-center image { width:120rpx; height:62rpx; }
+.stay-change {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12rpx;
+  padding:16rpx 0;
+  border-top:1rpx solid #eee0cd;
+  color:#804421;
+  font-size:26rpx;
+}
+.change-arrow { width:11rpx; height:11rpx; border-top:2rpx solid; border-right:2rpx solid; transform:rotate(45deg); }
+.rooms-title-row,.rooms-title-left,.room-card-bottom { display:flex; align-items:center; justify-content:space-between; gap:16rpx; }
+.rooms-title-row { margin:38rpx 0 8rpx; }
+.title-rail { width:7rpx; height:34rpx; border-radius:6rpx; background:#8b4d25; }
+.rooms-title { font:700 34rpx/1.4 "Songti SC",serif; color:#6f3b1a; }
+.room-count,.rooms-date-hint { font-size:24rpx; color:#766b61; }
+.room-count text { font-size:32rpx; color:#804421; font-weight:600; }
+.rooms-date-hint { display:block; margin-bottom:24rpx; }
+.room-list { display:flex; flex-direction:column; gap:30rpx; }
+.room-card {
+  overflow:hidden;
+  border:1rpx solid #ebdecc;
+  border-radius:32rpx;
+  background:#fff;
+  box-shadow:0 8rpx 24rpx rgba(82,48,20,.07);
+}
+.room-card-pressed { background:#fcf2e5; }
+.room-cover { display:block; width:100%; height:398rpx; background:#f7efe5; }
+.room-cover-empty,.rooms-state,.rooms-empty {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:18rpx;
+  text-align:center;
+  color:#766b61;
+  font-size:26rpx;
+}
+.room-info { padding:26rpx 28rpx 16rpx; }
+.room-name { display:block; color:#30231c; font:700 36rpx/1.4 "Songti SC",serif; overflow-wrap:anywhere; }
+.room-facts { display:flex; flex-wrap:wrap; gap:14rpx 26rpx; margin:16rpx 0 22rpx; color:#69594c; font-size:26rpx; }
+.room-facts view { display:flex; align-items:center; gap:8rpx; min-width:0; }
+.room-facts text { min-width:0; overflow-wrap:anywhere; }
+.room-facts qx-icon { flex:none; }
+.room-card-bottom { padding-top:12rpx; border-top:1rpx solid #efe5d9; }
+.price { display:flex; flex-wrap:wrap; align-items:baseline; min-width:0; color:#ae402c; font-weight:600; }
+.currency { font-size:28rpx; margin-right:4rpx; }
+.price-value { font-size:44rpx; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.price-note { font-size:24rpx; color:#766b61; font-weight:400; margin-left:8rpx; white-space:nowrap; }
+.room-card button.detail-button { width:184rpx; flex-basis:184rpx; min-width:184rpx; max-width:184rpx; font-size:26rpx; }
+.room-card button.detail-button::before,.rooms-empty .change-date-button {
+  background:linear-gradient(110deg,#93572f,#582f1a);
+  box-shadow:0 5rpx 12rpx rgba(93,56,31,.14);
+}
+.room-card button.detail-button::before { height:68rpx; }
+.room-card button.detail-button-pressed::before { background:#542e19; }
+.rooms-state,.rooms-empty { min-height:280rpx; padding:56rpx 28rpx; border-radius:32rpx; background:white; }
+.rooms-error { color:#ad4937; }
+.empty-art { width:252rpx; height:188rpx; }
+.empty-title { font:600 32rpx/1.4 "Songti SC",serif; color:#4a2d1d; }
+.retry-button,.change-date-button {
+  display:flex;
+  min-height:44px;
+  margin:14rpx 0 0;
+  align-items:center;
+  padding:0 36rpx;
+  border-radius:999rpx;
+  background:#804421;
+  color:white;
+  font-size:28rpx;
+}

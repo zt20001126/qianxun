@@ -1,7 +1,7 @@
 <view class="detail-page">
   <view wx:if="{{loading && preview}}">
     <view wx:if="{{preview.cover}}" class="gallery-wrap"><image class="gallery-image" src="{{preview.cover}}" mode="aspectFill" /></view>
-    <view wx:else class="gallery-empty">暂无客房图片</view>
+    <view wx:else class="gallery-empty"><image src="/assets/empty-orders.svg" mode="aspectFit" /><text>暂无客房图片</text></view>
     <view class="detail-card">
       <text class="room-title">{{preview.name}}</text>
       <view class="availability-state">正在读取房间资料…</view>
@@ -20,11 +20,11 @@
         </swiper-item>
       </swiper>
       <view class="gallery-gradient"></view>
-      <view class="gallery-control gallery-previous" role="button" aria-label="上一张房间图片" data-delta="-1" bindtap="onGalleryStep"><qx-icon name="chevron-left-white" size="32" /></view>
-      <view class="gallery-control gallery-next" role="button" aria-label="下一张房间图片" data-delta="1" bindtap="onGalleryStep"><qx-icon name="chevron-right-white" size="32" /></view>
-      <view class="gallery-count">{{imageIndex + 1}} / {{imageCount}}</view>
+      <view wx:if="{{imageCount > 1}}" class="gallery-control gallery-previous" role="button" aria-label="上一张房间图片" data-delta="-1" bindtap="onGalleryStep"><qx-icon name="chevron-left-white" size="32" /></view>
+      <view wx:if="{{imageCount > 1}}" class="gallery-control gallery-next" role="button" aria-label="下一张房间图片" data-delta="1" bindtap="onGalleryStep"><qx-icon name="chevron-right-white" size="32" /></view>
+      <view wx:if="{{imageCount > 1}}" class="gallery-count">{{imageIndex + 1}} / {{imageCount}}</view>
     </view>
-    <view wx:else class="gallery-empty"><text>暂无客房图片</text></view>
+    <view wx:else class="gallery-empty"><image src="/assets/empty-orders.svg" mode="aspectFit" /><text>暂无客房图片</text></view>
 
     <view class="detail-card">
       <view class="detail-heading">
@@ -51,6 +51,21 @@
         </view>
       </view>
 
+      <view class="selected-stay" hover-class="stay-pressed" role="button" aria-label="已选入住 {{checkInLabel}}，退房 {{checkOutLabel}}，修改日期" bindtap="onCalendarOpen">
+        <view class="stay-dates">
+          <view class="stay-side"><text class="stay-date">{{checkInLabel}}</text><text>入住</text></view>
+          <view class="stay-center">
+            <image src="/assets/home-booking/bridge.svg" mode="aspectFit" aria-hidden="true" />
+            <text>共 {{nights}} 晚</text>
+          </view>
+          <view class="stay-side"><text class="stay-date">{{checkOutLabel}}</text><text>退房</text></view>
+        </view>
+        <view class="stay-change">修改入住日期<view class="change-arrow" /></view>
+      </view>
+      <view wx:if="{{checkingAvailability}}" class="availability-state">正在复核整段日期…</view>
+      <view wx:elif="{{availabilityError}}" class="availability-state availability-error">{{availabilityError}}</view>
+      <view wx:elif="{{availability && !availability.available}}" class="availability-state availability-error">所选日期区间暂不可订</view>
+
       <view wx:if="{{room.description}}" class="detail-section">
         <view class="section-heading"><view class="section-rail"></view><text>房间介绍</text></view>
         <text class="room-description">{{room.description}}</text>
@@ -59,20 +74,12 @@
       <view wx:if="{{room.facilities.length}}" class="detail-section facilities-section">
         <view class="section-heading"><view class="section-rail"></view><text>设施配置</text></view>
         <view class="facility-grid">
-        <view wx:for="{{facilities}}" wx:key="label" class="facility-item">
-            <qx-icon name="{{item.icon}}" size="40" />
+          <view wx:for="{{facilities}}" wx:key="label" class="facility-item">
+            <view class="facility-icon"><qx-icon name="{{item.icon}}" size="46" /></view>
             <text>{{item.label || item}}</text>
           </view>
         </view>
       </view>
-
-      <view class="selected-stay" role="button" aria-label="已选入住 {{checkInLabel}}，退房 {{checkOutLabel}}，修改日期" bindtap="onCalendarOpen">
-        <view><text class="stay-hint">已选行程：</text><text class="stay-value">{{checkInLabel}} - {{checkOutLabel}}</text></view>
-        <text class="change-dates">修改日期 <qx-icon name="chevron-right" size="24" /></text>
-      </view>
-      <view wx:if="{{checkingAvailability}}" class="availability-state">正在复核整段日期…</view>
-      <view wx:elif="{{availabilityError}}" class="availability-state availability-error">{{availabilityError}}</view>
-      <view wx:elif="{{availability && !availability.available}}" class="availability-state availability-error">所选日期区间暂不可订</view>
 
     </view>
     <detail-image-list wx:if="{{imageCount}}" images="{{room.images}}" />
@@ -80,13 +87,15 @@
 
   <view wx:if="{{room && !loading && !errorMessage}}" class="detail-footer">
     <view wx:if="{{availability && availability.available}}" class="footer-price">
-      <text class="currency">¥</text><text class="price-number">{{availability.room_amount}}</text><text class="price-caption">共{{nights}}晚房费</text>
+      <text class="price-caption">共 {{nights}} 晚房费</text>
+      <view class="price-number {{availability.room_amount.length > 10 ? 'long-price' : ''}}"><text class="currency">¥</text>{{availability.room_amount}}</view>
     </view>
     <text wx:else class="price-caption">{{checkingAvailability ? '正在查询房费…' : '房费待确认'}}</text>
-    <button class="book-button" loading="{{bookingLoading}}" disabled="{{bookingLoading || checkingAvailability}}" bindtap="onBookTap">{{availability && !availability.available ? '选择其他日期' : '立即预订'}}</button>
+    <button class="book-button" hover-class="action-pressed" loading="{{bookingLoading}}" disabled="{{bookingLoading || checkingAvailability}}" bindtap="onBookTap">{{availability && !availability.available ? '选择其他日期' : '立即预订'}}</button>
   </view>
 
   <booking-calendar
+    scenic="{{true}}"
     visible="{{calendarVisible}}"
     room-id="{{room.id}}"
     check-in="{{checkIn}}"
