@@ -1,17 +1,36 @@
 page {
-  background: #fbf5ef;
+  background: #faf7f2;
 }
 
 .feedback-page {
   padding: 32rpx 32rpx calc(40rpx + env(safe-area-inset-bottom));
 }
 
-/* 延用功能页的暖白卡片和暖灰输入框边界。 */
+.letter-heading {
+  display:flex;
+  align-items:center;
+  gap:24rpx;
+  margin:24rpx 0 44rpx;
+  color:#735941;
+  font-size:26rpx;
+}
+.letter-heading image { width:72rpx; height:72rpx; flex:none; }
+.letter-title {
+  display:block;
+  margin-bottom:12rpx;
+  font-size:40rpx;
+  font-family:"Songti SC",serif;
+  font-weight:600;
+  color:#4a2d1d;
+}
+.character-count { margin-top:14rpx; text-align:right; color:#7a726b; font-size:24rpx; }
+.feedback-input:focus { border-color:#8b4d25; }
+
 .feedback-card {
   padding: 28rpx;
   border: 1rpx solid #e8e0d4;
   border-radius: 28rpx;
-  background: #fffcf9;
+  background: #fff;
 }
 
 .feedback-label {
@@ -24,12 +43,12 @@ page {
 .feedback-input {
   box-sizing: border-box;
   width: 100%;
-  height: 240rpx;
+  height: 320rpx;
   padding: 20rpx;
   border: 1rpx solid #e8e0d4;
   border-radius: 16rpx;
   color: #292522;
-  background: #fff;
+  background: #fffcf6;
   font-size: 30rpx;
   line-height: 1.5;
 }
@@ -60,13 +79,15 @@ page {
   padding: 0 24rpx;
   border-radius: 24rpx;
   color: #fff;
-  background: #98501f;
+  background: linear-gradient(110deg,#85502e,#4a2d1d);
   font-size: 32rpx;
   line-height: 96rpx;
 }
 
-.feedback-submit {
-  margin-top: 28rpx;
+button.feedback-submit {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 32rpx;
 }
 
 .feedback-submit::after, .feedback-return::after {

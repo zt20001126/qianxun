@@ -5,7 +5,7 @@ const path = require('node:path')
 const vm = require('node:vm')
 const ts = require('typescript')
 
-test('邀请页读取完成状态，模板保留文字和红绿标识且不显示奖励金额', async () => {
+test('邀请页读取完成状态，模板保留文字和灰绿标识且不显示奖励金额', async () => {
   let page
   const source = fs.readFileSync(path.join(__dirname, '../pages/invitation/index.ts'), 'utf8')
   const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText
@@ -32,6 +32,6 @@ test('邀请页读取完成状态，模板保留文字和红绿标识且不显�
   assert.match(template, /已下单/)
   assert.match(template, /未下单/)
   assert.doesNotMatch(template, /reward_amount/)
-  assert.match(css, /\.order-status\.pending\s*\{\s*color:#b83b2a/)
+  assert.match(css, /\.order-status\.pending\s*\{\s*color:#7a726b/)
   assert.match(css, /\.order-status\.complete\s*\{\s*color:#4e7a65/)
 })

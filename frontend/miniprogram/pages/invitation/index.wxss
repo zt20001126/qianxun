@@ -1,13 +1,60 @@
-.page { min-height:100vh; box-sizing:border-box; padding:32rpx 32rpx 80rpx; background:#fbf5ef; color:#292522; }
-.hero { position:relative; height:300rpx; overflow:hidden; border-radius:32rpx; background:#f5e5d6; }
-.hero image { width:100%; height:100%; opacity:.55; }
-.hero-text { position:absolute; left:32rpx; bottom:30rpx; display:flex; flex-direction:column; gap:12rpx; color:#512a18; }
-.title { font-size:42rpx; font-weight:600; }.subtitle { font-size:25rpx; }
-.share { margin:32rpx 0; border-radius:32rpx; color:#fff; background:#98501f; font-size:32rpx; }.share::after { border:0; }.disabled { opacity:.5; }
-.card { padding:32rpx; background:#fffcf9; border-radius:32rpx; }.heading { display:flex; justify-content:space-between; font-weight:600; }.count { color:#98501f; }
-.record { display:flex; justify-content:space-between; padding:28rpx 0; border-bottom:1rpx solid #efe5dc; }.time,.state { color:#7a726b; font-size:26rpx; }.state { padding:50rpx 0; text-align:center; }
-
-.record-person { display:flex; flex-direction:column; gap:8rpx; }
-.order-status { align-self:center; font-size:24rpx; font-weight:500; }
-.order-status.pending { color:#b83b2a; }
-.order-status.complete { color:#4e7a65; }
+.page {
+  min-height:100vh;
+  box-sizing:border-box;
+  padding:24rpx 32rpx calc(80rpx + env(safe-area-inset-bottom));
+  background:#faf7f2;
+  color:#231f1d;
+}
+.hero {
+  position:relative;
+  overflow:hidden;
+  border-radius:32rpx;
+  background:#fff8eb;
+  box-shadow:0 8rpx 30rpx rgba(74,45,29,.08);
+}
+.hero::after {
+  content:"";
+  position:absolute;
+  top:13rpx; right:13rpx; bottom:13rpx; left:13rpx;
+  border:1rpx solid rgba(179,133,77,.55);
+  border-radius:22rpx;
+  pointer-events:none;
+}
+.hero image { display:block; width:100%; height:300rpx; }
+.hero-text {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  margin-top:-112rpx;
+  padding:96rpx 24rpx 54rpx;
+  background:linear-gradient(transparent,#fff8eb 112rpx,#fff8eb);
+  color:#4a2d1d;
+}
+.brand { display:flex; align-items:center; gap:18rpx; color:#8b4d25; font-size:24rpx; letter-spacing:6rpx; }
+.brand::before,.brand::after { content:""; width:56rpx; height:1rpx; background:#cba677; }
+.title { margin:20rpx 0 14rpx; font:600 46rpx/1.4 "Songti SC",serif; letter-spacing:4rpx; }
+.subtitle { font-size:26rpx; color:#735941; }
+.page button.share {
+  width:100%;
+  margin:32rpx 0 44rpx;
+  padding:0;
+  border-radius:24rpx;
+  color:white;
+  background:linear-gradient(110deg,#85502e,#4a2d1d);
+  font-size:32rpx;
+  line-height:96rpx;
+  letter-spacing:4rpx;
+}
+.page button.disabled { background:#eaded2; color:#6f5748; }
+.card { padding:0 32rpx; background:white; border:1rpx solid #ebdecc; border-radius:32rpx; }
+.heading,.record { display:flex; justify-content:space-between; align-items:center; padding:28rpx 0; }
+.heading { font-weight:600; font-size:30rpx; }
+.count { color:#8b4d25; font-size:36rpx; }
+.record { border-top:1rpx solid #efe5dc; }
+.time,.state { color:#7a726b; font-size:26rpx; }
+.state { padding:48rpx 0; text-align:center; }
+.record-person { display:flex; flex-direction:column; gap:8rpx; font-size:30rpx; }
+.order-status { padding:6rpx 18rpx; border-radius:16rpx; font-size:24rpx; }
+.order-status.pending { color:#7a726b; background:#f6f3ef; }
+.order-status.complete { color:#4e7a65; background:#ebf2ee; }

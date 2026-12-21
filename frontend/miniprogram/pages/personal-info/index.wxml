@@ -5,19 +5,20 @@
     <button class="retry-button" bindtap="loadProfile">重新加载</button>
   </view>
   <block wx:else>
+    <image class="profile-scene" src="/assets/decoration-baijianlou-houses.webp" mode="aspectFit" aria-hidden="true" />
     <view class="profile-form">
       <view class="profile-row avatar-row" bindtap="onChooseAvatar" hover-class="{{choosing || saving ? 'none' : 'avatar-row-pressed'}}" aria-role="button" aria-label="更换头像" aria-disabled="{{choosing || saving}}">
-        <text>头像</text>
         <view class="avatar-control">
           <image class="avatar-preview" src="{{avatarDraft || avatar}}" mode="aspectFill" binderror="onAvatarError" />
-          <view class="row-arrow" aria-hidden="true" />
+          <image class="camera" src="/assets/profile-camera.svg" aria-hidden="true" />
         </view>
+        <text>点击更换头像</text>
       </view>
       <view class="profile-row nickname-row">
         <label for="nickname">昵称</label>
         <input id="nickname" class="nickname-input" value="{{nickname}}" maxlength="80" disabled="{{saving}}" bindinput="onNicknameInput" placeholder="请输入昵称" />
       </view>
     </view>
-    <button class="save-button" loading="{{saving}}" disabled="{{saving || choosing || (nickname === originalNickname && !avatarDraft)}}" bindtap="onSave">保存</button>
+    <button class="save-button" loading="{{saving}}" disabled="{{saving || choosing || (nickname === originalNickname && !avatarDraft)}}" bindtap="onSave">保存修改</button>
   </block>
 </view>
