@@ -1,0 +1,99 @@
+/* Scoped by the four catalog views, including their teleported forms. */
+.catalog-page { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-bottom: 96px; }
+.page-heading-row { align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+.page-heading-row h1 { color: #183f46; font-size: 24px; }
+.page-eyebrow { color: #896331; font-size: 11px; letter-spacing: .16em; }
+.page-description { color: #5d7174; font-size: 13px; }
+.button { border-radius: 9px; font-size: 13px; }
+.button-primary, .filter-card .button-outline {
+  border: 0;
+  background: linear-gradient(115deg, #31848c, #226472);
+  box-shadow: 0 3px 9px #1d606d1c;
+  color: white;
+}
+.button-primary:hover:not(:disabled), .filter-card .button-outline:hover:not(:disabled) { background: #1b5963; color: white; }
+.table-card, .filter-card, .summary-strip {
+  border-color: #dce7e6;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px #1841450b;
+}
+.summary-strip {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  padding: 16px 22px;
+  color: #435f64;
+  font-size: 13px;
+  background: linear-gradient(110deg, #e8f5f2, #fff 75%);
+}
+.summary-strip > span { display: inline-flex; align-items: baseline; gap: 5px; }
+.summary-strip > span + span { padding-left: 22px; border-left: 1px solid #cbdedd; }
+.summary-strip strong { color: #1c656d; font: 700 22px/1.2 Inter, sans-serif; font-variant-numeric: tabular-nums; }
+.filter-card { flex-wrap: wrap; padding: 18px 20px; background: linear-gradient(108deg, #f3fafa, #fff); }
+.filter-card label { flex: 1 1 180px; max-width: 330px; }
+.filter-card button { min-height: 38px; }
+.table-scroll { max-height: max(380px, 64vh); isolation: isolate; }
+.data-table { font-size: 13px; color: #41585d; }
+.data-table th { position: sticky; top: 0; z-index: 2; height: 47px; background: #eef5f5; color: #3e5d62; font-size: 12px; }
+.data-table td { height: 74px; background: white; padding-block: 12px; }
+.data-table tr:is(:hover, :focus-within) td { background: #f3f9f8; }
+.data-table td strong { color: #1f373d; font-size: 14px; }
+.data-table td small { color: #607579; font-size: 12px; }
+.data-table :is(.actions-column, .row-actions) { position: sticky; right: 0; box-shadow: inset 1px 0 #e1eceb, -5px 0 12px #163d4308; }
+.data-table .actions-column { z-index: 3; }
+.data-table .row-actions { z-index: 1; }
+.row-actions .button { padding: 0 11px; min-height: 33px; font-size: 12px; }
+.row-actions .button:first-child:not(.danger-action) { color: #205d65; background: #e7f3f2; border-color: #cee5e3; }
+.row-actions .button:first-child:not(.danger-action):hover:not(:disabled) { background: #d3ebe8; }
+.row-actions .danger-action { color: #a4382b; background: #fff4f1; }
+.row-actions .danger-action:hover:not(:disabled) { background: #ffe5df; }
+.rooms-table :is(th, td) { padding-inline: 10px; }
+.rooms-table .actions-column { width: 132px; }
+.rooms-table .room-number { background: #e5f1f0; text-align: center; border-radius: 7px; padding: 5px 7px; font-family: inherit; }
+.catalog-identity { display: flex; gap: 12px; align-items: center; }
+.catalog-identity > div { min-width: 100px; max-width: 340px; white-space: normal; overflow-wrap: anywhere; }
+.catalog-thumb { display: grid; position: relative; place-items: center; flex: none; width: 62px; height: 50px; border-radius: 10px; overflow: hidden; color: #719697; background: #edf5f4; }
+.catalog-thumb svg { width: 24px; }
+.catalog-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mall-products-table .catalog-thumb { width: 56px; height: 56px; }
+.price-cell { color: #186569; }
+.holiday-price, .mall-orders-table .price-cell { color: #8b561b; }
+.status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; font-size: 12px; border-radius: 8px; }
+.status-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.blocks-table .block-range { color: #52686d; font-size: 12px; font-weight: 400; }
+.block-range time { color: #225c63; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.blocks-table .block-reason { white-space: normal; min-width: 140px; max-width: 350px; overflow-wrap: anywhere; line-height: 1.6; }
+.mall-orders-table .mall-order-no strong { color: #245e66; font-size: 12px; }
+.mall-product-cell, .mall-shipping-cell { overflow-wrap: anywhere; min-width: 135px; }
+.member-pagination { background: #fbfdfd; font-size: 12px; }
+.member-pagination > div { flex-wrap: wrap; }
+.dialog-backdrop { z-index: 60; background: #102f36a1; backdrop-filter: blur(4px); grid-template-columns: minmax(0, 1fr); }
+.form-dialog { padding: 0; border: 0; border-radius: 21px; box-shadow: 0 24px 80px #0b262d45; scroll-padding-bottom: 85px; }
+.dialog-header { padding: 21px 24px; margin: 0; background: linear-gradient(110deg, #e8f5f2, #fbfdfd); border-bottom: 1px solid #dce9e8; align-items: center; }
+.dialog-header h2 { color: #174751; font-size: 19px; }
+.dialog-header .icon-button { background: white; border: 1px solid #dce8e7; color: #37636a; }
+.catalog-form { padding: 20px 24px 0; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+.form-grid { gap: 16px; }
+.catalog-form label, .filter-card label { min-width: 0; color: #354f54; font-size: 13px; }
+.catalog-form :is(input:not([type=file]), select, textarea), .filter-card :is(input, select) { min-width: 0; border-color: #d3e1e2; border-radius: 9px; font-size: 13px; font-weight: 400; }
+.catalog-form :is(input, select, textarea):focus, .filter-card :is(input, select):focus { border-color: #247784; background: white; box-shadow: 0 0 0 3px #277b8515; }
+.catalog-form label small { font-size: 12px; }
+.catalog-form :is(.room-image-field, .image-field) { padding: 14px; border: 1px dashed #acccca; background: #f5faf9; border-radius: 12px; min-width: 0; }
+.catalog-form :is(.product-image-list, .room-image-list) li { border-color: #d9e7e6; background: white; }
+.form-help { color: #365c62; background: #eff7f6; padding: 12px 14px; font-size: 13px; border-radius: 10px; overflow-wrap: anywhere; }
+.dialog-actions { position: sticky; bottom: 0; z-index: 2; background: white; margin: 0 -24px; padding: 15px 24px; border-top: 1px solid #e1ebea; box-shadow: 0 -5px 16px #153b4306; }
+.refund-dialog .form-help { background: #fff3ee; color: #8d3626; }
+.refund-dialog .form-help strong { font-size: 17px; }
+.refund-dialog .button-primary { background: #ad3e2e; }
+@media (max-width: 680px) {
+  .summary-strip { gap: 8px 12px; padding: 13px; }
+  .summary-strip > span + span { padding-left: 12px; }
+  .filter-card label { max-width: none; }
+  .dialog-backdrop { padding: 8px; }
+  .dialog-header { padding: 16px; }
+  .catalog-form { padding: 16px 16px 0; }
+  .dialog-actions { margin: 0 -16px; padding: 12px 16px; }
+  .data-table .row-actions { padding-inline: 6px; }
+  .row-actions .button { display: block; margin: 3px auto; width: 100%; }
+  .data-table .actions-column { width: 86px; }
+}

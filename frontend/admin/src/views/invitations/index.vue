@@ -99,7 +99,7 @@ async function saveIssued(row: InvitationRecord): Promise<void> {
 
 <template>
   <section class="catalog-page">
-    <div class="page-heading-row"><div><h1>邀请记录</h1><p class="page-description">核对首笔完成的房间订单及奖励；发放由管理员在系统外处理。</p></div></div>
+    <div class="page-heading-row"><div><p class="page-eyebrow">INVITATIONS</p><h1>邀请记录</h1><p class="page-description">核对首笔完成的房间订单及奖励；发放由管理员在系统外处理。</p></div></div>
     <form class="filter-card invitation-filters" @submit.prevent="search">
       <label class="filter-name">手机号<input v-model="phoneFilter" maxlength="11" inputmode="numeric" placeholder="邀请人或被邀请人手机号" /></label>
       <label>发放状态<select v-model="rewardStatusFilter"><option value="ALL">全部</option><option value="NO_REWARD">无奖励</option><option value="UNISSUED">未发放</option><option value="ISSUED">已发放</option></select></label>
@@ -112,15 +112,15 @@ async function saveIssued(row: InvitationRecord): Promise<void> {
       <div v-if="loading" class="table-state">正在读取邀请记录…</div>
       <div v-else-if="!rows.length" class="table-state">暂无邀请记录</div>
       <div v-else class="table-scroll"><table class="data-table">
-        <thead><tr><th>邀请人</th><th>被邀请人</th><th>绑定时间</th><th>房间订单</th><th>实付金额</th><th>邀请奖励</th><th>发放状态</th><th>操作</th></tr></thead>
+        <thead><tr><th>邀请人</th><th>被邀请人</th><th>绑定时间</th><th>房间订单</th><th>实付金额</th><th>邀请奖励</th><th>发放状态</th><th class="actions-column">操作</th></tr></thead>
         <tbody><tr v-for="row in rows" :key="row.id" :class="`reward-row-${rewardStatus(row)}`">
-          <td>{{ row.inviter_phone }}<small>会员 #{{ row.inviter_id }}</small></td>
-          <td>{{ row.invitee_phone }}<small>会员 #{{ row.invitee_id }}</small></td>
+          <td class="inviter"><strong>{{ row.inviter_phone }}</strong><small>会员 #{{ row.inviter_id }}</small></td>
+          <td><strong>{{ row.invitee_phone }}</strong><small>会员 #{{ row.invitee_id }}</small></td>
           <td>{{ row.bound_at.replace('T', ' ').slice(0, 16) }}</td><td>{{ row.order_no || '—' }}</td>
           <td>{{ row.paid_amount == null ? '—' : `¥${row.paid_amount}` }}</td>
-          <td>{{ row.reward_amount == null ? '—' : `¥${row.reward_amount}` }}</td>
+          <td class="reward-value">{{ row.reward_amount == null ? '—' : `¥${row.reward_amount}` }}</td>
           <td><span class="reward-status" :class="`reward-status-${rewardStatus(row)}`">{{ row.order_no ? (row.reward_issued ? '已发放' : '未发放') : '无奖励' }}</span></td>
-          <td><button v-if="row.order_no && !row.reward_issued" type="button" class="button button-quiet" :disabled="savingId !== null" @click="mark(row)">{{ savingId === row.id ? '保存中…' : '标记已发放' }}</button><span v-else>—</span></td>
+          <td class="row-actions"><button v-if="row.order_no && !row.reward_issued" type="button" class="button button-quiet" :disabled="savingId !== null" @click="mark(row)">{{ savingId === row.id ? '保存中…' : '标记已发放' }}</button><span v-else>—</span></td>
         </tr></tbody>
       </table></div>
       <div class="member-pagination"><span>共 {{ total }} 条</span><div><button class="button button-outline" :disabled="page <= 1 || loading" @click="page--; load()">上一页</button><span>第 {{ page }} 页</span><button class="button button-outline" :disabled="page * size >= total || loading" @click="page++; load()">下一页</button></div></div>
@@ -133,7 +133,7 @@ async function saveIssued(row: InvitationRecord): Promise<void> {
             <button class="icon-button" type="button" aria-label="关闭" :disabled="savingId !== null" @click="closeConfirmation">×</button>
           </header>
           <form class="catalog-form" @submit.prevent="confirmIssued">
-            <p id="invitation-confirm-help">请确认已在系统外向 {{ confirmationTarget.inviter_phone }} 发放 ¥{{ confirmationTarget.reward_amount }}。此操作只记录状态，不会转账。</p>
+            <p id="invitation-confirm-help" class="form-help">请确认已在系统外向 <strong>{{ confirmationTarget.inviter_phone }}</strong> 发放 <strong>¥{{ confirmationTarget.reward_amount }}</strong>。此操作只记录状态，不会转账。</p>
             <label>请输入“已发放”以确认<input ref="confirmationInput" v-model="confirmationText" autocomplete="off" :disabled="savingId !== null" /></label>
             <p v-if="confirmationError" class="invitation-error" role="alert">{{ confirmationError }}</p>
             <div class="dialog-actions">
@@ -147,8 +147,10 @@ async function saveIssued(row: InvitationRecord): Promise<void> {
   </section>
 </template>
 
+<style scoped src="../../styles/catalog-workspace.css"></style>
+
 <style scoped>
-.invitation-filters { margin-bottom: 16px; }
+.invitation-filters { margin-bottom: 0; }
 .invitation-filters label:not(.filter-name) { min-width: 140px; }
 .reward-row-NO_REWARD { background: #f8f9f9; }
 .reward-row-UNISSUED { background: #fff8ee; }
@@ -159,4 +161,20 @@ async function saveIssued(row: InvitationRecord): Promise<void> {
 .reward-status-ISSUED { color: #276039; background: #def0e3; }
 .invitation-error { color: #a42e24; }
 .invitation-notice { color: #32664b; }
+
+.data-table { min-width: 1010px; font-variant-numeric: tabular-nums; }
+.data-table :is(th,td) { padding-inline: 12px; }
+.data-table .actions-column { width: 125px; }
+.data-table .inviter { position: relative; padding-right: 28px; }
+.inviter::after { content: "→"; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); color: #47868b; font-size: 18px; }
+.reward-value { font-size: 15px; font-weight: 700; color: #785022; }
+.reward-row-UNISSUED td { background: #fffbf3; }
+.reward-row-UNISSUED td:first-child { box-shadow: inset 3px 0 #c7913c; }
+.reward-row-ISSUED .reward-value { color: #27654f; }
+.reward-row-NO_REWARD .reward-value { color: #718286; }
+.reward-status { font-size: 12px; border-radius: 8px; }
+#invitation-confirm-help { margin: 0; background: #fff5e5; color: #70481b; line-height: 1.85; }
+#invitation-confirm-help strong { font-size: 15px; }
+.invitation-error, .invitation-notice { margin: 0; padding: 12px; border-radius: 10px; background: #fff3ef; }
+.invitation-notice { background: #e9f5ef; }
 </style>

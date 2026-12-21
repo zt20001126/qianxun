@@ -11,6 +11,7 @@ import { addDays, amountToCents, centsToAmount, isMoneyString, shanghaiDate } fr
 
 interface Props {
   open: boolean
+  operationsTheme?: boolean
   channels: Channel[]
   creators: Creator[]
   rooms: Room[]
@@ -205,7 +206,7 @@ async function submit(): Promise<void> {
 
 <template>
   <Teleport to="body">
-    <div v-if="open" class="qx-modal-backdrop">
+    <div v-if="open" class="qx-modal-backdrop" :class="{ 'operations-dialog': operationsTheme }">
       <div class="qx-modal-panel qx-modal-lg" role="dialog" aria-modal="true" aria-labelledby="ext-order-title">
         <div class="qx-modal-header">
           <div>

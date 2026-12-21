@@ -150,4 +150,32 @@ function emptyPortrait(): BookerPortraitInput {
 .portrait-order-note-card header strong { color: #263234; }
 .portrait-order-note-card label { display: grid; gap: 4px; color: #5f6a6d; font-size: 11px; }
 .portrait-order-note-card textarea { width: 100%; box-sizing: border-box; padding: 7px 9px; border: 1px solid #dce3e3; border-radius: 6px; color: #202b2d; background: #fff; font: inherit; resize: vertical; }
+
+.qx-modal-backdrop { background: #102f36a1; backdrop-filter: blur(4px); }
+.portrait-edit-modal {
+  --inset: 24px;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 760px;
+  padding: 0 var(--inset);
+  border: none;
+  gap: 18px;
+  scroll-padding-bottom: 86px;
+}
+.qx-modal-header, .qx-modal-footer { margin-inline: calc(-1 * var(--inset)); padding: 18px var(--inset); }
+.qx-modal-header { background: linear-gradient(110deg, #e8f5f2, #fbfdfd); }
+.qx-modal-header h3 { font-size: 19px; color: #174751; overflow-wrap: anywhere; }
+.qx-modal-header p { font-size: 12px; line-height: 1.6; }
+.qx-modal-close { background: white; border: 1px solid #dce8e7; flex: none; }
+.portrait-edit-modal :deep(.portrait-fields), .portrait-order-notes { background: #f5faf9; border: 1px solid #dce8e6; border-radius: 14px; }
+.portrait-edit-modal :deep(.portrait-field), .portrait-profile-admin-remark, .portrait-order-note-card label { color: #395658; font-size: 13px; gap: 7px; min-width: 0; }
+.portrait-edit-modal :deep(.portrait-field input), .portrait-edit-modal :deep(.portrait-field select), .portrait-edit-modal textarea { border-radius: 9px; min-height: 38px; border-color: #d3e1e2; min-width: 0; font-size: 13px; }
+.portrait-edit-modal :deep(.portrait-tag-choice) { border-radius: 8px; accent-color: #22717a; }
+.portrait-edit-modal :deep(.portrait-tag-choice:has(:checked)) { background: #dff0ed; color: #205e63; border-color: #a9ceca; }
+.qx-modal-footer { position: sticky; bottom: 0; background: white; box-shadow: 0 -5px 15px #153b4308; }
+.qx-modal-footer button { min-height: 38px; font-size: 13px; border-radius: 9px; }
+@media (max-width: 560px) {
+  .portrait-edit-modal { --inset: 14px; }
+  .portrait-edit-modal :deep(.portrait-fields-grid) { grid-template-columns: minmax(0,1fr); }
+  .portrait-edit-modal :deep(.portrait-tag-entry) { flex-wrap: wrap; }
+}
 </style>

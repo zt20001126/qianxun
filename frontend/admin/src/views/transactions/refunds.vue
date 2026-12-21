@@ -57,16 +57,16 @@ onMounted(() => void load())
       <label>退款日期止<input v-model="filters.end_date" type="date" :disabled="loading"></label>
       <button class="button button-primary" type="button" :disabled="loading" @click="search">查询</button>
     </div>
-    <AdminNoticeDialog v-model:message="errorMessage" />
+    <AdminNoticeDialog finance-theme v-model:message="errorMessage" />
     <div class="table-card">
       <div class="table-scroll">
-        <table class="data-table">
+        <table class="data-table refunds">
           <thead><tr><th>退款单号</th><th>订单 ID</th><th>退款金额</th><th>状态</th><th>退款原因</th><th>退款完成时间</th></tr></thead>
           <tbody v-if="!loading && rows.length">
             <tr v-for="row in rows" :key="row.id">
               <td><strong>{{ row.refund_no }}</strong></td><td>{{ row.order_id }}</td><td class="price-cell">¥{{ row.amount }}</td>
-              <td><span class="status-pill" :class="row.status === 'SUCCESS' ? 'is-enabled' : 'is-disabled'">{{ statusLabels[row.status] }}</span></td>
-              <td>{{ row.reason || '未填写' }}</td><td>{{ formatTime(row.refunded_at) }}</td>
+              <td><span class="status-pill" :data-status="row.status" :class="row.status === 'SUCCESS' ? 'is-enabled' : 'is-disabled'">{{ statusLabels[row.status] }}</span></td>
+              <td class="refund-reason">{{ row.reason || '未填写' }}</td><td>{{ formatTime(row.refunded_at) }}</td>
             </tr>
           </tbody>
         </table>
@@ -83,3 +83,6 @@ onMounted(() => void load())
     </div>
   </section>
 </template>
+
+<style scoped src="../../styles/catalog-workspace.css"></style>
+<style scoped src="../../styles/transaction-ledger.css"></style>

@@ -123,7 +123,7 @@ onMounted(() => void load())
 </script>
 
 <template>
-  <section class="operation-page">
+  <section class="operation-page catalog-page">
     <div class="page-heading-row">
       <div>
         <p class="page-eyebrow">OPERATING EXPENSES</p>
@@ -133,9 +133,9 @@ onMounted(() => void load())
       <button class="button button-primary" type="button" @click="showCreateDialog">新增支出</button>
     </div>
 
-    <AdminNoticeDialog v-model:message="success" kind="success" />
-    <AdminNoticeDialog v-model:message="error" />
-    <AdminNoticeDialog v-model:message="formError" />
+    <AdminNoticeDialog finance-theme v-model:message="success" kind="success" />
+    <AdminNoticeDialog finance-theme v-model:message="error" />
+    <AdminNoticeDialog finance-theme v-model:message="formError" />
 
     <div class="operation-toolbar">
       <div class="filter-card">
@@ -171,7 +171,7 @@ onMounted(() => void load())
           <tbody v-if="result?.list.length">
             <tr v-for="expense in result.list" :key="expense.id">
               <td>{{ expense.date }}</td>
-              <td>{{ expense.content }}</td>
+              <td class="expense-content">{{ expense.content }}</td>
               <td class="price-cell">¥ {{ expense.amount }}</td>
               <td>{{ formatDateTime(expense.created_at) }}</td>
               <td>{{ formatDateTime(expense.updated_at) }}</td>
@@ -208,7 +208,7 @@ onMounted(() => void load())
           <div><p class="page-eyebrow">NEW EXPENSE</p><h2 id="expense-dialog-title">新增经营支出</h2></div>
           <button class="icon-button" type="button" aria-label="关闭" @click="dialogOpen = false">×</button>
         </header>
-        <form class="expense-form-grid" @submit.prevent="createExpense">
+        <form class="catalog-form expense-form-grid" @submit.prevent="createExpense">
           <label>支出内容
             <input v-model="form.content" maxlength="300" required placeholder="例如：采购洗漱用品" />
           </label>
@@ -218,6 +218,7 @@ onMounted(() => void load())
           <label>实际支出日期
             <input v-model="form.date" type="date" required />
           </label>
+          <p class="form-help">提交后无法修改或删除，请核对支出金额和实际支出日期。</p>
           <div class="dialog-actions">
             <button class="button button-outline" type="button" @click="dialogOpen = false">返回</button>
             <button class="button button-primary" type="submit" :disabled="saving">{{ saving ? '提交中…' : '确认新增' }}</button>
@@ -227,3 +228,22 @@ onMounted(() => void load())
     </div>
   </section>
 </template>
+
+<style scoped src="../../styles/catalog-workspace.css"></style>
+
+<style scoped>
+.operation-toolbar .filter-card { min-width: 0; }
+.operation-kpi { padding: 19px 22px; border-radius: 16px; border-color: #dce7e6; box-shadow: 0 4px 16px #1841450b; }
+.operation-kpi small { font-size: 13px; color: #486165; }
+.operation-kpi strong { font-size: 24px; color: #1b5059; }
+.operation-kpi.is-highlight { background: linear-gradient(115deg, #287982, #184a56); border-color: #215d65; }
+.is-highlight small { color: #dbefec; }
+.is-highlight strong { color: white; }
+.data-table { font-variant-numeric: tabular-nums; }
+.data-table .expense-content { min-width: 170px; max-width: 360px; white-space: normal; overflow-wrap: anywhere; line-height: 1.65; color: #1f4246; font-weight: 600; }
+.data-table :is(th,td):nth-child(3) { text-align: right; padding-right: 28px; }
+.price-cell { color: #89551c; }
+.member-pagination select { padding: 6px 8px; background: white; color: #24545b; border: 1px solid #d3e1e2; border-radius: 8px; }
+.expense-form-grid .form-help { color: #7b501d; background: #fff5e5; }
+.expense-form-grid input.money-value { font-size: 18px; color: #205c64; font-weight: 700; }
+</style>

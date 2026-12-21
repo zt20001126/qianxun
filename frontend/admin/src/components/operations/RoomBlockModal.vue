@@ -9,6 +9,7 @@ import { addDays, shanghaiDate } from '../../utils/operations'
 
 interface Props {
   open: boolean
+  operationsTheme?: boolean
   rooms: Room[]
   block?: RoomBlock | null
   presetRoomId?: number | null
@@ -109,7 +110,7 @@ async function removeBlock(): Promise<void> {
 
 <template>
   <Teleport to="body">
-    <div v-if="open" class="qx-modal-backdrop">
+    <div v-if="open" class="qx-modal-backdrop" :class="{ 'operations-dialog': operationsTheme }">
       <div class="qx-modal-panel qx-modal-md" role="dialog" aria-modal="true" aria-labelledby="room-block-title">
         <div class="qx-modal-header">
           <div>

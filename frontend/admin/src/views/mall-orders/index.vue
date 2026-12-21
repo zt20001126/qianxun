@@ -271,7 +271,7 @@ function messageOf(error: unknown, fallback: string): string {
                   {{ busyOrderIds.includes(order.id) ? '处理中…' : '完成订单' }}
                 </button>
                 <button v-else-if="order.fulfillment_type === 'OFFLINE' && order.status === 'COMPLETED'"
-                  class="button button-quiet" type="button" :disabled="busyOrderIds.includes(order.id)" @click="openRefund(order)">
+                  class="button button-quiet danger-action" type="button" :disabled="busyOrderIds.includes(order.id)" @click="openRefund(order)">
                   {{ busyOrderIds.includes(order.id) ? '处理中…' : '退款' }}
                 </button>
                 <span v-else>—</span>
@@ -292,13 +292,13 @@ function messageOf(error: unknown, fallback: string): string {
 
     <Teleport to="body">
       <div v-if="refundOrder" class="dialog-backdrop">
-        <section class="form-dialog compact-dialog" role="dialog" aria-modal="true" aria-label="确认线下订单退款">
+        <section class="form-dialog compact-dialog refund-dialog" role="dialog" aria-modal="true" aria-label="确认线下订单退款">
           <header class="dialog-header">
             <h2>确认线下订单退款</h2>
             <button class="icon-button" type="button" aria-label="关闭" :disabled="busyOrderIds.includes(refundOrder.id)" @click="closeRefund">×</button>
           </header>
           <form class="catalog-form" @submit.prevent="refund">
-            <p class="form-help">订单号 {{ refundOrder.order_no }} · 整单退款 ¥{{ refundOrder.paid_amount }}</p>
+            <p class="form-help">订单号 {{ refundOrder.order_no }} · 整单退款 <strong>¥{{ refundOrder.paid_amount }}</strong></p>
             <label>请输入「{{ refundConfirmationText }}」
               <input v-model="refundConfirmation" :disabled="busyOrderIds.includes(refundOrder.id)" autocomplete="off" />
             </label>
@@ -348,9 +348,11 @@ function messageOf(error: unknown, fallback: string): string {
 .mall-product-cell, .mall-recipient-cell, .mall-shipping-cell { white-space: normal !important; }
 .mall-recipient-cell { min-width: 205px; }
 .mall-shipping-cell { min-width: 180px; }
-.mall-address { max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mall-address { max-width: 245px; white-space: normal; overflow-wrap: anywhere; line-height: 1.55; }
 .mall-order-status.is-pending-shipment { color: var(--qx-warning); background: var(--qx-warning-bg); }
 .mall-order-status.is-shipped { color: var(--qx-info); background: var(--qx-info-bg); }
 .mall-order-status.is-completed { color: var(--qx-success); background: var(--qx-success-bg); }
 .mall-order-status.is-refunded { color: var(--qx-danger); background: var(--qx-danger-bg); }
 </style>
+
+<style scoped src="../../styles/catalog-workspace.css"></style>

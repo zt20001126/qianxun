@@ -1,0 +1,15 @@
+.data-table { font-variant-numeric: tabular-nums; }
+.data-table td:first-child strong { font: 600 13px/1.5 ui-monospace, Consolas, monospace; color: #20545f; }
+.data-table td:last-child { color: #51676b; }
+.data-table :is(th,td):nth-child(3) { text-align: right; padding-right: 28px; }
+.data-table .price-cell { font-weight: 700; font-size: 16px; }
+.refunds .price-cell { color: #88531f; }
+.refunds .refund-reason { min-width: 145px; max-width: 280px; white-space: normal; overflow-wrap: anywhere; line-height: 1.65; }
+.status-pill[data-status="SUCCESS"] { color: #246549; background: #e4f3eb; }
+.status-pill[data-status="FAILED"] { color: #a73627; background: #fff0ed; }
+.status-pill[data-status="PENDING"] { color: #865415; background: #fff3da; }
+.status-pill[data-status="CLOSED"] { color: #586568; background: #edf1f2; }
+.order-pagination { flex-wrap: wrap; padding: 15px 18px; background: #fbfdfd; color: #51686b; font-size: 12px; }
+.order-pagination > span:first-child { margin-right: auto; }
+.order-pagination select, .order-pagination .button { border-color: #d8e6e6; background: white; min-height: 34px; }
+.order-pagination .button:hover:not(:disabled) { background: #e5f3f2; }

@@ -141,8 +141,8 @@ function messageOf(error: unknown, fallback: string): string {
       <button class="button button-outline" type="submit" :disabled="loading">查询</button>
     </form>
 
-    <AdminNoticeDialog v-model:message="successMessage" kind="success" />
-    <AdminNoticeDialog v-model:message="errorMessage" />
+    <AdminNoticeDialog finance-theme v-model:message="successMessage" kind="success" />
+    <AdminNoticeDialog finance-theme v-model:message="errorMessage" />
 
     <div class="table-card">
       <div v-if="loading" class="table-state">正在读取达人资料…</div>
@@ -151,13 +151,20 @@ function messageOf(error: unknown, fallback: string): string {
         <table class="data-table">
           <thead><tr><th>达人名称</th><th>所属渠道</th><th>当前状态</th><th class="actions-column">操作</th></tr></thead>
           <tbody>
-            <tr v-for="creator in creators" :key="creator.id">
-              <td><strong>{{ creator.name }}</strong></td>
-              <td>{{ channelName(creator.channel_id) }}</td>
+            <tr v-for="creator in creators" :key="creator.id" :class="{ inactive: !creator.enabled }">
+              <td>
+                <div class="partner">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 14 0M19 4v6m-3-3h6"/>
+                  </svg>
+                  <strong>{{ creator.name }}</strong>
+                </div>
+              </td>
+              <td><span class="channel-label">{{ channelName(creator.channel_id) }}</span></td>
               <td><span class="status-pill" :class="creator.enabled ? 'is-enabled' : 'is-disabled'">{{ creator.enabled ? '已启用' : '已停用' }}</span></td>
               <td class="row-actions">
                 <button class="button button-quiet" type="button" @click="beginEdit(creator)">编辑</button>
-                <button class="button button-quiet" type="button" :disabled="busyCreatorIds.includes(creator.id)" @click="toggleCreator(creator)">
+                <button class="button button-quiet toggle-partner" type="button" :disabled="busyCreatorIds.includes(creator.id)" @click="toggleCreator(creator)">
                   {{ busyCreatorIds.includes(creator.id) ? '处理中…' : creator.enabled ? '停用' : '启用' }}
                 </button>
               </td>
@@ -192,3 +199,6 @@ function messageOf(error: unknown, fallback: string): string {
     </div>
   </section>
 </template>
+
+<style scoped src="../../styles/catalog-workspace.css"></style>
+<style scoped src="../../styles/partner-list.css"></style>
