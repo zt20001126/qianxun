@@ -17,7 +17,7 @@
       <view class="category-tabs" role="tablist">
         <view wx:for="{{categories}}" wx:key="id" class="category-tab {{categoryIndex === index ? 'category-tab-active' : ''}}" role="tab" aria-selected="{{categoryIndex === index}}" data-id="{{item.id}}" bindtap="onSelectCategory">{{item.name}}</view>
       </view>
-      <button class="directory-button" bindtap="onOpenDirectory" aria-label="打开全部目录"><view class="directory-icon"><view></view><view></view><view></view></view><text>目录</text></button>
+      <button class="directory-button" bindtap="onOpenDirectory" aria-label="打开全部目录"><image class="directory-icon" src="/assets/home-booking/guide.svg" mode="aspectFit" aria-hidden="true" /><text>目录</text></button>
     </view>
 
     <!-- 隐藏的同宽内容用于测量全分类最长卡片，不加载图片或音频。 -->

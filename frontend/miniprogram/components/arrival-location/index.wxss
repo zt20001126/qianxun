@@ -1,18 +1,19 @@
 /* 三个详情页共用置顶位置卡片和导航入口。 */
 .section-title { display: block; margin-bottom: 18rpx; padding-left: 16rpx; border-left: 5rpx solid #8b4d25; color: #512a18; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 34rpx; line-height: 1.2; font-weight: 700; }
-.location-card { padding: 26rpx; border: 1rpx solid #e8e0d4; border-radius: 28rpx; background: #fffcf9; box-shadow: 0 8rpx 24rpx rgba(81, 42, 24, .06); }
+.location-card { padding: 26rpx; border: 1rpx solid #ebdecc; border-radius: 32rpx; background: linear-gradient(160deg, #fffaf1, #fff 42%); box-shadow: 0 10rpx 30rpx rgba(83, 47, 21, .065); }
 .destination { display: flex; align-items: center; gap: 16rpx; }
-.location-icon { display: grid; width: 68rpx; height: 68rpx; flex: 0 0 68rpx; place-items: center; box-sizing: border-box; border: 1rpx solid #e6d3c0; border-radius: 50%; background: #f7efe8; }
+.location-icon { display: grid; width: 88rpx; height: 88rpx; flex: 0 0 88rpx; place-items: center; box-sizing: border-box; border: 1rpx solid #e6d3c0; border-radius: 50%; background: #fff1da; }
 .destination-copy { min-width: 0; }
 .destination-name, .destination-address { display: block; line-height: 1.5; }
-.destination-name { color: #512a18; font-size: 30rpx; font-weight: 700; }
-.destination-address { margin-top: 4rpx; color: #6f645a; font-size: 26rpx; }
-.map-preview { min-height: 44px; margin-top: 20rpx; overflow: hidden; border: 1rpx solid #e8e0d4; border-radius: 18rpx; background: #f7efe8; }
+.destination-name { color: #482918; font-size: 34rpx; font-weight: 700; }
+.destination-address { margin-top: 8rpx; color: #6f645a; font-size: 26rpx; }
+.map-preview { min-height: 44px; margin-top: 26rpx; overflow: hidden; border: 1rpx solid #e8e0d4; border-radius: 24rpx; background: #f7efe8; }
 /* 原生地图按民宿位置页的预览比例显示。 */
 .destination-map { display: block; width: 100%; height: 316rpx; }
-.map-hint { display: block; margin-top: 10rpx; color: #6f645a; font-size: 22rpx; line-height: 1.4; }
-.map-action { position: relative; display: flex; width: 100%; min-width: 100%; max-width: none; min-height: 44px; align-items: center; justify-content: center; box-sizing: border-box; margin: 24rpx 0 0; padding: 10rpx 52rpx; border-radius: 20rpx; color: #fffaf4; background: #8b4d25; font-size: 28rpx; line-height: 1.5; font-weight: 600; }
+.map-hint { display: block; margin-top: 14rpx; color: #6f645a; font-size: 24rpx; line-height: 1.4; text-align: center; }
+.map-action { position: relative; display: flex; width: 100%; min-width: 100%; max-width: none; min-height: 44px; align-items: center; justify-content: center; box-sizing: border-box; margin: 24rpx 0 0; padding: 22rpx 52rpx; border-radius: 48rpx; color: #fffaf4; background: linear-gradient(108deg, #a15c2e, #733917); font-size: 30rpx; line-height: 1.5; font-weight: 600; box-shadow: 0 8rpx 18rpx rgba(115, 57, 23, .16); }
 .map-action::after { border: 0; }
 .map-action-hover { opacity: .86; }
 
 .map-action-arrow { position: absolute; top: 50%; right: 24rpx; display: flex; transform: translateY(-50%); }
+.place-art { width: 56rpx; height: 56rpx; }

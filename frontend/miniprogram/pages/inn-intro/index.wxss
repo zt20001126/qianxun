@@ -7,19 +7,22 @@
 .intro-hero-copy { position: absolute; top: 90rpx; left: 0; display: flex; width: 100%; flex-direction: column; align-items: center; color: #fffaf2; text-shadow: 0 3rpx 16rpx rgba(47, 31, 20, .45); }
 .intro-eyebrow { color: rgba(255, 250, 242, .9); font-size: 19rpx; font-weight: 600; letter-spacing: 5rpx; }
 .intro-brand { margin-top: 14rpx; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 58rpx; font-weight: 700; letter-spacing: 8rpx; }
-.intro-tagline { margin-top: 10rpx; font-size: 24rpx; letter-spacing: 5rpx; }
+.intro-tagline { margin-top: 16rpx; font-size: 24rpx; letter-spacing: 5rpx; }
 .intro-content { position: relative; z-index: 1; margin-top: -54rpx; padding: 0 32rpx; }
-.card { border: 1rpx solid rgba(232, 215, 199, .85); border-radius: 36rpx; background: #fffcf8; box-shadow: 0 12rpx 34rpx rgba(95, 60, 36, .07); }
-.intro-story { padding: 30rpx 32rpx; }
-.story-title { display: block; color: #512a18; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 38rpx; font-weight: 700; letter-spacing: 1rpx; }
-.story-body { display: block; margin-top: 14rpx; color: #62574f; font-size: 26rpx; line-height: 1.75; }
-.section-block { margin-top: 36rpx; }
+.card { border: 1rpx solid #ebdecc; border-radius: 32rpx; background: linear-gradient(160deg, #fffaf1, #fff 42%); box-shadow: 0 10rpx 30rpx rgba(83, 47, 21, .065); }
+.intro-story { padding: 38rpx 34rpx; position: relative; overflow: hidden; }
+.story-title { display: block; color: #512a18; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 36rpx; font-weight: 700; letter-spacing: 1rpx; position: relative; }
+.story-body { display: block; margin-top: 18rpx; color: #624b3c; font-size: 26rpx; line-height: 1.95; position: relative; }
+.section-block { margin-top: 44rpx; }
 .section-title { display: block; padding-left: 16rpx; border-left: 5rpx solid #8b4d25; color: #512a18; font-family: "Songti SC", "Noto Serif SC", serif; font-size: 34rpx; line-height: 1.15; font-weight: 700; }
 .courtyard-card { margin-top: 20rpx; overflow: hidden; }
 .courtyard-image { display: block; width: 100%; aspect-ratio: 16 / 9; background: #f7ede3; }
-.courtyard-caption { display: block; padding: 20rpx 26rpx 24rpx; color: #62574f; font-size: 24rpx; line-height: 1.65; }
-.feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12rpx; margin-top: 20rpx; }
-.feature-card { display: flex; min-height: 164rpx; flex-direction: column; align-items: center; justify-content: center; padding: 20rpx 8rpx; border: 1rpx solid #eee1d5; border-radius: 26rpx; box-sizing: border-box; background: #fffcf8; }
-.feature-icon { display: flex; width: 64rpx; height: 64rpx; align-items: center; justify-content: center; border-radius: 50%; background: #f7ede3; }
+.courtyard-caption { display: block; padding: 24rpx; color: #765139; font-size: 24rpx; line-height: 1.65; }
+.feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 20rpx; background: linear-gradient(160deg, #fffaf1, #fff 42%); border: 1rpx solid #ebdecc; border-radius: 32rpx; box-shadow: 0 10rpx 30rpx rgba(83, 47, 21, .065); padding: 26rpx 0; }
+.feature-card { display: flex; min-height: 164rpx; flex-direction: column; align-items: center; justify-content: center; padding: 0 4rpx; border: 0; border-radius: 0; box-sizing: border-box; background: transparent; }
+.feature-icon { display: flex; width: 88rpx; height: 88rpx; align-items: center; justify-content: center; border-radius: 50%; background: #fbefdb; }
 .feature-title { margin-top: 14rpx; color: #51301d; font-size: 24rpx; font-weight: 600; }
 .feature-caption { margin-top: 6rpx; color: #6e6257; font-size: 22rpx; text-align: center; }
+.story-bamboo { position: absolute; right: 0; top: 0; width: 230rpx; height: 240rpx; opacity: .1; }
+.feature-card + .feature-card { border-left: 1rpx solid #eee1d0; }
+.feature-art { width: 54rpx; height: 54rpx; }
