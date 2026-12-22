@@ -1,6 +1,7 @@
 /** 小程序首页：展示水乡品牌视觉、行程选择和导览入口。 */
 import { PAGE_PHOTOS, PROMO_VIDEO_URL } from '../../config'
 import { fadeCustomNavigation } from '../../utils/navigation-fade'
+import { homeShare } from '../../utils/share'
 import { listRooms } from '../../services/rooms'
 import type { AppRoomSummary } from '../../types/room'
 import { addDays, daysBetween, getBookingDateWindow } from '../../utils/stay-date'
@@ -57,6 +58,7 @@ const GUIDE_CONTENT: Record<string, GuideContent> = {
 import { consumePendingInvitation } from '../../utils/invitation'
 
 Page({
+  ...homeShare,
   onPageScroll: fadeCustomNavigation,
 
   data: {
@@ -95,7 +97,8 @@ Page({
   },
 
   onShow() {
-    void consumePendingInvitation()
+    // 朋友圈单页没有正式登录态，进入小程序后再重试绑定。
+    if (wx.getEnterOptionsSync?.().scene !== 1154) void consumePendingInvitation()
     // 从预订或订单页面返回时，重新查询当前行程的可订数量。
     return this.loadAvailableRooms(this.data.checkIn, this.data.checkOut)
   },

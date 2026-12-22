@@ -3,12 +3,20 @@
     <image src="{{baijianlouHero}}" mode="aspectFill" aria-hidden="true"/>
     <view class="hero-text">
       <text class="brand">芊浔民宿</text>
-      <text class="title">邀好友，共赴水乡</text>
-      <text class="subtitle">分享芊浔民宿，与你珍视的人相遇</text>
+      <text class="title">{{preview ? '好友邀你来芊浔民宿' : '邀好友，共赴水乡'}}</text>
+      <text class="subtitle">{{preview ? '枕水而居，诗意南浔' : '分享芊浔民宿，与你珍视的人相遇'}}</text>
     </view>
   </view>
+  <!-- 单页预览仅展示公共内容，使用微信底部的原生入口进入小程序。 -->
+  <view wx:if="{{preview}}" class="card preview">
+    <text class="heading">宝善街上的一座小院</text>
+    <text>芊浔民宿坐落在南浔古镇，邻近百间楼。沿河散步，逛过老街，回来在庭院里坐一会儿。</text>
+    <text class="preview-tip">点击底部「前往小程序」，查看客房和可订日期。</text>
+  </view>
+  <block wx:else>
   <button wx:if="{{code && !error}}" class="share" open-type="share">邀请好友</button>
   <button wx:else class="share disabled" disabled>邀请好友</button>
+  <view wx:if="{{code && !error}}" class="timeline-tip">点右上角「···」可分享到朋友圈</view>
   <view class="card"><view class="heading"><text>已邀请好友</text><text class="count">{{total}} 人</text></view>
     <view wx:if="{{loading}}" class="state">加载中…</view>
     <view wx:elif="{{error}}" class="state" bindtap="load">{{error}}，点击重试</view>
@@ -16,4 +24,5 @@
     <view wx:for="{{records}}" wx:key="index" class="record"><view class="record-person"><text>{{item.masked_phone}}</text><text class="time">{{item.displayTime}}</text></view><text class="order-status {{item.has_completed_order ? 'complete' : 'pending'}}">{{item.has_completed_order ? '已下单' : '未下单'}}</text></view>
     <view wx:if="{{loadingMore}}" class="state">加载中…</view>
   </view>
+  </block>
 </view>

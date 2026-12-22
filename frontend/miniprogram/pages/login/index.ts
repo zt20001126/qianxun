@@ -4,6 +4,7 @@ import { fadeNativeNavigation } from '../../utils/navigation-fade'
 import { login, phoneLogin } from '../../services/auth'
 import { getValidToken, saveSession } from '../../utils/session'
 import { consumePendingInvitation } from '../../utils/invitation'
+import { prepareShareCode } from '../../utils/share'
 import { isValidMainlandPhone } from '../../utils/phone'
 import { callBusinessPhone } from '../../utils/business-contact'
 
@@ -44,6 +45,8 @@ Page({
 
   /** 登录后回到浏览页面，缺少上一页时返回首页。 */
   returnAfterLogin() {
+    // 登录后返回原页面即可分享，预取不阻塞导航。
+    void prepareShareCode()
     if (getCurrentPages().length > 1) wx.navigateBack({ delta: 1 })
     else wx.switchTab({ url: '/pages/home/index' })
   },

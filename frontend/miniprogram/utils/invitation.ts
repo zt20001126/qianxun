@@ -5,8 +5,24 @@ import { getValidToken } from './session'
 const KEY = 'qx_pending_invitation'
 let running = false
 
+/** 两种分享渠道都只接受服务端约定的邀请标识。 */
+export function isInvitationCode(code: string): boolean {
+  return typeof code === 'string' && /^[A-Za-z0-9_-]{22}$/.test(code)
+}
+
 export function savePendingInvitation(code: string): void {
-  if (/^[A-Za-z0-9_-]{22}$/.test(code)) wx.setStorageSync(KEY, code)
+  if (isInvitationCode(code)) wx.setStorageSync(KEY, code)
+}
+
+/** 好友和朋友圈进入正式小程序后共用原有登录、暂存和绑定流程。 */
+export function enterInvitation(code: string): void {
+  savePendingInvitation(code)
+  if (getValidToken()) {
+    void consumePendingInvitation()
+    wx.switchTab({ url: '/pages/home/index' })
+  } else {
+    wx.reLaunch({ url: '/pages/login/index' })
+  }
 }
 
 export function clearPendingInvitation(): void {

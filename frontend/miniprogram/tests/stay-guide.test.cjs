@@ -49,6 +49,7 @@ test('入住指南展示已确认的时间，复制客房密码并呼叫管家',
   loadModule(`${guideRoute}.ts`, {
     require(name) {
       if (name === '../../utils/business-contact') return businessContact
+      if (name === '../../utils/share') return loadModule('utils/share.ts', { require: () => config })
       if (name === '../../utils/navigation-fade') return { fadeNativeNavigation() {} }
       throw new Error(`Unexpected import ${name}`)
     },

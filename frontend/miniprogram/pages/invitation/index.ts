@@ -1,5 +1,7 @@
 import { PAGE_PHOTOS } from '../../config'
 import { fadeNativeNavigation } from '../../utils/navigation-fade'
+import { enterInvitation, isInvitationCode } from '../../utils/invitation'
+import { invitationTimeline } from '../../utils/share'
 import { getInvitationCode, getInvitations } from '../../services/invitation'
 import type { InvitationRecord } from '../../types/invitation'
 
@@ -10,6 +12,7 @@ Page({
 
   data: {
     baijianlouHero: PAGE_PHOTOS.baijianlouHero,
+    preview: false,
     code: '',
     records: [] as DisplayRecord[],
     total: 0,
@@ -18,18 +21,38 @@ Page({
     loadingMore: false,
     error: '',
   },
-  onLoad() {
-    wx.hideShareMenu({ menus: ['shareAppMessage'] })
+  onLoad(options: Record<string, string | undefined>) {
+    wx.hideShareMenu({ menus: ['shareAppMessage', 'shareTimeline'] })
+    const entry = wx.getEnterOptionsSync()
+    // 朋友圈单页与正式小程序的存储隔离，预览时不读取登录态或个人邀请记录。
+    if (entry.scene === 1154) {
+      this.setData({ preview: true })
+      return
+    }
+    // 场景值会延续到后续站内导航，只有本页作为启动页时才读取入口参数。
+    const fromTimeline = entry.scene === 1155 && entry.path === 'pages/invitation/index'
+      && getCurrentPages().length === 1
+    if (options.code !== undefined || fromTimeline) {
+      this.setData({ preview: true })
+      const code = options.code ?? entry.query?.code ?? ''
+      if (isInvitationCode(code)) enterInvitation(code)
+      else wx.switchTab({ url: '/pages/home/index' })
+    }
   },
   // 返回页面时刷新完成状态，避免停留期间订单完成后仍显示旧状态。
-  onShow() { void this.load() },
+  onShow() {
+    if (!this.data.preview) void this.load()
+  },
   async load() {
-    if (this.data.loading) return
-    this.setData({ loading: true, error: '' })
+    if (this.data.preview || this.data.loading) return
+    // 刷新期间不允许分享上次会话的标识。
+    wx.hideShareMenu({ menus: ['shareAppMessage', 'shareTimeline'] })
+    this.setData({ loading: true, error: '', code: '', records: [], total: 0 })
     try {
       const [code, result] = await Promise.all([getInvitationCode(), getInvitations(1)])
+      if (!isInvitationCode(code.invite_code)) throw new Error('邀请标识无效')
       this.setData({ code: code.invite_code, records: this.format(result.list), total: result.total, page: 1 })
-      wx.showShareMenu({ menus: ['shareAppMessage'] })
+      wx.showShareMenu({ menus: ['shareAppMessage', 'shareTimeline'] })
     } catch {
       this.setData({ error: '加载失败，请稍后重试' })
     } finally { this.setData({ loading: false }) }
@@ -49,5 +72,8 @@ Page({
   onShareAppMessage() {
     return { title: '好友邀你来芊浔民宿', path: `/pages/invitation-entry/index?code=${this.data.code}`,
       imageUrl: PAGE_PHOTOS.baijianlouHero }
+  },
+  onShareTimeline() {
+    return invitationTimeline(this.data.code)
   },
 })

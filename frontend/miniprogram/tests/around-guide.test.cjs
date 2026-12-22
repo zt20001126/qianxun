@@ -41,6 +41,7 @@ function setup() {
     },
   }
   load('pages/around-guide/index.ts', {
+    '../../utils/share': load('utils/share.ts', { '../config': { PAGE_PHOTOS: {} } }),
     '../../config': config, '../../utils/navigation-fade': { fadeNativeNavigation() {} }, './guide-data': guide,
   }, { Page: value => { page = value }, wx })
   page.setData = (patch, callback) => { Object.assign(page.data, patch); if (callback) callback() }
