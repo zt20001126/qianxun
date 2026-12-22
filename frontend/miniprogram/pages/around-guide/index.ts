@@ -1,5 +1,6 @@
 /** 南浔周边游玩：保留导览地图，并按分类展示图文与中文讲解。 */
 import { fadeNativeNavigation } from '../../utils/navigation-fade'
+import { guideShare } from '../../utils/share'
 import { NANXUN_GUIDE_IMAGE } from '../../config'
 import { GUIDE_CATEGORIES, GUIDE_ITEMS } from './guide-data'
 
@@ -20,6 +21,7 @@ function releaseAudio() {
 }
 
 Page({
+  ...guideShare,
   scrollTop: 0,
   mapCollapseAnchor: 0,
   touchStartX: 0,

@@ -47,6 +47,11 @@
   letter-spacing:4rpx;
 }
 .page button.disabled { background:#eaded2; color:#6f5748; }
+/* 朋友圈预览沿用邀请页卡片与水乡头图。 */
+.page .preview { margin-top:28rpx; padding-bottom:32rpx; font-size:28rpx; line-height:1.8; }
+.preview-tip,.timeline-tip { color:#735941; font-size:26rpx; }
+.preview-tip { display:block; margin-top:24rpx; }
+.timeline-tip { margin:-20rpx 0 32rpx; text-align:center; }
 .card { padding:0 32rpx; background:white; border:1rpx solid #ebdecc; border-radius:32rpx; }
 .heading,.record { display:flex; justify-content:space-between; align-items:center; padding:28rpx 0; }
 .heading { font-weight:600; font-size:30rpx; }

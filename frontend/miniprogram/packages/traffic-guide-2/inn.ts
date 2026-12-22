@@ -1,5 +1,6 @@
 import { PAGE_PHOTOS } from '../../config'
 import { fadeCustomNavigation } from '../../utils/navigation-fade'
+import { locationShare } from '../../utils/share'
 
 /** 按到店顺序展示巷口和民宿门口的两张实拍图。 */
 const photos = [
@@ -8,6 +9,7 @@ const photos = [
 ]
 
 Page({
+  ...locationShare,
   data: {
     photos,
     preview: null as (typeof photos)[number] | null,

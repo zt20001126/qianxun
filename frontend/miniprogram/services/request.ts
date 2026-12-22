@@ -8,6 +8,8 @@ interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT'
   data?: Record<string, unknown>
   withAuth?: boolean
+  /** 公开页面的可选请求失败时保留当前浏览位置。 */
+  redirectOnUnauthorized?: boolean
 }
 
 let redirectingToLogin = false
@@ -16,7 +18,7 @@ export function request<T>(options: RequestOptions): Promise<T> {
   const withAuth = options.withAuth !== false
   const token = withAuth ? getValidToken() : ''
   if (withAuth && !token) {
-    redirectToLogin()
+    if (options.redirectOnUnauthorized !== false) redirectToLogin()
     return Promise.reject(new Error('登录状态已失效，请重新登录'))
   }
 
@@ -34,7 +36,7 @@ export function request<T>(options: RequestOptions): Promise<T> {
           // 只有当前请求使用的令牌仍生效时才退出，避免旧响应清除新登录会话。
           if (getValidToken() === token) {
             clearSession()
-            redirectToLogin()
+            if (options.redirectOnUnauthorized !== false) redirectToLogin()
           }
           reject(new Error('登录状态已失效，请重新登录'))
           return

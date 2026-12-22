@@ -1,5 +1,6 @@
 /** 停车场导览展示从民宿步行到免费停车场与打车点的实拍路线。 */
 import { fadeNativeNavigation } from '../../utils/navigation-fade'
+import { parkingShare } from '../../utils/share'
 import { GUIDE_IMAGE_BASE_URL } from '../../config'
 
 const assetDirectory = '/packages/parking-guide/assets/'
@@ -28,6 +29,7 @@ const walkSteps = [
 ]
 
 Page({
+  ...parkingShare,
   onPageScroll: fadeNativeNavigation,
 
   data: {

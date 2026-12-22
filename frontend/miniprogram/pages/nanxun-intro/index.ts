@@ -1,6 +1,7 @@
 /** 入住指南展示民宿服务时间，并提供复制密码和拨号操作。 */
 import { callBusinessPhone } from '../../utils/business-contact'
 import { fadeNativeNavigation } from '../../utils/navigation-fade'
+import { stayShare } from '../../utils/share'
 
 const VOICE_EXAMPLES = [
   { id: 'open-curtains', action: '打开窗帘', command: '小度小度，打开窗帘' },
@@ -12,6 +13,7 @@ const VOICE_EXAMPLES = [
 type VoiceState = 'idle' | 'loading' | 'playing' | 'paused'
 
 Page({
+  ...stayShare,
   voicePlayer: null as WechatMiniprogram.InnerAudioContext | null,
   data: {
     checkInTime: '14:00',

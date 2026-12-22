@@ -1,5 +1,6 @@
 /** R02 房间详情、R03 日历入口与 R04 整段行程复核。 */
 import { fadeNativeNavigation } from '../../utils/navigation-fade'
+import { roomDetailShare } from '../../utils/share'
 import { checkRoomAvailability, getRoomDetail } from '../../services/rooms'
 import type { AppAvailabilityCheck, AppRoomDetail } from '../../types/room'
 import { addDays, daysBetween, getBookingDateWindow } from '../../utils/stay-date'
@@ -34,6 +35,7 @@ interface RoomDetailPageData {
 }
 
 Page({
+  ...roomDetailShare,
   onPageScroll: fadeNativeNavigation,
 
   data: {
@@ -62,7 +64,9 @@ Page({
 
   async onLoad(options: Record<string, string | undefined>) {
     const roomId = Number(options.id)
-    if (!Number.isInteger(roomId) || roomId <= 0) {
+    if (!Number.isSafeInteger(roomId) || roomId <= 0) {
+      // 无效入口无法生成可打开的朋友圈房间链接。
+      wx.hideShareMenu({ menus: ['shareAppMessage', 'shareTimeline'] })
       this.setData({ loading: false, errorMessage: '房间编号无效' })
       return
     }
