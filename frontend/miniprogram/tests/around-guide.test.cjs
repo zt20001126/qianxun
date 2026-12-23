@@ -84,16 +84,35 @@ test('向上滑动自动收起地图，横向切换和向下滑动不触发', ()
   assert.equal(page.data.mapExpanded, false)
 })
 
-test('保留地图并展示三类共二十一项，各项具有图片、介绍和音频', () => {
+test('保留地图并展示三类共二十四项，各项具有图片、介绍和音频', () => {
   const { page, guide } = setup()
   assert.equal(page.data.guideImage, 'https://example.test/map.webp')
   assert.deepEqual(Array.from(page.data.categories, item => [item.id, item.items.length]), [
-    ['attractions', 9], ['performances', 6], ['food', 6],
+    ['attractions', 12], ['performances', 6], ['food', 6],
   ])
-  assert.equal(new Set(guide.GUIDE_ITEMS.map(item => item.id)).size, 21)
+  assert.equal(new Set(guide.GUIDE_ITEMS.map(item => item.id)).size, 24)
   for (const item of guide.GUIDE_ITEMS) {
     assert.ok(item.title && item.description && item.imageUrl.endsWith('.webp') && item.audioUrl.endsWith('.mp3'))
   }
+})
+
+test('从目录进入三处新增景点后播放各自的中文讲解', () => {
+  const { page, players, event } = setup()
+  const entries = page.data.categories[0].items
+  for (const title of ['象门旧藏艺术馆', '金氏故居', '庞氏旧宅']) {
+    const index = entries.findIndex(item => item.title === title)
+    assert.ok(index >= 0)
+    const item = entries[index]
+    page.onOpenDirectory()
+    page.onSelectEntry({ currentTarget: { dataset: { categoryIndex: 0, index } } })
+    assert.equal(page.data.currentIndex, index)
+    assert.equal(item.imageLabel, 'AI 示意图')
+    assert.ok(item.imageUrl.includes('/image/' + item.id + '-'))
+    page.onToggleAudio(event(item.id))
+    assert.equal(players.at(-1).src, item.audioUrl)
+    assert.ok(item.audioUrl.includes('/audio/' + item.id + '-'))
+  }
+  assert.equal(new Set(players.map(player => player.src)).size, 3)
 })
 
 test('所有分类按最长内容统一高度，切换卡片后保持不变', () => {
@@ -161,9 +180,9 @@ test('末项向左滑进入下一分类，普通滑动和最后分类不会跨�
   const { page, players, event } = setup()
   const start = () => page.onCardTouchStart({ touches: [{ clientX: 200, clientY: 200 }] })
   const end = (x, y) => page.onCardTouchEnd({ changedTouches: [{ clientX: x, clientY: y }] })
-  page.data.currentIndex = 7
+  page.data.currentIndex = 10
   start()
-  page.onCardChange({ detail: { current: 8 } })
+  page.onCardChange({ detail: { current: 11 } })
   end(100, 200)
   assert.equal(page.data.categoryIndex, 0)
   page.onToggleAudio(event('shen-yinmo'))
@@ -203,7 +222,7 @@ test('首项向右滑进入上一分类末项，首个分类和普通滑动不�
   page.data.currentIndex = 0
   swipe(200, 200)
   assert.equal(page.data.categoryIndex, 0)
-  assert.equal(page.data.currentIndex, 8)
+  assert.equal(page.data.currentIndex, 11)
   page.data.currentIndex = 1
   swipe(200, 200)
   assert.equal(page.data.currentIndex, 1)

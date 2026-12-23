@@ -17,7 +17,10 @@
         markers="{{markers}}" scale="18" enable-scroll="{{true}}" enable-zoom="{{true}}"
         aria-label="{{locations[place].name}}周边地图" />
     </view>
-    <text class="map-hint">双指缩放，拖动查看周边</text>
+    <view class="map-hint">
+      <text>双指缩放，拖动查看周边</text>
+      <text role="button" class="guide-link" bindtap="previewGuideMap">查看古镇导览图</text>
+    </view>
     <button class="map-action" bindtap="onOpenMap" hover-class="map-action-hover">
       <text>打开地图导航</text>
       <view class="map-action-arrow">
