@@ -18,6 +18,7 @@ function loadTypeScript(file, globals = {}) {
   vm.runInNewContext(outputText, {
     exports,
     require: module => {
+      if (module === '../config') return config
       if (module === './tour-routes') return tourRoutes
       if (module === './tour-landmarks') return tourLandmarks
       return ({
@@ -32,10 +33,26 @@ function loadTypeScript(file, globals = {}) {
 }
 
 const config = loadTypeScript('config.ts')
-const locations = loadTypeScript('utils/arrival-locations.ts')
+const previews = []
+const locations = loadTypeScript('utils/arrival-locations.ts', { wx: { previewImage: options => previews.push(options) } })
 const navigationFade = loadTypeScript('utils/navigation-fade.ts')
 const tourRoutes = loadTypeScript('packages/traffic-guide-2/tour-routes.ts')
 const tourLandmarks = loadTypeScript('packages/traffic-guide-2/tour-landmarks.ts')
+
+test('交通总览与到店位置均可预览周边游玩和乘船路线使用的导览图', () => {
+  let overview, card
+  loadTypeScript('packages/traffic-guide-2/index.ts', { Page: value => { overview = value } })
+  loadTypeScript('components/arrival-location/index.ts', { Component: value => { card = value } })
+  overview.previewGuideMap()
+  card.methods.previewGuideMap()
+  assert.equal(previews.length, 2)
+  for (const preview of previews) {
+    assert.equal(preview.current, config.NANXUN_GUIDE_IMAGE)
+    assert.deepEqual(Array.from(preview.urls), [config.NANXUN_GUIDE_IMAGE])
+  }
+  assert.match(read('pages/around-guide/index.ts'), /guideImage: NANXUN_GUIDE_IMAGE/)
+  assert.match(read('packages/boat-guide/index.ts'), /routeMap: NANXUN_GUIDE_IMAGE/)
+})
 
 test('民宿介绍的位置入口打开门店地图，失败时仍可复制详细地址', () => {
   const markup = read('pages/inn-intro/index.wxml')

@@ -1,4 +1,4 @@
-import { ARRIVAL_LOCATIONS } from '../../utils/arrival-locations'
+import { ARRIVAL_LOCATIONS, previewGuideMap } from '../../utils/arrival-locations'
 import { trafficShare } from '../../utils/share'
 import { tourLandmarks } from './tour-landmarks'
 import { tourRoutes } from './tour-routes'
@@ -64,6 +64,7 @@ const visiblePoints = [
 
 Page({
   ...trafficShare,
+  previewGuideMap,
   data: {
     center: { latitude: 30.8755, longitude: 120.4332 },
     markers,

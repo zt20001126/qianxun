@@ -4,6 +4,7 @@
 /* 地图操作浮在右下角，避开左侧的地图署名。 */
 .map-button { position: absolute; right: 24rpx; width: 174rpx; height: 88rpx; box-sizing: border-box; border: 2rpx solid #e1c7a3; border-radius: 44rpx; background: #fffaf1; color: #512a18; font-size: 26rpx; font-weight: 600; line-height: 88rpx; text-align: center; display: flex; align-items: center; justify-content: center; }
 .overview-button { bottom: 44rpx; }
+.guide-button { bottom: 256rpx; }
 .locate-button { bottom: 150rpx; background: #79401f; color: #fffaf1; border-color: #79401f; }
 .map-meta { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14rpx 16rpx; padding: 20rpx 30rpx calc(16rpx + env(safe-area-inset-bottom)); color: #6f645a; background: #fffcf6; border-top: 1rpx solid #ebdecc; }
 .map-hint { flex: 0 0 100%; font-size: 25rpx; line-height: 1.5; color: #54321f; font-weight: 600; }

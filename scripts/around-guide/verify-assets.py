@@ -12,8 +12,8 @@ root = Path(__file__).resolve().parent
 data_root = root.parents[1] / 'docs/05-视觉资料/around-guide'
 entries = json.loads((data_root / 'content.json').read_text(encoding='utf-8'))
 manifest = json.loads((data_root / 'manifest.json').read_text(encoding='utf-8'))
-assert len(entries) == len(manifest) == 21
-assert len({entry['id'] for entry in entries}) == 21
+assert len(entries) == len(manifest) == 24
+assert len({entry['id'] for entry in entries}) == 24
 urls = []
 for source, item in zip(entries, manifest):
     assert all(source[key] == item[key] for key in ('id', 'category', 'title', 'description'))
@@ -33,4 +33,4 @@ def check(value):
 
 with ThreadPoolExecutor(max_workers=8) as pool:
     list(pool.map(check, urls))
-print('21 组文案、图片和音频校验通过，42 个云端资源可读取。')
+print('24 组文案、图片和音频校验通过，48 个云端资源可读取。')

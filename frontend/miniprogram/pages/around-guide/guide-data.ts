@@ -54,6 +54,33 @@ const entries = [
     "audioUrl": "around-guide-v1/audio/liushi-tihao-66d3e4ba5d29266d.mp3"
   },
   {
+    "id": "xiangmen",
+    "category": "attractions",
+    "title": "象门旧藏艺术馆",
+    "description": "走进象门旧藏艺术馆，可以从一张床、一幅绣品，看看从前江南人家怎样布置自己的家。\n\n馆里有一件很引人注目的家具，叫作拔步床。站远一点看，床前还有一小片架高的地面，四周围着细密的木雕，像是在屋里又搭了一间小屋。走近些，再看看木雕上的花纹，试着在旁边的刺绣和书画中，找找相似的图案。",
+    "imageLabel": "AI 示意图",
+    "imageUrl": "around-guide-v1/image/xiangmen-d9f3ccccc327df40.webp",
+    "audioUrl": "around-guide-v1/audio/xiangmen-ceb3c61193a9ee85.mp3"
+  },
+  {
+    "id": "jin-residence",
+    "category": "attractions",
+    "title": "金氏故居",
+    "description": "东大街三十八号的金氏故居，由晚清南浔丝商金桐建造，如今这里是南浔家风传承馆。\n\n走进正厅承德堂，不妨先抬头看看。这座厅堂高达九米六，两侧的楹联出自金绍城之手。再往里走，还能读到文物鉴赏家王世襄的童年故事。他的母亲是画家金章，小时候他曾随母亲住在这座宅子里。对他来说，这里就是亲切的外婆家。",
+    "imageLabel": "AI 示意图",
+    "imageUrl": "around-guide-v1/image/jin-residence-d432c832d277139c.webp",
+    "audioUrl": "around-guide-v1/audio/jin-residence-cddee7a508ba324c.mp3"
+  },
+  {
+    "id": "pang-residence",
+    "category": "attractions",
+    "title": "庞氏旧宅",
+    "description": "庞氏旧宅坐落在南浔古镇东大街。整座宅院分为东、中、西三路，西路曾住着一位爱画的收藏家，庞莱臣。\n\n庞莱臣把自己在宜园里收藏书画的地方取名为虚斋。每当有心爱的书画入藏，他便会在作品上钤印。参观庞氏史迹陈列馆时，不妨留心画卷边角的红色印记。小小一方收藏印，能告诉我们，一幅画曾经到过谁的手中。",
+    "imageLabel": "AI 示意图",
+    "imageUrl": "around-guide-v1/image/pang-residence-287e0761100d916f.webp",
+    "audioUrl": "around-guide-v1/audio/pang-residence-264a056752200d84.mp3"
+  },
+  {
     "id": "zhang-jingjiang",
     "category": "attractions",
     "title": "张静江故居",

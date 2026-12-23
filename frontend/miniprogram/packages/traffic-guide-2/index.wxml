@@ -3,6 +3,7 @@
     markers="{{markers}}" polyline="{{tourRoutes}}" show-location="{{showLocation}}"
     bindmarkertap="onDestinationTap" bindcallouttap="onDestinationTap" enable-rotate="{{false}}"
     aria-label="南浔古镇游览地图，含景点标注、步行和乘船路线">
+    <cover-view class="map-button guide-button" bindtap="previewGuideMap" aria-role="button">古镇导览图</cover-view>
     <cover-view class="map-button locate-button" bindtap="onLocateMe" aria-role="button">{{locating ? '定位中…' : '我的位置'}}</cover-view>
     <cover-view class="map-button overview-button" bindtap="onResetOverview" aria-role="button">回到总览</cover-view>
   </map>

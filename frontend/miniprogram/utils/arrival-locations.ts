@@ -1,3 +1,14 @@
+import { NANXUN_GUIDE_IMAGE } from '../config'
+
+/** 交通总览和到店位置共用整张导览图，保留原生地图导航。 */
+export function previewGuideMap() {
+  wx.previewImage({
+    current: NANXUN_GUIDE_IMAGE,
+    urls: [NANXUN_GUIDE_IMAGE],
+    fail: () => wx.showToast({ title: '导览图打开失败，请重试', icon: 'none' }),
+  })
+}
+
 /** 携程门店地图提供的民宿 GCJ-02 点位。 */
 export const INN_LOCATION = {
   name: '芊浔民舍（百间楼店）',
