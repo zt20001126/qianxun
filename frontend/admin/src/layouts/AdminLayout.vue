@@ -32,9 +32,11 @@ const groups = [
 const activeGroup = computed(() => groups.find(group => group.links.some(([path]) => path === route.path)))
 const expanded = shallowRef(activeGroup.value)
 const navigation = ref<HTMLElement>()
+// 手机端通过抽屉访问完整导航，切换页面后自动收起。
+const mobileMenuOpen = ref(false)
 
 // 切换页面时恢复当前分组，同一页面仍允许手动收起或查看其他分组。
-watch(() => route.path, () => { expanded.value = activeGroup.value })
+watch(() => route.fullPath, () => { expanded.value = activeGroup.value; mobileMenuOpen.value = false })
 
 // 矮屏和横向导航中，让刷新后的选中项和新展开的子菜单可见。
 function revealMenu(): void {
@@ -61,8 +63,9 @@ function openExternalOrder(): void {
 </script>
 
 <template>
-  <div class="admin-layout">
-    <aside class="admin-sidebar">
+  <div class="admin-layout" @keydown.esc="mobileMenuOpen = false">
+    <button v-if="mobileMenuOpen" class="mobile-nav-backdrop" type="button" aria-label="关闭导航菜单" @click="mobileMenuOpen = false"></button>
+    <aside id="admin-navigation" class="admin-sidebar" :class="{ 'is-mobile-open': mobileMenuOpen }">
       <div class="sidebar-brand">
         <img class="sidebar-mark" src="/assets/qianxun-logo.jpg" alt="芊浔民宿标志" />
         <div><strong>芊浔民宿</strong><small>经营管理后台</small></div>
@@ -100,6 +103,9 @@ function openExternalOrder(): void {
 
     <div class="admin-main" :class="{ 'admin-main-assistant': route.path === '/assistant' }">
       <header class="admin-topbar" :class="{ 'admin-topbar-dashboard': isPrototypeShell }">
+        <button class="mobile-menu-button" type="button" :aria-expanded="mobileMenuOpen" aria-controls="admin-navigation" @click="mobileMenuOpen = !mobileMenuOpen">
+          <span aria-hidden="true">☰</span><span>菜单</span>
+        </button>
         <div class="topbar-heading">
           <div class="topbar-title-line">
             <strong>{{ $route.meta.title || '经营管理' }}</strong>
@@ -180,4 +186,31 @@ function openExternalOrder(): void {
 @media (prefers-reduced-motion: reduce) {
   .sidebar-nav a, .menu-toggle, .menu-toggle span { transition: none; }
 }
+</style>
+
+<style scoped>
+.mobile-menu-button, .mobile-nav-backdrop { display: none; }
+@media (max-width: 850px) {
+  .mobile-nav-backdrop { display: block; position: fixed; inset: 0; z-index: 99; width: 100%; border: 0; background: rgba(12, 35, 39, .52); }
+  .admin-sidebar { position: fixed; z-index: 100; inset: 0 auto 0 0; width: min(300px, 85vw); height: 100dvh; padding: 22px 16px; border-right: 1px solid #dce8e7; overflow: hidden; visibility: hidden; transform: translateX(-100%); transition: transform .2s ease, visibility .2s; }
+  .admin-sidebar.is-mobile-open { visibility: visible; transform: translateX(0); }
+  .sidebar-brand { padding: 4px 9px 20px; }
+  .sidebar-nav { display: grid; align-content: start; justify-content: stretch; gap: 4px; min-height: 0; overflow: auto; }
+  .sidebar-nav a, .menu-toggle { min-height: 46px; padding: 0 12px; gap: 12px; font-size: 14px; }
+  .sidebar-icon { width: 21px; height: 21px; }
+  .menu-group { white-space: normal; }
+  .sidebar-account { margin-top: 12px; }
+  .admin-topbar, .admin-topbar-dashboard { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .mobile-menu-button { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid #d7e6e5; border-radius: 10px; color: #205b64; background: #f5faf9; font-size: 14px; font-weight: 600; }
+  .mobile-menu-button span:first-child { font-size: 19px; line-height: 1; }
+  .topbar-heading { flex: 1; min-width: 0; }
+  .topbar-actions { width: auto; margin-left: auto; }
+  .topbar-actions .button { min-height: 44px; font-size: 12px; }
+}
+@media (max-width: 560px) {
+  .topbar-actions { width: 100%; }
+  .topbar-actions .button { width: 100%; }
+  .topbar-title-line { gap: 3px; }
+}
+@media (prefers-reduced-motion: reduce) { .admin-sidebar { transition: none; } }
 </style>

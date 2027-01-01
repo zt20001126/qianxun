@@ -1471,3 +1471,10 @@
   .operations-dialog .qx-snapshot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .operations-dialog .qx-modal-footer { position: static; padding: 14px 16px; margin: 0 -16px; flex-wrap: wrap; }
 }
+
+/* 手机端订单和封房表单使用易触控的控件，避免输入时页面自动放大。 */
+@media (max-width: 680px) {
+  .operations-dialog .qx-field :is(input, select, textarea) { min-height: 44px; font-size: 16px; }
+  .operations-dialog .qx-modal-close { width: 44px; height: 44px; }
+  .operations-dialog .qx-modal-footer button { min-height: 44px; }
+}

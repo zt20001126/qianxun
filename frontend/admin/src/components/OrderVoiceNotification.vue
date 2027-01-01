@@ -144,7 +144,9 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.order-alert { position: fixed; right: 24px; bottom: 24px; z-index: 2000; display: grid; gap: 8px; max-width: min(360px, calc(100vw - 32px)); }
+/* 连接状态不遮挡表单弹窗；新订单提醒仍需置顶。 */
+.order-alert { position: fixed; right: 24px; bottom: 24px; z-index: 19; display: grid; gap: 8px; max-width: min(360px, calc(100vw - 32px)); }
+.order-alert:has(.order-alert-card) { z-index: 2000; }
 .order-alert-card, .order-alert-status { display: grid; gap: 10px; padding: 16px; color: #292522; background: #fff; border: 1px solid #d8c3b4; border-radius: 10px; box-shadow: 0 6px 24px #0002; }
 .order-alert-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .order-alert button { cursor: pointer; border: 1px solid #98501f; border-radius: 6px; padding: 7px 12px; color: #fff; background: #98501f; }

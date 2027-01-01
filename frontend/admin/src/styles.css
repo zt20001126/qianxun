@@ -284,3 +284,19 @@ h1 { margin: 0; color: var(--qx-primary-dark); font-family: "Noto Serif SC", "So
   .member-pagination > div { width: 100%; justify-content: space-between; }
   .member-detail-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* 手机端保留表格横向滚动，同时扩大筛选和弹窗操作区域。 */
+@media (max-width: 560px) {
+  .admin-content { padding: 18px 12px calc(32px + env(safe-area-inset-bottom)); }
+  .admin-content.admin-content-dashboard { padding-top: 16px; }
+  .filter-card label { flex-basis: 100%; font-size: 13px; }
+  .filter-card :is(input, select), .catalog-form :is(input:not([type=file]), select, textarea) { min-height: 44px; font-size: 16px; }
+  .filter-card .button, .dialog-actions .button { min-height: 44px; font-size: 14px; }
+  .dialog-backdrop { padding: 8px; }
+  .form-dialog { max-height: calc(100dvh - 16px); }
+  .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .form-span { grid-column: auto; }
+  .table-scroll, .orders-table-scroll { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .summary-strip { flex-wrap: wrap; }
+  .icon-button { width: 44px; height: 44px; }
+}
