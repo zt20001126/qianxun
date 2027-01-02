@@ -48,6 +48,12 @@ test('主包和分包的内容页按导航栏类型接入滚动渐变', () => {
 
     const config = JSON.parse(read(route + '.json'))
     const script = read(route + '.ts')
+    if (route === 'packages/traffic-guide-2/index') {
+      // 交通总览是固定全屏地图，不存在需要滚动渐变的内容区。
+      assert.match(read(route + '.wxml'), /<map\b[^>]*id="tour-map"/)
+      assert.doesNotMatch(script, /onPageScroll/)
+      continue
+    }
     if (config.navigationStyle === 'custom') {
       assert.match(script, /onPageScroll: fadeCustomNavigation/, route)
       assert.match(read(route + '.wxml'), /class="qx-scroll-navigation-background" style="opacity: \{\{navigationBackgroundOpacity\}\};"/, route)
@@ -57,6 +63,11 @@ test('主包和分包的内容页按导航栏类型接入滚动渐变', () => {
     const handler = config.navigationBarBackgroundColor?.toLowerCase() === '#fbf5ef'
       ? 'fadeWarmNativeNavigation'
       : 'fadeNativeNavigation'
+    if (route === 'pages/around-guide/index') {
+      // 周边游玩同时处理地图收起，通过包装方法调用导航渐变。
+      assert.match(script, /onPageScroll\(event:[^)]*\)\s*\{\s*fadeNativeNavigation\.call\(this, event\)/, route)
+      continue
+    }
     assert.match(script, new RegExp(`onPageScroll: ${handler},`), route)
   }
 })

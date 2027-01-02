@@ -21,6 +21,7 @@ function setup() {
   const toasts = []
   const previews = []
   const scrolls = []
+  const navigationScrolls = []
   let page
   const wx = {
     nextTick: callback => callback(),
@@ -42,13 +43,24 @@ function setup() {
   }
   load('pages/around-guide/index.ts', {
     '../../utils/share': load('utils/share.ts', { '../config': { PAGE_PHOTOS: {} } }),
-    '../../config': config, '../../utils/navigation-fade': { fadeNativeNavigation() {} }, './guide-data': guide,
+    '../../config': config, '../../utils/navigation-fade': {
+      fadeNativeNavigation(event) { navigationScrolls.push({ page: this, scrollTop: event.scrollTop }) },
+    }, './guide-data': guide,
   }, { Page: value => { page = value }, wx })
   page.setData = (patch, callback) => { Object.assign(page.data, patch); if (callback) callback() }
   page.createSelectorQuery = () => ({ selectAll: () => ({ boundingClientRect: callback => ({ exec: () => callback([{ height: 900 }, { height: 1234 }, { height: 1100 }]) }) }) })
   const event = id => ({ currentTarget: { dataset: { id } } })
-  return { page, guide, players, toasts, previews, scrolls, event }
+  return { page, guide, players, toasts, previews, scrolls, navigationScrolls, event }
 }
+
+test('滚动周边游玩页面时同时更新导航渐变和地图状态', () => {
+  const { page, navigationScrolls } = setup()
+  page.onPageScroll({ scrollTop: 48 })
+  assert.equal(navigationScrolls.length, 1)
+  assert.equal(navigationScrolls[0].page, page)
+  assert.equal(navigationScrolls[0].scrollTop, 48)
+  assert.equal(page.data.mapExpanded, false)
+})
 
 test('地图向下浏览后收起，手动展开后按新的下滑距离收起', () => {
   const { page, scrolls } = setup()

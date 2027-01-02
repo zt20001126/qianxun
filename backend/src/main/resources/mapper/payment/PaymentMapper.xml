@@ -73,14 +73,16 @@
         <include refid="adminFilters"/>
     </select>
 
-    <select id="findExpiredPaymentIds" resultType="long">
-        SELECT p.id
+    <select id="findExpiredPayments" resultType="com.qianxun.homestay.modules.payment.entity.ExpiredPaymentCandidate">
+        SELECT p.id, p.payment_no, r.number AS room_number, b.check_in, b.check_out, b.expires_at, p.payment_method
         FROM payments p
         INNER JOIN booking_lock b ON b.id = p.booking_id
+        INNER JOIN room r ON r.id = b.room_id
         WHERE p.status = 'PENDING'
           AND b.status = 'PENDING'
           AND b.expires_at &lt;= #{now}
-        ORDER BY b.expires_at, p.id
+          AND p.id &gt; #{afterId}
+        ORDER BY p.id
         LIMIT #{limit}
     </select>
 

@@ -7,7 +7,7 @@ import AdminNoticeDialog from '../../components/AdminNoticeDialog.vue'
 import { roomApi } from '../../api/rooms'
 import type { Room, RoomSaveRequest } from '../../types/catalog'
 
-const ROOM_NUMBERS = ['101', '102', '103', '201', '202', '203']
+const ROOM_NUMBERS = ['101', '102', '103', '201', '202', '203', '204', '205', '206']
 
 interface RoomForm {
   number: string
@@ -244,7 +244,7 @@ function messageOf(error: unknown, fallback: string): string {
     <HolidayPriceCalendar v-if="calendarOpen !== null" v-show="calendarOpen" />
 
     <div class="summary-strip">
-      <span>客房总数 <strong>{{ rooms.length }}</strong> / 6</span>
+      <span>客房总数 <strong>{{ rooms.length }}</strong> / 9</span>
       <span>当前上架 <strong>{{ rooms.filter((room) => room.enabled).length }}</strong></span>
     </div>
 
@@ -255,7 +255,7 @@ function messageOf(error: unknown, fallback: string): string {
       <div v-if="loading" class="table-state">正在读取客房资料…</div>
       <div v-else-if="rooms.length === 0" class="table-state">
         <strong>还没有客房资料</strong>
-        <span>添加 101、102、103、201、202、203 房间后，小程序即可展示房型。</span>
+        <span>添加房间并上架后，小程序即可展示房型。</span>
       </div>
       <div v-else class="table-scroll">
         <table class="data-table rooms-table">

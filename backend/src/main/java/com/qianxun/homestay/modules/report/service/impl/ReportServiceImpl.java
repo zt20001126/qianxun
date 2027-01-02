@@ -45,6 +45,8 @@ public class ReportServiceImpl implements ReportService {
 
     private static final int MONEY_SCALE = 2;
     private static final int RATE_SCALE = 4;
+    /** 历史及当前月份均按九间房计算，与录入和上下架状态无关。 */
+    private static final int REPORT_ROOM_COUNT = 9;
     private static final BigDecimal ZERO_AMOUNT = new BigDecimal("0.00");
     private static final String CANCELLED_STATUS = OrderStatus.CANCELLED.name();
     private static final String NO_CREATOR_NAME = "无主播订单";
@@ -110,7 +112,7 @@ public class ReportServiceImpl implements ReportService {
                 .map(room -> toDashboardRoom(room, date)).toList();
         int booked = (int) rooms.stream().filter(room -> room.orderId() != null).count();
         int blocked = (int) rooms.stream().filter(room -> "BLOCKED".equals(room.status())).count();
-        int sellable = rooms.size() - blocked;
+        int sellable = REPORT_ROOM_COUNT - blocked;
         String rate = sellable <= 0 ? "0.0%" : BigDecimal.valueOf(booked).multiply(BigDecimal.valueOf(100))
                 .divide(BigDecimal.valueOf(sellable), 1, RoundingMode.HALF_UP).toPlainString() + "%";
         YearMonth month = YearMonth.from(date);
@@ -217,7 +219,7 @@ public class ReportServiceImpl implements ReportService {
             }
         }
         BlockedNights blockedNights = blockedNights(data);
-        long denominator = calendarNights(data.month(), data.rooms().size()) - blockedNights.totalCount();
+        long denominator = calendarNights(data.month()) - blockedNights.totalCount();
         return new ReportOverviewVO(
                 data.month().toString(),
                 scope,
@@ -389,8 +391,8 @@ public class ReportServiceImpl implements ReportService {
                 .divide(BigDecimal.valueOf(availableNights), RATE_SCALE, RoundingMode.HALF_UP);
     }
 
-    private long calendarNights(YearMonth month, int roomCount) {
-        return (long) month.lengthOfMonth() * roomCount;
+    private long calendarNights(YearMonth month) {
+        return (long) month.lengthOfMonth() * REPORT_ROOM_COUNT;
     }
 
     private Long groupId(ReportOrderEntity order, DimensionKind kind) {

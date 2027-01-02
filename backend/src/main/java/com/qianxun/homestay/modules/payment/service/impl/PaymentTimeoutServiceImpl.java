@@ -19,6 +19,8 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -27,6 +29,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 public class PaymentTimeoutServiceImpl implements PaymentTimeoutService {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(PaymentTimeoutServiceImpl.class);
     private static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Shanghai");
 
     private final AvailabilityService availabilityService;
@@ -167,9 +170,14 @@ public class PaymentTimeoutServiceImpl implements PaymentTimeoutService {
                             transaction.getPayer() == null ? null : transaction.getPayer().getOpenid());
                     return false;
                 }
+                if (!"CLOSED".equals(state)) {
+                    LOGGER.warn("微信支付尚未确认关闭，payment_id={}，微信状态={}", payment.getId(), state);
+                }
                 return "CLOSED".equals(state);
             } catch (RuntimeException queryException) {
                 // 微信侧状态不明时绝不释放库存或积分预占，等待后续扫描再次对账。
+                LOGGER.warn("微信支付状态未确认，payment_id={}，关单错误={}，查询或结算错误={}",
+                        payment.getId(), closeException.getClass().getSimpleName(), queryException.getClass().getSimpleName());
                 return false;
             }
         }

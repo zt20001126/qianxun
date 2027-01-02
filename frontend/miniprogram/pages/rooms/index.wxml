@@ -25,7 +25,7 @@
 
     <view class="rooms-title-row">
       <view class="rooms-title-left"><view class="title-rail"></view><text class="rooms-title">可订房间</text></view>
-      <view wx:if="{{!loading && !errorMessage}}" class="room-count"><text>{{rooms.length}}</text> / 6 间</view>
+      <view wx:if="{{!loading && !errorMessage}}" class="room-count"><text>{{rooms.length}}</text> 间</view>
     </view>
     <text class="rooms-date-hint">所选日期可连续入住的房间</text>
 

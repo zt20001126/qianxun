@@ -29,7 +29,7 @@ import java.util.TreeSet;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-/** 汇总订单、封房和未过期锁房，统一计算住宿区间的可用性。 */
+/** 汇总订单、封房和有效锁房，统一计算住宿区间的可用性。 */
 @Service
 public class AvailabilityServiceImpl implements AvailabilityService {
 

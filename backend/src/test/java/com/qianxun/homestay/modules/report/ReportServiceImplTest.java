@@ -87,7 +87,7 @@ class ReportServiceImplTest {
         assertThat(notCheckedIn.paidAmount()).isEqualTo("100.00");
         assertThat(notCheckedIn.checkedInOrderRevenue()).isEqualTo("0.00");
         assertThat(notCheckedIn.operatingProfit()).isEqualTo("40.00");
-        assertThat(notCheckedIn.occupancyRate()).isEqualByComparingTo("0.0645");
+        assertThat(notCheckedIn.occupancyRate()).isEqualByComparingTo("0.0072");
         assertThat(checkedInOnly.orderCount()).isEqualTo(1);
         assertThat(checkedInOnly.paidAmount()).isEqualTo("50.00");
         assertThat(checkedInOnly.unoccupiedOrderRevenue()).isEqualTo("0.00");
@@ -165,7 +165,7 @@ class ReportServiceImplTest {
         var result = service.dailyBusinessData(date);
         assertThat(result.occupiedRooms()).isEqualTo(2);
         assertThat(result.availableRooms()).isEqualTo(1);
-        assertThat(result.occupancyRate()).isEqualTo("50.0%");
+        assertThat(result.occupancyRate()).isEqualTo("12.5%");
         assertThat(result.paidAmount()).isEqualTo("33.35");
         assertThat(result.platformFee()).isEqualTo("3.35");
         assertThat(result.platformCommission()).isEqualTo("1.01");
@@ -182,6 +182,45 @@ class ReportServiceImplTest {
         assertThat(result.occupancyRate()).isEqualTo("0.0%");
         assertThat(result.availableRooms()).isZero();
         assertThat(result.paidAmount()).isEqualTo("0.00");
+    }
+
+    @Test
+    void historicalOccupancyUsesNineRoomsAndIncludesDisabledRoomOrdersAndBlocks() {
+        YearMonth month = YearMonth.of(2026, 2);
+        RoomEntity disabled = room(1L, "101");
+        disabled.setEnabled(false);
+        ReportOrderEntity completed = order(1L, 1L, LocalDate.of(2026, 2, 3),
+                LocalDate.of(2026, 2, 5), OrderStatus.COMPLETED, "100.00", "5.00", "0.00", "0.00");
+        ReportBlockEntity block = new ReportBlockEntity();
+        block.setRoomId(1L);
+        block.setStartDate(LocalDate.of(2026, 2, 1));
+        block.setEndDate(LocalDate.of(2026, 2, 3));
+        prepare(month, List.of(disabled), List.of(completed), List.of(block), new BigDecimal("10.00"));
+
+        ReportOverviewVO result = service.overview(month, ReportScope.ALL);
+
+        assertThat(result.occupancyRate()).isEqualByComparingTo("0.0080");
+        assertThat(result.paidAmount()).isEqualTo("100.00");
+        assertThat(result.operatingProfit()).isEqualTo("85.00");
+        assertThat(service.rooms(month, ReportScope.ALL, null).list().get(0).occupancyRate())
+                .isEqualByComparingTo("0.0769");
+    }
+
+    @Test
+    void fullyBlockedNineRoomMonthHasNoOccupancyDenominator() {
+        YearMonth month = YearMonth.of(2026, 2);
+        List<RoomEntity> rooms = java.util.stream.LongStream.rangeClosed(1, 9)
+                .mapToObj(id -> room(id, Long.toString(id))).toList();
+        List<ReportBlockEntity> blocks = rooms.stream().map(room -> {
+            ReportBlockEntity block = new ReportBlockEntity();
+            block.setRoomId(room.getId());
+            block.setStartDate(month.atDay(1));
+            block.setEndDate(month.plusMonths(1).atDay(1));
+            return block;
+        }).toList();
+        prepare(month, rooms, List.of(), blocks, BigDecimal.ZERO);
+
+        assertThat(service.overview(month, ReportScope.ALL).occupancyRate()).isNull();
     }
 
     @Test

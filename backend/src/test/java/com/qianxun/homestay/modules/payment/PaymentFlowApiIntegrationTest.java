@@ -12,6 +12,8 @@ import com.qianxun.homestay.common.exception.BusinessException;
 import com.qianxun.homestay.common.security.service.JwtService;
 import com.qianxun.homestay.modules.payment.config.WechatPayProperties;
 import com.qianxun.homestay.modules.payment.provider.WechatPayGateway;
+import com.qianxun.homestay.modules.payment.mapper.PaymentMapper;
+import com.qianxun.homestay.modules.payment.service.impl.PaymentTimeoutScheduler;
 import com.qianxun.homestay.modules.payment.service.PaymentTimeoutService;
 import com.qianxun.homestay.modules.payment.service.PaymentTransactionService;
 import com.wechat.pay.java.service.payments.model.Transaction;
@@ -58,7 +60,8 @@ import static org.mockito.Mockito.when;
         "app.jwt.secret=MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
         "app.jwt.member-expiration-seconds=2592000",
         "app.jwt.admin-expiration-seconds=2592000",
-        "app.auth.default-avatar=/assets/default.png"
+        "app.auth.default-avatar=/assets/default.png",
+        "booking.payment-timeout-scan-interval-ms=3600000"
 })
 @AutoConfigureMockMvc
 class PaymentFlowApiIntegrationTest {
@@ -91,6 +94,10 @@ class PaymentFlowApiIntegrationTest {
     private PaymentTransactionService paymentTransactionService;
     @Autowired
     private PaymentTimeoutService paymentTimeoutService;
+    @Autowired
+    private PaymentMapper paymentMapper;
+    @Autowired
+    private PaymentTimeoutScheduler paymentTimeoutScheduler;
     @MockitoBean
     private WechatPayGateway wechatPayGateway;
 
@@ -128,6 +135,44 @@ class PaymentFlowApiIntegrationTest {
                 "INSERT INTO room (number, name, floor, price, capacity, enabled) VALUES (?, '支付闭环测试房', 9, 100.00, 4, 1)",
                 ROOM_NUMBER);
         roomId = jdbcTemplate.queryForObject("SELECT id FROM room WHERE number = ?", Long.class, ROOM_NUMBER);
+    }
+
+    @Test
+    void expiredPaymentCandidatesUseMysqlKeysetPaginationAndDoNotBlockLaterClosures() {
+        LocalDateTime expires = LocalDateTime.now(BUSINESS_ZONE).minusMinutes(11).truncatedTo(ChronoUnit.MILLIS);
+        for (int i = 0; i < 120; i++) {
+            jdbcTemplate.update("""
+                    INSERT INTO booking_lock (member_id,room_id,check_in,check_out,guest_name,phone,guest_count,
+                        remark,room_amount,discount_amount,points_used,amount,status,expires_at)
+                    VALUES (?, ?, '2027-02-01', '2027-02-02', '测试', '13800000062', 1,
+                        'retry-test', 100, 0, 0, 100, 'PENDING', ?)
+                    """, memberId, roomId, expires);
+        }
+        jdbcTemplate.update("""
+                INSERT INTO payments (booking_id,payment_no,payment_method,amount,status)
+                SELECT id, CONCAT('RETRY-', id), 'WECHAT', 100, 'PENDING'
+                FROM booking_lock WHERE remark = 'retry-test'
+                """);
+        var first = paymentMapper.findExpiredPayments(LocalDateTime.now(BUSINESS_ZONE), 0, 100);
+        assertThat(first).hasSize(100);
+        assertThat(first.get(0).roomNumber()).isEqualTo(ROOM_NUMBER);
+        assertThat(first.get(0).expiresAt()).isEqualTo(expires);
+        assertThat(first.get(0).paymentMethod()).isEqualTo("WECHAT");
+        var second = paymentMapper.findExpiredPayments(LocalDateTime.now(BUSINESS_ZONE), first.get(99).id(), 100);
+        assertThat(second).hasSize(20);
+        assertThat(second.get(0).id()).isGreaterThan(first.get(99).id());
+
+        // 前 100 笔微信关单与查单失败，后 20 笔未创建微信交易仍应及时关闭。
+        jdbcTemplate.update("UPDATE payments SET wechat_prepay_id='test-prepay' WHERE id <= ?", first.get(99).id());
+        doThrow(new IllegalStateException("close unavailable")).when(wechatPayGateway)
+                .closePayment(org.mockito.ArgumentMatchers.anyString());
+        when(wechatPayGateway.queryPayment(org.mockito.ArgumentMatchers.anyString()))
+                .thenThrow(new IllegalStateException("query unavailable"));
+        paymentTimeoutScheduler.closeExpiredPayments();
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM payments WHERE status='PENDING'", Integer.class))
+                .isEqualTo(100);
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM payments WHERE status='CLOSED'", Integer.class))
+                .isEqualTo(20);
     }
 
     @Test
@@ -354,6 +399,8 @@ class PaymentFlowApiIntegrationTest {
 
     @Test
     void concurrentPrepayRequestsForTheSameRoomNightOnlyReserveOnce() throws Exception {
+        // 新增房号使用与原房间相同的数据库行锁，验证并发抢房不会超售。
+        jdbcTemplate.update("UPDATE room SET number = '204', floor = 2 WHERE id = ?", roomId);
         String otherPhone = "13800000063";
         jdbcTemplate.update(
                 "INSERT INTO members (phone, nickname, avatar, growth_points, points) VALUES (?, '0063', '/assets/default.png', 1000, 200)",

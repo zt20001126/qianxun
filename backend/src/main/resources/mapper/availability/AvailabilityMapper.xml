@@ -35,7 +35,12 @@
         FROM booking_lock
         WHERE room_id = #{roomId}
           AND status = #{pendingBookingStatus}
-          AND expires_at &gt; #{now}
+          <!-- 微信待支付交易未确认关闭时继续占房，避免远端支付成功后重复售卖。 -->
+          AND (expires_at &gt; #{now} OR EXISTS (
+              SELECT 1 FROM payments p
+              WHERE p.booking_id = booking_lock.id
+                AND p.payment_method = 'WECHAT' AND p.status = 'PENDING'
+          ))
           AND check_in &lt; #{endDate}
           AND check_out &gt; #{startDate}
         <if test="excludedBookingLockId != null">
