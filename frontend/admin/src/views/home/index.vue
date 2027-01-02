@@ -173,7 +173,8 @@ const occupancyRateDisplay = computed(() => {
     const rate = dashboard.value.month_summary.occupancy_rate
     return rate == null ? '—' : `${(rate * 100).toFixed(1)}%`
   }
-  const sellableRooms = dashboard.value.total_rooms - blockedRoomsCount.value
+  // 日入住率与月报均按固定九间房计算，未录入和下架房间也计入。
+  const sellableRooms = 9 - blockedRoomsCount.value
   return sellableRooms > 0 ? `${((bookedRoomsCount.value / sellableRooms) * 100).toFixed(1)}%` : '0.0%'
 })
 

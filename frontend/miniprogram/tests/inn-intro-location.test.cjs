@@ -54,34 +54,28 @@ test('交通总览与到店位置均可预览周边游玩和乘船路线使用�
   assert.match(read('packages/boat-guide/index.ts'), /routeMap: NANXUN_GUIDE_IMAGE/)
 })
 
-test('民宿介绍的位置入口打开门店地图，失败时仍可复制详细地址', () => {
-  const markup = read('pages/inn-intro/index.wxml')
-  let page
+test('民宿位置页的地图入口打开门店地图，失败时提示重试', () => {
+  const markup = read('components/arrival-location/index.wxml')
+  let component
   let destination
   let toast
-  let copiedAddress
-  loadTypeScript('pages/inn-intro/index.ts', {
-    Page: definition => { page = definition },
+  loadTypeScript('components/arrival-location/index.ts', {
+    Component: definition => { component = definition },
     wx: {
       openLocation: options => { destination = options },
       showToast: options => { toast = options },
-      setClipboardData: options => { copiedAddress = options.data },
     },
   })
 
-  assert.match(markup, /<view[^>]*bindtap="onOpenLocationTap"[^>]*aria-role="button"/)
-  page.onOpenLocationTap()
+  assert.match(read('packages/traffic-guide-2/inn.wxml'), /<arrival-location\s+place="inn"\s*\/>/)
+  assert.match(markup, /<button[^>]*bindtap="onOpenMap"/)
+  component.methods.onOpenMap.call({ data: { place: 'inn' } })
   assert.equal(destination.name, '芊浔民舍（百间楼店）')
   assert.equal(destination.address, '南浔区宝善街167-3')
   assert.equal(destination.latitude, 30.881642)
   assert.equal(destination.longitude, 120.429176)
-  assert.equal(page.data.location.address, destination.address)
-
   destination.fail()
-  assert.equal(toast.title, '地图打开失败，可复制地址')
-  assert.match(markup, /<button[^>]*bindtap="onAddressTap"/)
-  page.onAddressTap()
-  assert.equal(copiedAddress, destination.address)
+  assert.equal(toast.title, '地图打开失败，请重试')
 })
 
 test('首页仅保留新版交通指引，原生地图的三个标记打开对应详情', () => {

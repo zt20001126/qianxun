@@ -220,6 +220,28 @@ class CatalogApiIntegrationTest {
     }
 
     @Test
+    void newSecondFloorRoomsCanBeCreatedListedAndDisabled() throws Exception {
+        for (String number : List.of("204", "205", "206")) {
+            String body = """
+                    {"number":"%s","name":"测试房","floor":2,"price":"218.00","capacity":2}
+                    """.formatted(number);
+            mockMvc.perform(post("/api/admin/rooms").header("Authorization", bearer(adminToken))
+                            .contentType("application/json").content(body))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.number").value(number));
+        }
+        mockMvc.perform(get("/api/app/rooms"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.list.length()").value(3));
+        long roomId = jdbcTemplate.queryForObject("SELECT id FROM room WHERE number = '206'", Long.class);
+        mockMvc.perform(put("/api/admin/rooms/{id}/enabled", roomId)
+                        .header("Authorization", bearer(adminToken)).contentType("application/json")
+                        .content("{\"enabled\":false}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.enabled").value(false));
+        mockMvc.perform(get("/api/app/rooms"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.list.length()").value(2));
+    }
+
+    @Test
     void adminRoomCrudEnforcesRoleFixedRoomNumbersUniquenessAndListingState() throws Exception {
         long existingRoomId = insertRoom("101", "101 房间", 1, "198.00", true);
         jdbcTemplate.update("UPDATE room SET images = JSON_ARRAY(?, ?) WHERE id = ?",

@@ -188,6 +188,23 @@ class ExpenseReportApiIntegrationTest {
     }
 
     @Test
+    void historicalOccupancyAndRevenueRemainAfterRoomIsDisabled() throws Exception {
+        // 真实数据库中，未录入的八间房仍计入固定分母，停用不影响历史收入。
+        jdbcTemplate.update("UPDATE room SET enabled = 0 WHERE id = ?", roomId);
+        mockMvc.perform(get("/api/admin/reports/overview").header("Authorization", bearer(adminToken))
+                        .param("month", "2026-11"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.occupancy_rate").value(0.0074))
+                .andExpect(jsonPath("$.data.paid_amount").value("101.00"))
+                .andExpect(jsonPath("$.data.operating_profit").value("90.00"));
+        mockMvc.perform(get("/api/admin/reports/rooms").header("Authorization", bearer(adminToken))
+                        .param("month", "2026-11").param("room_id", String.valueOf(roomId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.list[0].occupancy_rate").value(0.0667))
+                .andExpect(jsonPath("$.data.list[0].paid_amount").value("101.00"));
+    }
+
+    @Test
     void reportEndpointsApplyNightAllocationScopesAndProfitRules() throws Exception {
         mockMvc.perform(get("/api/admin/reports/overview")
                         .header("Authorization", bearer(adminToken))
@@ -200,7 +217,7 @@ class ExpenseReportApiIntegrationTest {
                 .andExpect(jsonPath("$.data.net_amount").value("100.00"))
                 .andExpect(jsonPath("$.data.expense_amount").value("10.00"))
                 .andExpect(jsonPath("$.data.operating_profit").value("90.00"))
-                .andExpect(jsonPath("$.data.occupancy_rate").value(0.0667));
+                .andExpect(jsonPath("$.data.occupancy_rate").value(0.0074));
 
         mockMvc.perform(get("/api/admin/reports/overview")
                         .header("Authorization", bearer(adminToken))
@@ -300,7 +317,7 @@ class ExpenseReportApiIntegrationTest {
                 .andExpect(jsonPath("$.data.checked_in_order_revenue").value("131.00"))
                 .andExpect(jsonPath("$.data.expense_amount").value("10.00"))
                 .andExpect(jsonPath("$.data.operating_profit").value("111.00"))
-                .andExpect(jsonPath("$.data.occupancy_rate").value(0.0517));
+                .andExpect(jsonPath("$.data.occupancy_rate").value(0.0112));
 
         mockMvc.perform(get("/api/admin/reports/overview")
                         .header("Authorization", bearer(adminToken))

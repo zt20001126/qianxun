@@ -1,6 +1,7 @@
 package com.qianxun.homestay.modules.payment.mapper;
 
 import com.qianxun.homestay.modules.payment.entity.PaymentEntity;
+import com.qianxun.homestay.modules.payment.entity.ExpiredPaymentCandidate;
 import com.qianxun.homestay.modules.payment.enums.PaymentStatus;
 import com.qianxun.homestay.modules.payment.enums.PaymentMethod;
 import java.time.LocalDateTime;
@@ -47,8 +48,9 @@ public interface PaymentMapper {
             @Param("startAt") LocalDateTime startAt,
             @Param("endBefore") LocalDateTime endBefore);
 
-    /** 查询已过期且仍待支付的支付流水编号。 */
-    List<Long> findExpiredPaymentIds(@Param("now") LocalDateTime now, @Param("limit") int limit);
+    /** 按支付编号游标分页查询过期且仍待支付的流水。 */
+    List<ExpiredPaymentCandidate> findExpiredPayments(
+            @Param("now") LocalDateTime now, @Param("afterId") long afterId, @Param("limit") int limit);
 
     /** 标记支付成功并关联正式订单。 */
     int markSuccess(

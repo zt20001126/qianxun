@@ -31,7 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class RoomServiceImpl implements RoomService {
 
-    private static final Set<String> PROPERTY_ROOM_NUMBERS = Set.of("101", "102", "103", "201", "202", "203");
+    private static final Set<String> PROPERTY_ROOM_NUMBERS = Set.of("101", "102", "103", "201", "202", "203", "204", "205", "206");
 
     private static final String CACHE_DOMAIN = "rooms";
     private final DisplayCacheProperties cacheProperties;
@@ -177,7 +177,7 @@ public class RoomServiceImpl implements RoomService {
 
     private void validateRoomNumberAndFloor(RoomEntity room) {
         if (!PROPERTY_ROOM_NUMBERS.contains(room.getNumber())) {
-            throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "房号仅支持 101、102、103、201、202、203");
+            throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "房号仅支持 101、102、103、201、202、203、204、205、206");
         }
         int expectedFloor = room.getNumber().startsWith("1") ? 1 : 2;
         if (room.getFloor() != expectedFloor) {
